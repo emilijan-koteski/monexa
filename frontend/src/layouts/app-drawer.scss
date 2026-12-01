@@ -8,6 +8,7 @@
     border-right: 1px solid $color-border;
     margin-top: $header-height;
     height: calc(100vh - $header-height);
+    height: calc(100dvh - $header-height);
     overflow-x: hidden;
     overflow-y: auto;
     transition: width $transition-normal;
