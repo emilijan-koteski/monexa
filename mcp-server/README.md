@@ -70,7 +70,14 @@ npm install
 npm run dev
 ```
 
-Point the [MCP Inspector](https://github.com/modelcontextprotocol/inspector) (`npx @modelcontextprotocol/inspector`) at `http://localhost:3001/mcp` and sign in through OAuth, or paste a personal access token created in the web app under Settings, Connected apps.
+Point the [MCP Inspector](https://github.com/modelcontextprotocol/inspector) (`npx @modelcontextprotocol/inspector`) at `http://localhost:3001/mcp` and sign in through OAuth, or paste a personal access token created in the web app under Settings, Connected apps. Choose the Streamable HTTP transport; for a token, add a custom header named `Authorization` with the value `Bearer mnx_pat_YOUR_TOKEN`.
+
+To list the tools of any deployment from a terminal:
+
+```bash
+npx @modelcontextprotocol/inspector --cli https://mcp.monexa.world/mcp --transport http \
+  --header "Authorization: Bearer mnx_pat_YOUR_TOKEN" --method tools/list
+```
 
 ## Scripts
 
