@@ -96,19 +96,19 @@ func (s *RecordService) Create(ctx context.Context, req requests.RecordRequest) 
 		return nil, errors.New("invalid user id")
 	}
 	if req.CategoryID == nil || *req.CategoryID == 0 {
-		return nil, errors.New("invalid category id")
+		return nil, invalidInput("invalid category id")
 	}
 	if req.PaymentMethodID == nil || *req.PaymentMethodID == 0 {
-		return nil, errors.New("invalid payment method id")
+		return nil, invalidInput("invalid payment method id")
 	}
 	if req.Date == nil {
-		return nil, errors.New("invalid date")
+		return nil, invalidInput("invalid date")
 	}
 	if req.Amount == nil {
-		return nil, errors.New("invalid amount")
+		return nil, invalidInput("invalid amount")
 	}
 	if req.Currency == nil || !types.IsValidCurrencyType(*req.Currency) {
-		return nil, errors.New("invalid currency")
+		return nil, invalidInput("invalid currency")
 	}
 
 	if err := ensureCategoryOwned(ctx, s.db, *req.UserID, *req.CategoryID); err != nil {

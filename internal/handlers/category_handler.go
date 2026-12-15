@@ -95,6 +95,9 @@ func (h *categoryHandler) Create(c echo.Context) error {
 
 	category, err := h.categoryService.Create(c.Request().Context(), req)
 	if err != nil {
+		if errors.Is(err, services.ErrInvalidInput) {
+			return responses.BadRequestWithError(c, err)
+		}
 		return responses.FailureWithError(c, fmt.Errorf("error creating category: %w", err))
 	}
 
@@ -132,6 +135,9 @@ func (h *categoryHandler) Update(c echo.Context) error {
 
 	category, err := h.categoryService.Update(c.Request().Context(), req)
 	if err != nil {
+		if errors.Is(err, services.ErrInvalidInput) {
+			return responses.BadRequestWithError(c, err)
+		}
 		return responses.FailureWithError(c, fmt.Errorf("error updating category: %w", err))
 	}
 

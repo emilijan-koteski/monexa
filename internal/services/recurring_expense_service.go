@@ -55,27 +55,27 @@ func (s *RecurringExpenseService) Create(ctx context.Context, req requests.Recur
 		return nil, errors.New("invalid user id")
 	}
 	if req.CategoryID == nil || *req.CategoryID == 0 {
-		return nil, errors.New("invalid category id")
+		return nil, invalidInput("invalid category id")
 	}
 	if req.PaymentMethodID == nil || *req.PaymentMethodID == 0 {
-		return nil, errors.New("invalid payment method id")
+		return nil, invalidInput("invalid payment method id")
 	}
 	if req.Amount == nil || *req.Amount < 0.01 {
-		return nil, errors.New("invalid amount")
+		return nil, invalidInput("invalid amount")
 	}
 	if req.Currency == nil || !types.IsValidCurrencyType(*req.Currency) {
-		return nil, errors.New("invalid currency")
+		return nil, invalidInput("invalid currency")
 	}
 	if req.Frequency == nil || !types.IsValidFrequencyType(*req.Frequency) {
-		return nil, errors.New("invalid frequency")
+		return nil, invalidInput("invalid frequency")
 	}
 	if req.StartDate == nil {
-		return nil, errors.New("invalid start date")
+		return nil, invalidInput("invalid start date")
 	}
 
 	startDate := truncateToDate(*req.StartDate)
 	if startDate.Before(truncateToDate(time.Now())) {
-		return nil, errors.New("start date cannot be in the past")
+		return nil, invalidInput("start date cannot be in the past")
 	}
 
 	if err := ensureCategoryOwned(ctx, s.db, *req.UserID, *req.CategoryID); err != nil {
@@ -103,7 +103,7 @@ func (s *RecurringExpenseService) Create(ctx context.Context, req requests.Recur
 	if req.EndDate != nil {
 		endDate := truncateToDate(*req.EndDate)
 		if endDate.Before(startDate) {
-			return nil, errors.New("end date cannot be before start date")
+			return nil, invalidInput("end date cannot be before start date")
 		}
 		recurringExpense.EndDate = &endDate
 	}
@@ -179,7 +179,7 @@ func (s *RecurringExpenseService) Update(ctx context.Context, req requests.Recur
 		newStart := truncateToDate(*req.StartDate)
 		if !newStart.Equal(recurringExpense.StartDate) {
 			if newStart.Before(truncateToDate(time.Now())) {
-				return nil, errors.New("start date cannot be in the past")
+				return nil, invalidInput("start date cannot be in the past")
 			}
 			recurringExpense.StartDate = newStart
 			if recurringExpense.LastGeneratedAt == nil || newStart.After(recurringExpense.NextRunDate) {
@@ -197,7 +197,7 @@ func (s *RecurringExpenseService) Update(ctx context.Context, req requests.Recur
 	} else if req.EndDate != nil {
 		endDate := truncateToDate(*req.EndDate)
 		if endDate.Before(recurringExpense.StartDate) {
-			return nil, errors.New("end date cannot be before start date")
+			return nil, invalidInput("end date cannot be before start date")
 		}
 		recurringExpense.EndDate = &endDate
 	}

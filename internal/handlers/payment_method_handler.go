@@ -94,6 +94,9 @@ func (h *paymentMethodHandler) Create(c echo.Context) error {
 
 	paymentMethod, err := h.paymentMethodService.Create(c.Request().Context(), req)
 	if err != nil {
+		if errors.Is(err, services.ErrInvalidInput) {
+			return responses.BadRequestWithError(c, err)
+		}
 		return responses.FailureWithError(c, fmt.Errorf("error creating payment method: %w", err))
 	}
 
@@ -131,6 +134,9 @@ func (h *paymentMethodHandler) Update(c echo.Context) error {
 
 	paymentMethod, err := h.paymentMethodService.Update(c.Request().Context(), req)
 	if err != nil {
+		if errors.Is(err, services.ErrInvalidInput) {
+			return responses.BadRequestWithError(c, err)
+		}
 		return responses.FailureWithError(c, fmt.Errorf("error updating payment method: %w", err))
 	}
 

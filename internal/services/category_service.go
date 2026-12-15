@@ -58,10 +58,10 @@ func (s *CategoryService) Create(ctx context.Context, req requests.CategoryReque
 		return nil, errors.New("invalid user id")
 	}
 	if req.Name == nil || *req.Name == "" {
-		return nil, errors.New("invalid name")
+		return nil, invalidInput("invalid name")
 	}
 	if req.Type == nil || !types.IsValidCategoryType(*req.Type) {
-		return nil, errors.New("invalid type")
+		return nil, invalidInput("invalid type")
 	}
 
 	category := models.Category{
@@ -87,7 +87,7 @@ func (s *CategoryService) Create(ctx context.Context, req requests.CategoryReque
 
 func (s *CategoryService) Update(ctx context.Context, req requests.CategoryRequest) (*models.Category, error) {
 	if req.ID == nil || *req.ID == 0 {
-		return nil, errors.New("invalid category id")
+		return nil, invalidInput("invalid category id")
 	}
 	if req.UserID == nil || *req.UserID == 0 {
 		return nil, errors.New("invalid user id")

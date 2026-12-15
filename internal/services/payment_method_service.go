@@ -46,7 +46,7 @@ func (s *PaymentMethodService) Create(ctx context.Context, req requests.PaymentM
 		return nil, errors.New("invalid user id")
 	}
 	if req.Name == nil || *req.Name == "" {
-		return nil, errors.New("invalid name")
+		return nil, invalidInput("invalid name")
 	}
 
 	paymentMethod := models.PaymentMethod{
@@ -63,7 +63,7 @@ func (s *PaymentMethodService) Create(ctx context.Context, req requests.PaymentM
 
 func (s *PaymentMethodService) Update(ctx context.Context, req requests.PaymentMethodRequest) (*models.PaymentMethod, error) {
 	if req.ID == nil || *req.ID == 0 {
-		return nil, errors.New("invalid payment method id")
+		return nil, invalidInput("invalid payment method id")
 	}
 	if req.UserID == nil || *req.UserID == 0 {
 		return nil, errors.New("invalid user id")
