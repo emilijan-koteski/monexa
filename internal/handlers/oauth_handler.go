@@ -241,7 +241,7 @@ func (h *oauthHandler) Register(c echo.Context) error {
 		return responses.OAuthJSON(c, http.StatusCreated, newClientRegistrationResponse(client, metadata))
 	case errors.Is(err, services.ErrOAuthInvalidRedirectURI):
 		logRejectedRegistration(c, err.Error(), &metadata)
-		return responses.OAuthError(c, http.StatusBadRequest, oauthErrInvalidRedirectURI, "redirect_uris must list one to five https or loopback http URIs")
+		return responses.OAuthError(c, http.StatusBadRequest, oauthErrInvalidRedirectURI, "redirect_uris must list one to ten https or loopback http URIs")
 	case errors.Is(err, services.ErrOAuthInvalidRequest):
 		logRejectedRegistration(c, err.Error(), &metadata)
 		return responses.OAuthError(c, http.StatusBadRequest, oauthErrInvalidClientMetadata, "the client metadata is invalid or not supported")

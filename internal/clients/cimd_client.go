@@ -26,7 +26,7 @@ const (
 	cimdFetchTimeout       = 5 * time.Second
 	cimdMaxBodyBytes       = 5 * 1024
 	cimdMaxHeaderBytes     = 8 * 1024
-	cimdMaxRedirectURIs    = 5
+	cimdMaxRedirectURIs    = 10
 	cimdMaxClientNameRunes = 100
 	cimdUserAgent          = "monexa-oauth/1"
 	cimdJSONMediaType      = "application/json"
