@@ -27,7 +27,7 @@ const (
 	dcrClientIDPrefix      = "mnx_client_"
 	dcrClientIDRandomBytes = 16
 	dcrAuthMethodNone      = "none"
-	maxRegisteredRedirects = 5
+	maxRegisteredRedirects = 10
 	clientNameMaxRunes     = 100
 	unnamedClientName      = "Unnamed app"
 	storedURIMaxLength     = 2048
