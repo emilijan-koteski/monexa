@@ -58,6 +58,14 @@ Availability of custom connectors depends on your ChatGPT plan and workspace set
 
 Gemini registers itself, so the consent screen shows it as an unverified app named Google that sends you to `oauth-redirect.googleusercontent.com`. Custom apps can only be added on the web; once added, Monexa is also available in the Gemini mobile app on the same Google account. Google limits custom apps to some accounts and regions, so the option may not appear for yours.
 
+### Grok
+
+1. On [grok.com](https://grok.com), open Connectors, select New Connector and choose Custom.
+2. Enter `https://mcp.monexa.world/mcp` as the server URL.
+3. Sign in to Monexa and approve access.
+
+On Grok Business and Enterprise, a team admin provisions the connector first and each member then signs in with their own Monexa account.
+
 ### Other apps
 
 Any MCP client that supports Streamable HTTP and OAuth can connect with the same URL. Clients that cannot open a browser sign-in can send an access token instead.
@@ -153,102 +161,9 @@ Add this to `.vscode/mcp.json`. VS Code asks for the token the first time and st
 }
 ```
 
-### n8n
+### Other clients
 
-Add an MCP Client Tool node to your AI Agent and set:
-
-- **Endpoint:** `https://mcp.monexa.world/mcp`
-- **Server Transport:** HTTP Streamable
-- **Authentication:** Bearer Auth, with a credential whose token is your access token. A Header Auth credential with the name `Authorization` and the value `Bearer mnx_pat_YOUR_TOKEN` works as well.
-
-Option names vary slightly between n8n versions.
-
-### OpenAI Agents SDK (Python)
-
-Install the SDK with `pip install openai-agents`, then run this script with `OPENAI_API_KEY` and `MONEXA_TOKEN` set:
-
-```python
-import asyncio
-import os
-
-from agents import Agent, Runner
-from agents.mcp import MCPServerStreamableHttp
-
-MONEXA_MCP_URL = os.environ.get("MONEXA_MCP_URL", "https://mcp.monexa.world/mcp")
-
-
-async def main() -> None:
-    token = os.environ["MONEXA_TOKEN"]
-    async with MCPServerStreamableHttp(
-        name="Monexa",
-        params={
-            "url": MONEXA_MCP_URL,
-            "headers": {"Authorization": f"Bearer {token}"},
-            "timeout": 15,
-        },
-        cache_tools_list=True,
-    ) as monexa:
-        agent = Agent(
-            name="Finance assistant",
-            instructions="Answer questions about the user's spending using the Monexa tools.",
-            mcp_servers=[monexa],
-        )
-        result = await Runner.run(agent, "How much did I spend on food this month?")
-        print(result.final_output)
-
-
-asyncio.run(main())
-```
-
-The script connects to Monexa, lets the agent call its tools and prints the answer. Use a read-only token for agents that should only report.
-
-### LangChain
-
-Install the packages with `pip install langchain langchain-mcp-adapters langchain-openai`, then run this script with `OPENAI_API_KEY` and `MONEXA_TOKEN` set:
-
-```python
-import asyncio
-import os
-
-from langchain.agents import create_agent
-from langchain_mcp_adapters.client import MultiServerMCPClient
-
-MONEXA_MCP_URL = os.environ.get("MONEXA_MCP_URL", "https://mcp.monexa.world/mcp")
-
-
-async def main() -> None:
-    client = MultiServerMCPClient(
-        {
-            "monexa": {
-                "transport": "streamable_http",
-                "url": MONEXA_MCP_URL,
-                "headers": {"Authorization": f"Bearer {os.environ['MONEXA_TOKEN']}"},
-            }
-        }
-    )
-    tools = await client.get_tools()
-    agent = create_agent("openai:gpt-4.1", tools)
-    response = await agent.ainvoke({"messages": "How much did I spend on food this month?"})
-    print(response["messages"][-1].content)
-
-
-asyncio.run(main())
-```
-
-### MCP Inspector
-
-The [MCP Inspector](https://github.com/modelcontextprotocol/inspector) is the quickest way to try the tools by hand:
-
-```bash
-npx @modelcontextprotocol/inspector
-```
-
-Choose the Streamable HTTP transport and enter `https://mcp.monexa.world/mcp`. Then either complete the OAuth sign-in the Inspector offers when the server asks for authentication, or add a custom header named `Authorization` with the value `Bearer mnx_pat_YOUR_TOKEN`. From a terminal, list the tools with
-
-```bash
-npx @modelcontextprotocol/inspector --cli https://mcp.monexa.world/mcp --transport http \
-  --header "Authorization: Bearer mnx_pat_YOUR_TOKEN" --method tools/list
-```
+Any MCP client that supports Streamable HTTP can use a token: set the server URL to `https://mcp.monexa.world/mcp` and send the header `Authorization: Bearer mnx_pat_YOUR_TOKEN`. This covers agent frameworks and automation tools such as the OpenAI Agents SDK, LangChain and n8n; see their MCP documentation for where the URL and header go.
 
 ## Tools
 
