@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"net/url"
 	"slices"
 	"strings"
@@ -23,7 +24,7 @@ const (
 	authorizationCodeTTL          = 2 * time.Minute
 	expiredAuthorizationRetention = 24 * time.Hour
 	consentPath                   = "/oauth/consent"
-	maxStateLength                = 1024
+	maxStateLength                = 8192
 
 	responseTypeCode        = "code"
 	codeChallengeMethodS256 = "S256"
@@ -81,6 +82,7 @@ func (s *OAuthAuthorizationService) Start(ctx context.Context, p requests.OAuthA
 		return nil, &OAuthNoRedirectError{Code: oauthErrorInvalidRequest, Description: "redirect_uri is not registered for this client"}
 	}
 	if p.State != nil && len(*p.State) > maxStateLength {
+		log.Printf("oauth: authorization request from client %q rejected: state is %d bytes, limit %d", p.ClientID, len(*p.State), maxStateLength)
 		return nil, s.redirectError(p.RedirectURI, nil, &authorizeFailure{oauthErrorInvalidRequest, "state is too long"})
 	}
 
