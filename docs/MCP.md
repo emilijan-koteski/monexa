@@ -50,6 +50,14 @@ Start Claude Code, run `/mcp`, choose `monexa` and sign in. To skip the browser 
 
 Availability of custom connectors depends on your ChatGPT plan and workspace settings.
 
+### Gemini (web and mobile)
+
+1. On [gemini.google.com](https://gemini.google.com), open Settings, then Connected Apps, and add a custom app.
+2. Enter `https://mcp.monexa.world/mcp` as the MCP server URL. Leave Client ID and Client secret empty and select Next.
+3. Sign in to Monexa and approve access.
+
+Gemini registers itself, so the consent screen shows it as an unverified app named Google that sends you to `oauth-redirect.googleusercontent.com`. Custom apps can only be added on the web; once added, Monexa is also available in the Gemini mobile app on the same Google account. Google limits custom apps to some accounts and regions, so the option may not appear for yours.
+
 ### Other apps
 
 Any MCP client that supports Streamable HTTP and OAuth can connect with the same URL. Clients that cannot open a browser sign-in can send an access token instead.
