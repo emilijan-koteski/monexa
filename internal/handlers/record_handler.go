@@ -111,6 +111,9 @@ func (h *recordHandler) Create(c echo.Context) error {
 		if errors.Is(err, services.ErrReferenceNotFound) {
 			return responses.BadRequestWithError(c, err)
 		}
+		if errors.Is(err, services.ErrInvalidInput) {
+			return responses.BadRequestWithError(c, err)
+		}
 		return responses.FailureWithError(c, fmt.Errorf("error creating record: %w", err))
 	}
 
@@ -153,6 +156,9 @@ func (h *recordHandler) Update(c echo.Context) error {
 		}
 		if errors.Is(err, services.ErrRecordManagedByGroup) {
 			return responses.ConflictWithMessage(c, managedRecordMessage)
+		}
+		if errors.Is(err, services.ErrInvalidInput) {
+			return responses.BadRequestWithError(c, err)
 		}
 		return responses.FailureWithError(c, fmt.Errorf("error updating record: %w", err))
 	}
