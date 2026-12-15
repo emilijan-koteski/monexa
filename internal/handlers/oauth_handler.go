@@ -43,6 +43,7 @@ const (
 	authorizeRequestsPerMinute        = 20
 	registerRequestsPerHour           = 100
 	registerBurst                     = 20
+	maxLoggedBodyBytes                = 2048
 	publicClientRequestsPerMinute     = 120
 	tokenIPRequestsPerMinute          = 600
 	failedClientAuthRequestsPerMinute = 20
@@ -221,6 +222,7 @@ func (h *oauthHandler) Token(c echo.Context) error {
 // JSON decoder drops the body limit's error when the oversized read also completes the document.
 func (h *oauthHandler) Register(c echo.Context) error {
 	if !hasMediaType(c.Request(), echo.MIMEApplicationJSON) {
+		logRejectedRegistration(c, "unsupported content type "+strconv.Quote(c.Request().Header.Get(echo.HeaderContentType)), nil)
 		return responses.OAuthError(c, http.StatusBadRequest, oauthErrInvalidClientMetadata, "the content type must be application/json")
 	}
 	body, err := io.ReadAll(c.Request().Body)
@@ -229,6 +231,7 @@ func (h *oauthHandler) Register(c echo.Context) error {
 	}
 	var metadata requests.OAuthClientRegistrationRequest
 	if err != nil || json.Unmarshal(body, &metadata) != nil {
+		logRejectedRegistration(c, "unreadable body "+strconv.Quote(truncateForLog(string(body))), nil)
 		return responses.OAuthError(c, http.StatusBadRequest, oauthErrInvalidClientMetadata, "the request body is not a valid client metadata document")
 	}
 
@@ -237,12 +240,36 @@ func (h *oauthHandler) Register(c echo.Context) error {
 	case err == nil:
 		return responses.OAuthJSON(c, http.StatusCreated, newClientRegistrationResponse(client, metadata))
 	case errors.Is(err, services.ErrOAuthInvalidRedirectURI):
+		logRejectedRegistration(c, err.Error(), &metadata)
 		return responses.OAuthError(c, http.StatusBadRequest, oauthErrInvalidRedirectURI, "redirect_uris must list one to five https or loopback http URIs")
 	case errors.Is(err, services.ErrOAuthInvalidRequest):
+		logRejectedRegistration(c, err.Error(), &metadata)
 		return responses.OAuthError(c, http.StatusBadRequest, oauthErrInvalidClientMetadata, "the client metadata is invalid or not supported")
 	default:
 		return respondServerError(c, "client registration", err)
 	}
+}
+
+// logRejectedRegistration records why a dynamic registration failed, with the metadata the client sent, so
+// incompatible clients can be diagnosed from the server logs.
+func logRejectedRegistration(c echo.Context, reason string, metadata *requests.OAuthClientRegistrationRequest) {
+	if metadata == nil {
+		log.Printf("oauth: client registration rejected: %s (user agent %q)", reason, c.Request().UserAgent())
+		return
+	}
+	log.Printf(
+		"oauth: client registration rejected: %s (client_name %q, redirect_uris %q, token_endpoint_auth_method %q, grant_types %q, response_types %q, scope %q, user agent %q)",
+		reason, metadata.ClientName, metadata.RedirectURIs, metadata.TokenEndpointAuthMethod,
+		metadata.GrantTypes, metadata.ResponseTypes, metadata.Scope, c.Request().UserAgent(),
+	)
+}
+
+// truncateForLog caps untrusted input written to the logs.
+func truncateForLog(value string) string {
+	if len(value) <= maxLoggedBodyBytes {
+		return value
+	}
+	return value[:maxLoggedBodyBytes] + "…"
 }
 
 // Revoke implements RFC 7009: unknown tokens and other clients' tokens are answered with 200 like revoked ones.
