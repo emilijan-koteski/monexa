@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sort"
 	"time"
 
 	"github.com/emilijan-koteski/monexa/internal/clients"
@@ -22,6 +23,21 @@ type RateQuote struct {
 	Source    types.ExchangeRateSourceType `json:"source"`
 	FetchedAt *time.Time                   `json:"fetchedAt"`
 }
+
+type currencyPair struct {
+	from types.CurrencyType
+	to   types.CurrencyType
+}
+
+// rateHistory holds every stored rate of one currency pair, oldest first, with the approximate seeded rates kept apart.
+type rateHistory struct {
+	fetched  []models.ExchangeRate
+	fallback []models.ExchangeRate
+}
+
+type rateHistories map[currencyPair]*rateHistory
+
+type rateLookup func(pair currencyPair) (*models.ExchangeRate, error)
 
 type CurrencyService struct {
 	db                 *gorm.DB
@@ -83,11 +99,17 @@ func (s *CurrencyService) storeRatesForBase(ctx context.Context, baseCurrency ty
 
 // GetRate returns the rate for converting from one currency to another on a date, going through EUR when no direct pair is stored.
 func (s *CurrencyService) GetRate(ctx context.Context, date time.Time, fromCurrency, toCurrency types.CurrencyType) (RateQuote, error) {
+	return quoteRate(fromCurrency, toCurrency, func(pair currencyPair) (*models.ExchangeRate, error) {
+		return s.findHistoricalRate(ctx, date, pair)
+	})
+}
+
+func quoteRate(fromCurrency, toCurrency types.CurrencyType, findRate rateLookup) (RateQuote, error) {
 	if fromCurrency == toCurrency {
 		return RateQuote{Rate: 1, Source: types.Identity}, nil
 	}
 
-	direct, err := s.findHistoricalRate(ctx, date, fromCurrency, toCurrency)
+	direct, err := findRate(currencyPair{from: fromCurrency, to: toCurrency})
 	if err == nil {
 		return RateQuote{Rate: direct.Rate, Source: direct.Source, FetchedAt: &direct.FetchedAt}, nil
 	}
@@ -98,11 +120,11 @@ func (s *CurrencyService) GetRate(ctx context.Context, date time.Time, fromCurre
 	if fromCurrency == types.Euro || toCurrency == types.Euro {
 		return RateQuote{}, ErrRateUnavailable
 	}
-	toEuro, err := s.findHistoricalRate(ctx, date, fromCurrency, types.Euro)
+	toEuro, err := findRate(currencyPair{from: fromCurrency, to: types.Euro})
 	if err != nil {
 		return RateQuote{}, rateLookupError(err)
 	}
-	fromEuro, err := s.findHistoricalRate(ctx, date, types.Euro, toCurrency)
+	fromEuro, err := findRate(currencyPair{from: types.Euro, to: toCurrency})
 	if err != nil {
 		return RateQuote{}, rateLookupError(err)
 	}
@@ -127,10 +149,10 @@ func rateLookupError(err error) error {
 
 // findHistoricalRate returns the rate fetched on the date's day, or else the one fetched closest to that day in either direction.
 // Rates from the exchange-rate API win over the approximate fallback rates seeded by migrations.
-func (s *CurrencyService) findHistoricalRate(ctx context.Context, date time.Time, fromCurrency, toCurrency types.CurrencyType) (*models.ExchangeRate, error) {
+func (s *CurrencyService) findHistoricalRate(ctx context.Context, date time.Time, pair currencyPair) (*models.ExchangeRate, error) {
 	var rate models.ExchangeRate
 	err := s.db.WithContext(ctx).
-		Where("from_currency = ? AND to_currency = ?", fromCurrency, toCurrency).
+		Where("from_currency = ? AND to_currency = ?", pair.from, pair.to).
 		Order(clause.OrderBy{Expression: clause.Expr{
 			SQL:                "source = ? ASC, abs(extract(epoch from (fetched_at - ?::timestamptz))) ASC, fetched_at DESC",
 			Vars:               []any{types.Fallback, utils.NoonUTC(date)},
@@ -147,55 +169,81 @@ func (s *CurrencyService) findHistoricalRate(ctx context.Context, date time.Time
 	return &rate, nil
 }
 
-func (s *CurrencyService) getHistoricalRateWithFallback(ctx context.Context, date time.Time, fromCurrency, toCurrency types.CurrencyType) (float64, error) {
-	quote, err := s.GetRate(ctx, date, fromCurrency, toCurrency)
-	if err != nil {
-		return 0, fmt.Errorf("failed to fetch exchange rate: %w", err)
-	}
-	return quote.Rate, nil
-}
-
+// GetHistoricalRatesForRecords returns the rate to the target currency for every day and currency among the records.
+// It picks the same rates as GetRate, but reads each currency pair from the database only once.
 func (s *CurrencyService) GetHistoricalRatesForRecords(ctx context.Context, records []models.Record, targetCurrency types.CurrencyType) (map[string]float64, error) {
-	if len(records) == 0 {
-		return make(map[string]float64), nil
-	}
-
-	type dateCurrencyPair struct {
-		date     string
-		currency types.CurrencyType
-	}
-	uniquePairs := make(map[dateCurrencyPair]bool)
+	ratesMap := make(map[string]float64)
+	histories := make(rateHistories)
 
 	for _, record := range records {
-		if record.Currency != targetCurrency {
-			pair := dateCurrencyPair{
-				date:     record.Date.Format("2006-01-02"),
-				currency: record.Currency,
+		if record.Currency == targetCurrency {
+			continue
+		}
+
+		day := record.Date.Format("2006-01-02")
+		rateKey := fmt.Sprintf("%s_%s_%s", day, record.Currency, targetCurrency)
+		if _, exists := ratesMap[rateKey]; exists {
+			continue
+		}
+
+		quote, err := quoteRate(record.Currency, targetCurrency, func(pair currencyPair) (*models.ExchangeRate, error) {
+			history, err := s.loadRateHistoryOnce(ctx, histories, pair)
+			if err != nil {
+				return nil, err
 			}
-			uniquePairs[pair] = true
-		}
-	}
-
-	if len(uniquePairs) == 0 {
-		return make(map[string]float64), nil
-	}
-
-	ratesMap := make(map[string]float64)
-
-	for pair := range uniquePairs {
-		dateTime, err := time.Parse("2006-01-02", pair.date)
+			return history.closestTo(utils.NoonUTC(record.Date))
+		})
 		if err != nil {
-			return nil, fmt.Errorf("failed to parse date %s: %w", pair.date, err)
+			return nil, fmt.Errorf("failed to get rate for %s->%s on %s: %w", record.Currency, targetCurrency, day, err)
 		}
-
-		rate, err := s.getHistoricalRateWithFallback(ctx, dateTime, pair.currency, targetCurrency)
-		if err != nil {
-			return nil, fmt.Errorf("failed to get rate for %s->%s on %s: %w", pair.currency, targetCurrency, pair.date, err)
-		}
-
-		rateKey := fmt.Sprintf("%s_%s_%s", pair.date, pair.currency, targetCurrency)
-		ratesMap[rateKey] = rate
+		ratesMap[rateKey] = quote.Rate
 	}
 
 	return ratesMap, nil
+}
+
+func (s *CurrencyService) loadRateHistoryOnce(ctx context.Context, histories rateHistories, pair currencyPair) (*rateHistory, error) {
+	if history, loaded := histories[pair]; loaded {
+		return history, nil
+	}
+
+	var rates []models.ExchangeRate
+	if err := s.db.WithContext(ctx).
+		Select("rate", "source", "fetched_at").
+		Where("from_currency = ? AND to_currency = ?", pair.from, pair.to).
+		Order("fetched_at ASC").
+		Find(&rates).Error; err != nil {
+		return nil, fmt.Errorf("failed to load historical rates: %w", err)
+	}
+
+	history := &rateHistory{}
+	for _, rate := range rates {
+		if rate.Source == types.Fallback {
+			history.fallback = append(history.fallback, rate)
+		} else {
+			history.fetched = append(history.fetched, rate)
+		}
+	}
+	histories[pair] = history
+	return history, nil
+}
+
+// closestTo applies the same preference as findHistoricalRate to the loaded rates.
+func (h *rateHistory) closestTo(moment time.Time) (*models.ExchangeRate, error) {
+	rates := h.fetched
+	if len(rates) == 0 {
+		rates = h.fallback
+	}
+	if len(rates) == 0 {
+		return nil, gorm.ErrRecordNotFound
+	}
+
+	next := sort.Search(len(rates), func(i int) bool { return !rates[i].FetchedAt.Before(moment) })
+	if next == len(rates) {
+		return &rates[next-1], nil
+	}
+	if next > 0 && moment.Sub(rates[next-1].FetchedAt) < rates[next].FetchedAt.Sub(moment) {
+		return &rates[next-1], nil
+	}
+	return &rates[next], nil
 }
