@@ -16,6 +16,7 @@ import { useCategories, useCreateCategory } from '../../services/categoryService
 import { usePaymentMethods, useCreatePaymentMethod } from '../../services/paymentMethodService';
 import { useSettings } from '../../services/settingService';
 import { formatAmount, stripCommas } from '../../utils/amount';
+import { fromApiDateTime } from '../../utils/date';
 import { Currency } from '../../enums/Currency';
 import { RecurrenceFrequency } from '../../enums/RecurrenceFrequency';
 import CategoryDialog from '../category-dialog/CategoryDialog';
@@ -118,8 +119,8 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
           amount: formatAmount(String(recurringExpense.amount)),
           currency: recurringExpense.currency,
           frequency: recurringExpense.frequency,
-          startDate: new Date(recurringExpense.startDate),
-          endDate: recurringExpense.endDate ? new Date(recurringExpense.endDate) : null,
+          startDate: fromApiDateTime(recurringExpense.startDate),
+          endDate: recurringExpense.endDate ? fromApiDateTime(recurringExpense.endDate) : null,
           description: recurringExpense.description || '',
         });
       } else {

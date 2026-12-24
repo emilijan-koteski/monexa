@@ -6,11 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Monexa is a personal finance / expense tracker with multi-currency support. The repo is a monorepo with three independently-built parts that all speak the same REST API:
 
-- **Backend** (`cmd/`, `internal/`) — Go 1.25, Echo HTTP framework, GORM + PostgreSQL.
+- **Backend** (`cmd/`, `internal/`) — Go 1.26, Echo HTTP framework, GORM + PostgreSQL.
 - **Frontend** (`frontend/`) — React 19 + Vite + TypeScript, MUI v7, TanStack Query.
 - **MCP server** (`mcp-server/`) — remote MCP service (Express, Streamable HTTP at `https://mcp.monexa.world/mcp`) that exposes the API to AI assistants; it is an API *client* of the backend, deployed as its own Dokploy service.
 
-Tool versions come from `mise.toml` (Go 1.25, Node 22); run `mise install`. Supported currencies are `MKD, EUR, USD, AUD, CHF, GBP, HUF, RSD`; supported languages are `EN, MK` (English/Macedonian).
+Tool versions come from `mise.toml` (Go 1.26, Node 22); run `mise install`. Supported currencies are `MKD, EUR, USD, AUD, CHF, GBP, HUF, RSD`; supported languages are `EN, MK` (English/Macedonian).
 
 ## Commands
 
@@ -55,21 +55,23 @@ Strict one-directional layering: **handler → service → GORM model**. Do not 
 - **Responses are a fixed envelope.** Always return via the helpers in [internal/handlers/responses/responses.go](internal/handlers/responses/responses.go) (`SuccessWithData`, `FailureWithError`, `NotFound`, `Unauthorized`, `LegalAcceptanceRequired`, …). The JSON shape is `{status, data}` / `{status, message}` / `{status, error}`. Frontend and MCP client both unwrap `result.data`.
 - **Request/response shapes** live in `internal/requests/` and `internal/responses/`; enums are Go types in `internal/models/types/`.
 - **Migrations** ([internal/database/migrations.go](internal/database/migrations.go)) are a gormigrate slice run automatically at startup. Order is defined by **slice position, not by the timestamp ID** (e.g. `add_test_user` deliberately sits after later-dated migrations because it depends on seeded tables). **Append new migrations to the end of the slice**, each with a `Migrate` and `Rollback`. Migrations are forward-only in production.
-- **Auth** uses `echo-jwt` with HMAC (`JWT_SECRET`). Access + refresh tokens with a rotating `token_family` (see `sessions`). `UserClaims` carry `UserID`, `TokenType`, and `LegalAcceptedAt`.
+- **Auth** uses `echo-jwt` with HMAC (`JWT_SECRET`). Access tokens (15 minutes) and refresh tokens (30 days) belong to a sign-in, the `token_family` of `sessions`. `UserClaims` carry `UserID`, `TokenType`, `LegalAcceptedAt` and `SessionID`. Every renewal gives the refresh token a new 30 days, so users stay signed in as long as they open the app once in that time. `ActiveSessionMiddleware` checks on every request that the family still has an active session, so logout, a password change and account deletion end access tokens at once; `routes.Register` puts it first in `restrictedMiddlewares`, and a route group without those must add it itself. Reusing a rotated refresh token revokes the family, except within 60 seconds, when two tabs may have refreshed together, or when the replacement was never used (`sessions.used_at`), because then a phone lost the reply. Revoked sessions are kept until they expire so that reuse is noticed.
+- **Rate limits** on login, register, forgot-password (per IP) and change-password (per user) use `limitPerIP` / `limitPerUser`. They are kept in memory, so every backend instance counts separately. New password rules go in `internal/services/password_policy.go`.
 - **OAuth for AI apps** is an authorization server inside the backend (`/oauth/*`, `/.well-known/oauth-authorization-server`, consent and connected-app routes, personal access tokens `mnx_pat_…`). It exists only when `OAUTH_ISSUER_URL`, `MCP_RESOURCE_URL`, `MCP_CLIENT_ID` and `MCP_CLIENT_SECRET` are all set; a partial set is a startup error (`internal/server/oauth_config.go`). The MCP service exchanges an OAuth access token or PAT for a 5-minute delegated JWT (RFC 8693) and calls the normal REST API with it. `delegatedAccessGuard` in [internal/middlewares/delegated_access.go](internal/middlewares/delegated_access.go) lets delegated tokens reach only an allowlist of routes (and `monexa.read` / `monexa.write` scopes) — **a new REST route is denied to AI agents until it is added to that allowlist.**
 - **Legal compliance is feature-flagged** via `LEGAL_COMPLIANCE_ENABLED`. When enabled, `LegalComplianceMiddleware` returns HTTP **451** if the user hasn't accepted the latest effective documents, and the legal routes/handlers are only registered then. `restrictedMiddlewares` is the slice threaded into every protected handler so the flag toggles behavior app-wide.
-- **Multi-currency**: `CurrencyService` + the `exchange_rates` table. A daily job fetches rates from exchangerate-api.com (`EXCHANGE_RATE_API_KEY`); `FALLBACK`-source rates seeded via migrations are used when the key/API is missing.
+- **Multi-currency**: `CurrencyService` + the `exchange_rates` table. A daily job fetches rates from exchangerate-api.com (`EXCHANGE_RATE_API_KEY`); `FALLBACK`-source rates seeded via migrations are used when the key/API is missing. To convert many records, call `GetHistoricalRatesForRecords` once; `GetRate` runs a query per lookup.
 - **Shared groups** (`group_*.go` in services/handlers): trip and household splitting with guests and linked accounts (invite codes), expenses split equally or by exact amounts in integer cents (`utils.Allocate`), balances computed on read, and tick-off payments. Writes lock the group row (`withLockedGroup`) and re-check membership; non-members get 404. A member who turns on sync gets their share as a personal `records` row in the expense's currency, linked by `group_expense_share_id`; `RecordService` refuses changes to such a record's amount, currency or date (409), and deleting it removes only the personal record until that share syncs again. Group routes are not in the delegated allowlist.
-- **Background jobs** (`internal/jobs/`) are ticker loops started in `main` (session cleanup, exchange-rate update, reset-token cleanup, account deletion, recurring-expense generation, OAuth cleanup) — all 24h.
+- **Background jobs** (`internal/jobs/`) are ticker loops started in `main` (session cleanup, exchange-rate update, reset-token cleanup, account deletion, recurring-expense generation, OAuth cleanup). Each runs at startup and then every 24h, except recurring-expense generation, which runs daily at 00:05 UTC (`runDaily`) so records appear on the day they are due.
 - **PPID** is a pseudonymous per-user ID derived as `HMAC(PPID_SECRET, userID)` at registration (`internal/utils/ppid.go`). Reuse the secret across environments to keep IDs stable.
 - Client IPs come from `X-Forwarded-For`, trusting Traefik/Cloudflare ranges (`internal/server/ip.go`); the server drains in-flight requests on SIGTERM.
 
 ## Frontend architecture
 
-- **API access** goes through [frontend/src/api/apiClient.ts](frontend/src/api/apiClient.ts), a `fetch` wrapper that proactively refreshes the access token when it's close to expiry, retries once on 401, queues concurrent requests during a refresh, and redirects to `/legal-acceptance` on a 451. Auth endpoints bypass it.
+- **API access** goes through [frontend/src/api/apiClient.ts](frontend/src/api/apiClient.ts), a `fetch` wrapper that refreshes the access token in its last minute, retries once on 401, shares one refresh between concurrent requests and, through the Web Locks API, between tabs, and redirects to `/legal-acceptance` on a 451. Auth endpoints bypass it.
 - **Data layer** is TanStack Query. Each `src/services/*.ts` exports both raw API functions and the `useQuery`/`useMutation` hooks plus its query keys. Services import each other's query keys to invalidate across domains (e.g. `recordService` invalidates `trendReportQueryKeys`) — keep those cross-invalidations in mind when adding mutations.
 - **Config** is `src/config/env.ts` reading `import.meta.env.VITE_*` (`VITE_API_BASE_URL`, `VITE_LEGAL_COMPLIANCE_ENABLED`, optional `VITE_MCP_URL`). These are baked in at build time.
-- **Routing** ([frontend/src/routes/routes.tsx](frontend/src/routes/routes.tsx)) uses lazy-loaded pages with `ProtectedRoute` / `AuthRoute` wrappers; legal routes are conditional on the compliance flag.
+- **Routing** ([frontend/src/routes/routes.tsx](frontend/src/routes/routes.tsx)) uses lazy-loaded pages with `ProtectedRoute` / `AuthRoute` wrappers; legal routes are conditional on the compliance flag. Declare pages with `lazyPage`, not `lazy`: it reloads the app once when a deploy has removed the page's chunk, and `RouteErrorBoundary` covers whatever still fails.
+- **Record and recurring-expense dates** are the user's own clock time marked as UTC, not real instants. Write them with `toApiDateTime` and read them with `fromApiDateTime` ([frontend/src/utils/date.ts](frontend/src/utils/date.ts)); `new Date(record.date)` shifts them by the user's UTC offset.
 - Conventions: one folder per component/page with a co-located `.scss`; forms use `react-hook-form` + `zod`; i18n via `i18next` with `src/locales/{en,mk}.json`; shared enums in `src/enums/`, types in `src/types/`.
 
 ## MCP server architecture
@@ -91,9 +93,11 @@ A PreToolUse hook (`.claude/hooks/comment_policy.py`) rejects new comments that 
 - Express intent through names, small functions and named constants instead.
 - Audit any path with `python3 .claude/hooks/comment_policy.py audit --lines <path>`. Use `/clean-comments <path>` to clean an area.
 
-## Tests are temporary
+## No tests in this repo
 
-Write tests freely while developing to check your work. They may be committed locally while a feature spans several commits, but must be deleted before pushing. Test files the branch adds (`*_test.go`, `*.test.ts(x)`, `*.spec.ts(x)`, `__tests__/`, `testutil/`, `testdata/`) must not reach the remote; tests that already exist on `master` are fine, and tests committed then removed on the branch pass.
+This repo does not keep tests. No pull request may contain them, whatever they cover, and do not suggest keeping any.
+
+Tests are a development tool only: write them freely to check your work and commit them locally while a feature spans several commits, but delete them before pushing. Test files the branch adds (`*_test.go`, `*.test.ts(x)`, `*.spec.ts(x)`, `__tests__/`, `testutil/`, `testdata/`) must not reach the remote; tests that already exist on `master` are fine, and tests committed then removed on the branch pass.
 
 - [.claude/hooks/test_files_policy.py](.claude/hooks/test_files_policy.py) runs only for `git push` (via the hook's `if` filter), blocks it when the branch adds test files compared to `origin/master`, and rejects `--no-verify`. Commits are never blocked.
 - The same script runs as a git `pre-push` hook from `.githooks/`. Enable it once per clone with `git config core.hooksPath .githooks`.

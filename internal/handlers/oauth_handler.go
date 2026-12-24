@@ -9,6 +9,7 @@ import (
 	"log"
 	"mime"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"strconv"
 	"strings"
@@ -47,6 +48,7 @@ const (
 	publicClientRequestsPerMinute     = 120
 	tokenIPRequestsPerMinute          = 600
 	failedClientAuthRequestsPerMinute = 20
+	ipv6NetworkBits                   = 64
 
 	grantTypeAuthorizationCode = "authorization_code"
 	grantTypeRefreshToken      = "refresh_token"
@@ -619,10 +621,19 @@ func (l rateLimit) retryAfter() time.Duration {
 	return max(time.Second, (interval + time.Second - 1).Truncate(time.Second))
 }
 
+// clientNetwork returns an IPv4 address unchanged and an IPv6 address as its /64, which a single client usually controls entirely.
+func clientNetwork(ip string) string {
+	addr, err := netip.ParseAddr(ip)
+	if err != nil || addr.Is4() || addr.Is4In6() {
+		return ip
+	}
+	return netip.PrefixFrom(addr.WithZone(""), ipv6NetworkBits).Masked().String()
+}
+
 func limitPerIP(limiter *rateLimiter, deny func(echo.Context, time.Duration) error) echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
-			if retryAfter, exceeded := limiter.take(c.RealIP()); exceeded {
+			if retryAfter, exceeded := limiter.take(clientNetwork(c.RealIP())); exceeded {
 				return deny(c, retryAfter)
 			}
 			return next(c)

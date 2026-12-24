@@ -8,42 +8,26 @@ import (
 	"github.com/emilijan-koteski/monexa/internal/services"
 )
 
+const recurringExpenseGenerationOffset = 5 * time.Minute
+
 type RecurringExpenseGenerationJob struct {
 	recurringExpenseService *services.RecurringExpenseService
-	interval                time.Duration
 	stopCh                  chan struct{}
 }
 
-func NewRecurringExpenseGenerationJob(recurringExpenseService *services.RecurringExpenseService, interval time.Duration) *RecurringExpenseGenerationJob {
+func NewRecurringExpenseGenerationJob(recurringExpenseService *services.RecurringExpenseService) *RecurringExpenseGenerationJob {
 	return &RecurringExpenseGenerationJob{
 		recurringExpenseService: recurringExpenseService,
-		interval:                interval,
 		stopCh:                  make(chan struct{}),
 	}
 }
 
 func (j *RecurringExpenseGenerationJob) Start() {
-	go j.run()
+	go runDaily(recurringExpenseGenerationOffset, j.stopCh, j.generate)
 }
 
 func (j *RecurringExpenseGenerationJob) Stop() {
 	close(j.stopCh)
-}
-
-func (j *RecurringExpenseGenerationJob) run() {
-	j.generate()
-
-	ticker := time.NewTicker(j.interval)
-	defer ticker.Stop()
-
-	for {
-		select {
-		case <-ticker.C:
-			j.generate()
-		case <-j.stopCh:
-			return
-		}
-	}
 }
 
 func (j *RecurringExpenseGenerationJob) generate() {

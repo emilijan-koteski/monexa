@@ -25,11 +25,14 @@
   "CONFIRM_PASSWORD_REQUIRED": "Потврдувањето на лозинката е задолжително",
   "EMAIL_INVALID": "Ве молиме внесете валидна е-пошта",
   "PASSWORD_MIN_LENGTH": "Лозинката мора да има најмалку 6 карактери",
+  "PASSWORD_TOO_LONG": "Лозинката е предолга",
+  "TOO_MANY_ATTEMPTS": "Премногу обиди. Обидете се подоцна.",
   "PASSWORDS_DONT_MATCH": "Лозинките не се совпаѓаат",
   "LOGIN_SUCCESS": "Успешно се најавивте!",
   "REGISTER_SUCCESS": "Сметката е успешно креирана!",
   "LOGIN_ERROR": "Неуспешна најава. Проверете ги податоците.",
   "REGISTER_ERROR": "Неуспешно креирање на сметка. Обидете се повторно.",
+  "EMAIL_ALREADY_REGISTERED": "Оваа е-пошта е веќе регистрирана. Најавете се.",
   "HOME": "Дома",
   "PROFILE": "Профил",
   "SETTINGS": "Подесувања",
@@ -692,5 +695,8 @@
   "GROUP_YOU_PAID_LINE": "Му/ѝ плативте на {{to}} {{amount}}",
   "GROUP_PAID_YOU_LINE": "{{from}} ви плати {{amount}}",
   "GROUP_YOU_PAID_SUMMARY": "Му/ѝ плативте на {{to}} {{amount}}.",
-  "GROUP_PAID_YOU_SUMMARY": "{{from}} ви плати {{amount}}."
+  "GROUP_PAID_YOU_SUMMARY": "{{from}} ви плати {{amount}}.",
+  "PAGE_ERROR_TITLE": "Нешто тргна наопаку",
+  "PAGE_ERROR_MESSAGE": "Страницата не можеше да се вчита. Проверете ја врската и освежете.",
+  "PAGE_ERROR_RELOAD": "Освежи"
 }

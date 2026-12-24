@@ -14,7 +14,7 @@ type legalDocumentHandler struct {
 	legalDocumentService *services.LegalDocumentService
 }
 
-func RegisterLegalDocumentHandler(e *echo.Echo, legalDocumentService *services.LegalDocumentService) {
+func RegisterLegalDocumentHandler(e *echo.Echo, legalDocumentService *services.LegalDocumentService, requireActiveSession echo.MiddlewareFunc) {
 	handler := &legalDocumentHandler{legalDocumentService: legalDocumentService}
 
 	v1 := e.Group("/api/v1/legal-documents")
@@ -24,7 +24,7 @@ func RegisterLegalDocumentHandler(e *echo.Echo, legalDocumentService *services.L
 	v1.POST("/hash/verify", handler.VerifyHash)
 
 	r1 := v1.Group("")
-	r1.Use(middlewares.AuthMiddleware())
+	r1.Use(middlewares.AuthMiddleware(), requireActiveSession)
 
 	r1.GET("/pending", handler.GetPendingDocuments)
 	r1.POST("/:id/accept", handler.AcceptDocument)

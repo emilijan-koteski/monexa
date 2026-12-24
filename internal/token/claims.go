@@ -19,6 +19,7 @@ type UserClaims struct {
 	UserID          uint       `json:"userId"`
 	TokenType       TokenType  `json:"tokenType"`
 	LegalAcceptedAt *time.Time `json:"legalAcceptedAt,omitempty"`
+	SessionID       string     `json:"sessionId,omitempty"`
 	Scope           string     `json:"scope,omitempty"`
 	ClientID        string     `json:"clientId,omitempty"`
 	GrantID         string     `json:"grantId,omitempty"`

@@ -195,7 +195,7 @@ func (s *ExportService) exportRecords(ctx context.Context, userID uint, startDat
 		query = query.Where("records.date >= ?", *startDate)
 	}
 	if endDate != nil {
-		query = query.Where("records.date <= ?", *endDate)
+		query = query.Where("records.date < ?", endDate.AddDate(0, 0, 1))
 	}
 
 	query = query.Order("records.date DESC")

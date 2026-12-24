@@ -11,6 +11,8 @@ const (
 	rateScale    = 1e10
 )
 
+const MinAmount = 0.01
+
 func ToCents(amount float64) int64 {
 	return int64(math.Round(amount * centsPerUnit))
 }

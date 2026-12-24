@@ -3,8 +3,10 @@ package clients
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"time"
 
@@ -31,16 +33,16 @@ func (c *ExchangeRateAPIClient) FetchRates(ctx context.Context, baseCurrency typ
 		return nil, fmt.Errorf("API key not configured")
 	}
 
-	url := fmt.Sprintf("%s/%s/latest/%s", c.baseURL, c.apiKey, baseCurrency)
+	endpoint := fmt.Sprintf("%s/%s/latest/%s", c.baseURL, c.apiKey, baseCurrency)
 
-	req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
+	req, err := http.NewRequestWithContext(ctx, "GET", endpoint, nil)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create request: %w", err)
+		return nil, fmt.Errorf("failed to create request: %w", withoutURL(err))
 	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("API request failed: %w", err)
+		return nil, fmt.Errorf("API request failed: %w", withoutURL(err))
 	}
 	defer resp.Body.Close()
 
@@ -66,4 +68,13 @@ func (c *ExchangeRateAPIClient) FetchRates(ctx context.Context, baseCurrency typ
 	}
 
 	return rates, nil
+}
+
+// withoutURL drops the request URL that net/http adds to its errors, because it contains the API key.
+func withoutURL(err error) error {
+	var urlErr *url.Error
+	if errors.As(err, &urlErr) {
+		return urlErr.Err
+	}
+	return err
 }

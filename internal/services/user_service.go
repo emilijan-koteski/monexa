@@ -16,7 +16,16 @@ import (
 	"github.com/emilijan-koteski/monexa/internal/requests"
 	"github.com/emilijan-koteski/monexa/internal/utils"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
+
+var ErrEmailTaken = errors.New("email already registered")
+
+var skipIfEmailTaken = clause.OnConflict{
+	Columns:     []clause.Column{{Name: "email"}},
+	TargetWhere: clause.Where{Exprs: []clause.Expression{clause.Eq{Column: "deleted_at", Value: nil}}},
+	DoNothing:   true,
+}
 
 const (
 	AccountDeletionGraceDays = 7
@@ -55,7 +64,10 @@ func (s *UserService) GetUserByExample(ctx context.Context, example models.User)
 
 func (s *UserService) CreateUser(ctx context.Context, req requests.RegisterRequest) (*models.User, error) {
 	if req.Email == "" || req.Password == "" || req.Name == "" {
-		return nil, errors.New("email, password and name are required")
+		return nil, invalidInput("email, password and name are required")
+	}
+	if err := validateNewPassword(req.Password); err != nil {
+		return nil, err
 	}
 
 	req.Email = utils.NormalizeEmail(req.Email)
@@ -71,7 +83,7 @@ func (s *UserService) CreateUser(ctx context.Context, req requests.RegisterReque
 	var existingUser models.User
 	if err := tx.Where("LOWER(email) = ?", req.Email).First(&existingUser).Error; err == nil {
 		tx.Rollback()
-		return nil, errors.New("email already registered")
+		return nil, ErrEmailTaken
 	}
 
 	hashedPassword, err := utils.HashPassword(req.Password)
@@ -86,9 +98,14 @@ func (s *UserService) CreateUser(ctx context.Context, req requests.RegisterReque
 		Name:     req.Name,
 	}
 
-	if err = tx.Create(&user).Error; err != nil {
+	created := tx.Clauses(skipIfEmailTaken).Create(&user)
+	if created.Error != nil {
 		tx.Rollback()
-		return nil, err
+		return nil, created.Error
+	}
+	if created.RowsAffected == 0 {
+		tx.Rollback()
+		return nil, ErrEmailTaken
 	}
 
 	user.PPID = utils.GeneratePPID(os.Getenv("PPID_SECRET"), user.ID)
@@ -195,10 +212,15 @@ func (s *UserService) DeleteUser(ctx context.Context, userID uint) error {
 	return nil
 }
 
+// GetUserByEmailUnscoped returns the active user with the email, or else the most recently deleted one.
+// Both can exist when someone registers again before their deleted account is anonymized.
 func (s *UserService) GetUserByEmailUnscoped(ctx context.Context, email string) (*models.User, error) {
 	email = utils.NormalizeEmail(email)
 	var user models.User
-	if err := s.db.WithContext(ctx).Unscoped().Where("LOWER(email) = ?", email).First(&user).Error; err != nil {
+	if err := s.db.WithContext(ctx).Unscoped().
+		Where("LOWER(email) = ?", email).
+		Order("deleted_at DESC NULLS FIRST, id DESC").
+		Take(&user).Error; err != nil {
 		return nil, err
 	}
 	return &user, nil
@@ -211,6 +233,9 @@ func (s *UserService) ReactivateUser(ctx context.Context, userID uint) error {
 func (s *UserService) ChangePassword(ctx context.Context, userID uint, req requests.ChangePasswordRequest) error {
 	if req.NewPassword != req.ConfirmPassword {
 		return errors.New("passwords do not match")
+	}
+	if err := validateNewPassword(req.NewPassword); err != nil {
+		return err
 	}
 
 	var user models.User
@@ -303,6 +328,10 @@ func (s *UserService) RequestPasswordReset(ctx context.Context, email string) er
 }
 
 func (s *UserService) ResetPassword(ctx context.Context, token string, newPassword string) (*models.User, error) {
+	if err := validateNewPassword(newPassword); err != nil {
+		return nil, err
+	}
+
 	tokenHash := hashResetToken(token)
 
 	tx := s.db.WithContext(ctx).Begin()
@@ -433,6 +462,8 @@ func getDefaultCategories(userID uint, language types.LanguageType) []models.Cat
 	}
 }
 
+// GetUsersForDeletionReminder returns the users whose deletion becomes final within a day.
+// Accounts whose owner registered again are left out, because logging in no longer restores them.
 func (s *UserService) GetUsersForDeletionReminder(ctx context.Context) ([]models.User, error) {
 	var users []models.User
 	now := time.Now()
@@ -441,6 +472,7 @@ func (s *UserService) GetUsersForDeletionReminder(ctx context.Context) ([]models
 
 	if err := s.db.WithContext(ctx).Unscoped().
 		Where("deleted_at IS NOT NULL AND deleted_at BETWEEN ? AND ? AND email NOT LIKE ?", windowStart, windowEnd, "[Deleted User%").
+		Where("NOT EXISTS (SELECT 1 FROM users newer WHERE LOWER(newer.email) = LOWER(users.email) AND newer.id > users.id)").
 		Find(&users).Error; err != nil {
 		return nil, err
 	}

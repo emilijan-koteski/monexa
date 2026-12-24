@@ -93,7 +93,7 @@ func main() {
 	resetTokenCleanupJob.Start()
 	accountDeletionJob := jobs.NewAccountDeletionJob(userService, 24*time.Hour)
 	accountDeletionJob.Start()
-	recurringExpenseGenerationJob := jobs.NewRecurringExpenseGenerationJob(recurringExpenseService, 24*time.Hour)
+	recurringExpenseGenerationJob := jobs.NewRecurringExpenseGenerationJob(recurringExpenseService)
 	recurringExpenseGenerationJob.Start()
 	oauthCleanupJob := jobs.NewOAuthCleanupJob(oauthTokenService, oauthAuthorizationService, oauthClientService, 24*time.Hour)
 	oauthCleanupJob.Start()

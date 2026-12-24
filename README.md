@@ -4,7 +4,7 @@ Personal finance and expense tracking app with multi-currency support. Go backen
 
 ## What you need
 
-- [Go](https://go.dev/) 1.25 (see `go.mod`)
+- [Go](https://go.dev/) 1.26 (see `go.mod`)
 - [Node.js](https://nodejs.org/) 22
 - [Docker](https://www.docker.com/) with Compose
 
@@ -59,10 +59,10 @@ docker compose --profile app up --build
 
 UI on `http://localhost:3000`, API on `http://localhost:9000`.
 
-## Tests
+## Checks
 
 ```bash
-go test ./...
+go vet ./...
 cd frontend && npm run lint
 ```
 

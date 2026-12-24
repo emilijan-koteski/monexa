@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import type { RecurringExpense } from '../../types/models';
 import { CategoryType } from '../../enums/CategoryType';
 import { formatRecordAmount } from '../../utils/currency';
+import { fromApiDateTime } from '../../utils/date';
 
 interface RecurringExpenseItemProps {
   recurringExpense: RecurringExpense;
@@ -36,10 +37,10 @@ function RecurringExpenseItem({
   const isExpense = categoryType === CategoryType.EXPENSE;
 
   const schedule = recurringExpense.isActive
-    ? `${t('NEXT_OCCURRENCE')}: ${format(new Date(recurringExpense.nextRunDate), 'MMM d, yyyy')}`
+    ? `${t('NEXT_OCCURRENCE')}: ${format(fromApiDateTime(recurringExpense.nextRunDate), 'MMM d, yyyy')}`
     : t('PAUSED');
   const endsLabel = recurringExpense.endDate
-    ? ` · ${t('ENDS')} ${format(new Date(recurringExpense.endDate), 'MMM d, yyyy')}`
+    ? ` · ${t('ENDS')} ${format(fromApiDateTime(recurringExpense.endDate), 'MMM d, yyyy')}`
     : '';
 
   return (

@@ -6,8 +6,18 @@ import (
 	"time"
 
 	"github.com/emilijan-koteski/monexa/internal/models"
-	"github.com/emilijan-koteski/monexa/internal/requests"
 	"gorm.io/gorm"
+)
+
+var ErrSessionReused = errors.New("refresh token was already used")
+
+type sessionReuse int
+
+const (
+	noReuse sessionReuse = iota
+	simultaneousRefresh
+	lostReply
+	suspiciousReuse
 )
 
 type SessionService struct {
@@ -16,18 +26,6 @@ type SessionService struct {
 
 func NewSessionService(db *gorm.DB) *SessionService {
 	return &SessionService{db: db}
-}
-
-func (s *SessionService) GetSessionByExample(ctx context.Context, example models.Session) (*models.Session, error) {
-	var session models.Session
-	if err := s.db.WithContext(ctx).
-		Where(&example).
-		First(&session).
-		Error; err != nil {
-		return nil, err
-	}
-
-	return &session, nil
 }
 
 func (s *SessionService) CreateSessionFromExample(ctx context.Context, example models.Session) (*models.Session, error) {
@@ -54,50 +52,47 @@ func (s *SessionService) CreateSessionFromExample(ctx context.Context, example m
 	return &example, nil
 }
 
-func (s *SessionService) RevokeSession(ctx context.Context, req requests.RefreshTokenRequest) error {
-	if req.RefreshToken == "" {
-		return errors.New("refresh token is required")
+// UseSession reports whether the sign-in the session belongs to is still active, and records the session's first use.
+func (s *SessionService) UseSession(ctx context.Context, userID uint, sessionID string) (bool, error) {
+	db := s.db.WithContext(ctx)
+	now := time.Now()
+
+	var session struct {
+		Active bool
+		Used   bool
+	}
+	err := db.Raw(`
+		SELECT s.used_at IS NOT NULL AS used,
+			EXISTS (SELECT 1 FROM sessions f WHERE f.token_family = s.token_family AND f.is_revoked = false AND f.expires_at > ?) AS active
+		FROM sessions s
+		WHERE s.id = ? AND s.user_id = ?`, now, sessionID, userID).Scan(&session).Error
+	if err != nil || !session.Active || session.Used {
+		return session.Active, err
 	}
 
-	result := s.db.WithContext(ctx).
-		Model(&models.Session{}).
-		Where("refresh_token = ?", req.RefreshToken).
-		Update("is_revoked", true)
-
-	if result.Error != nil {
-		return result.Error
-	}
-
-	if result.RowsAffected == 0 {
-		return errors.New("session not found")
-	}
-
-	return nil
+	err = db.Model(&models.Session{}).Where("id = ? AND used_at IS NULL", sessionID).Update("used_at", now).Error
+	return true, err
 }
 
-func (s *SessionService) DeleteSession(ctx context.Context, req requests.RefreshTokenRequest) error {
-	if req.RefreshToken == "" {
-		return errors.New("refresh token is required")
-	}
+// RevokeSession ends the sign-in the session belongs to, including every session it was rotated into.
+func (s *SessionService) RevokeSession(ctx context.Context, userID uint, sessionID string) error {
+	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := lockUserSessions(tx, userID); err != nil {
+			return err
+		}
 
-	result := s.db.WithContext(ctx).
-		Where("refresh_token = ?", req.RefreshToken).
-		Delete(&models.Session{})
-
-	if result.Error != nil {
-		return result.Error
-	}
-
-	if result.RowsAffected == 0 {
-		return errors.New("session not found")
-	}
-
-	return nil
+		var session models.Session
+		if err := tx.Where("id = ? AND user_id = ?", sessionID, userID).First(&session).Error; err != nil {
+			return err
+		}
+		return revokeSessionFamily(tx, session.TokenFamily)
+	})
 }
 
+// CleanupExpiredSessions keeps revoked sessions until they expire, because reusing one is how a stolen refresh token is noticed.
 func (s *SessionService) CleanupExpiredSessions(ctx context.Context) (int64, error) {
 	result := s.db.WithContext(ctx).
-		Where("expires_at < ? OR is_revoked = ?", time.Now(), true).
+		Where("expires_at < ?", time.Now()).
 		Delete(&models.Session{})
 
 	if result.Error != nil {
@@ -120,39 +115,104 @@ func (s *SessionService) GetUserSessions(ctx context.Context, userID uint) ([]mo
 	return sessions, nil
 }
 
-func (s *SessionService) RotateSession(ctx context.Context, oldSession *models.Session, newSession models.Session) (*models.Session, error) {
+// RotateSession replaces a session with a new one in the same family. Reusing an already replaced session revokes the
+// whole family, unless reuseOf finds a harmless explanation.
+func (s *SessionService) RotateSession(ctx context.Context, sessionID string, newSession models.Session) (*models.Session, error) {
+	reuse := noReuse
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		if err := tx.Model(oldSession).Update("is_revoked", true).Error; err != nil {
+		if err := lockUserSessions(tx, newSession.UserID); err != nil {
 			return err
 		}
 
-		if err := tx.Create(&newSession).Error; err != nil {
+		var current models.Session
+		if err := tx.Where("id = ? AND user_id = ?", sessionID, newSession.UserID).First(&current).Error; err != nil {
 			return err
 		}
 
-		return nil
+		now := time.Now()
+		var err error
+		if reuse, err = reuseOf(tx, current, now); err != nil {
+			return err
+		}
+		switch reuse {
+		case noReuse:
+			err = tx.Model(&current).Updates(map[string]any{
+				"is_revoked": true,
+				"rotated_at": now,
+				"used_at":    gorm.Expr("COALESCE(used_at, ?)", now),
+			}).Error
+		case lostReply:
+			if err = revokeSessionFamily(tx, current.TokenFamily); err == nil {
+				err = tx.Model(&current).Update("rotated_at", now).Error
+			}
+		case suspiciousReuse:
+			return revokeSessionFamily(tx, current.TokenFamily)
+		}
+		if err != nil {
+			return err
+		}
+
+		newSession.TokenFamily = current.TokenFamily
+		return tx.Create(&newSession).Error
 	})
 	if err != nil {
 		return nil, err
+	}
+	if reuse == suspiciousReuse {
+		return nil, ErrSessionReused
 	}
 
 	return &newSession, nil
 }
 
-func (s *SessionService) RevokeSessionFamily(ctx context.Context, tokenFamily string) error {
-	result := s.db.WithContext(ctx).
-		Model(&models.Session{}).
-		Where("token_family = ?", tokenFamily).
-		Update("is_revoked", true)
-
-	return result.Error
+func (s *SessionService) RevokeAllUserSessions(ctx context.Context, userID uint) error {
+	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := lockUserSessions(tx, userID); err != nil {
+			return err
+		}
+		return tx.Model(&models.Session{}).Where("user_id = ?", userID).Update("is_revoked", true).Error
+	})
 }
 
-func (s *SessionService) RevokeAllUserSessions(ctx context.Context, userID uint) error {
-	result := s.db.WithContext(ctx).
-		Model(&models.Session{}).
-		Where("user_id = ?", userID).
-		Update("is_revoked", true)
+// reuseOf explains why a refresh token is presented again. Two tabs may refresh at the same moment, and a phone that
+// loses the reply only has the old token: then nobody has used the tokens that replaced it.
+func reuseOf(tx *gorm.DB, session models.Session, now time.Time) (sessionReuse, error) {
+	if !session.IsRevoked {
+		return noReuse, nil
+	}
+	if session.RotatedAt == nil {
+		return suspiciousReuse, nil
+	}
 
-	return result.Error
+	var family struct {
+		Active          bool
+		ReplacementUsed bool
+	}
+	err := tx.Raw(`
+		SELECT COALESCE(bool_or(NOT is_revoked), false) AS active,
+			COALESCE(bool_or(id <> ? AND used_at > ?), false) AS replacement_used
+		FROM sessions
+		WHERE token_family = ?`, session.ID, *session.RotatedAt, session.TokenFamily).Scan(&family).Error
+	switch {
+	case err != nil:
+		return suspiciousReuse, err
+	case !family.Active:
+		return suspiciousReuse, nil
+	case now.Sub(*session.RotatedAt) <= refreshReuseGrace:
+		return simultaneousRefresh, nil
+	case !family.ReplacementUsed:
+		return lostReply, nil
+	default:
+		return suspiciousReuse, nil
+	}
+}
+
+func revokeSessionFamily(tx *gorm.DB, tokenFamily string) error {
+	return tx.Model(&models.Session{}).Where("token_family = ?", tokenFamily).Update("is_revoked", true).Error
+}
+
+// lockUserSessions makes session changes of one user wait for each other, so a revocation cannot miss a session that
+// is being rotated in. Unlike lockUserRow it also accepts deleted users.
+func lockUserSessions(tx *gorm.DB, userID uint) error {
+	return tx.Exec("SELECT id FROM users WHERE id = ? FOR NO KEY UPDATE", userID).Error
 }

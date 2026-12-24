@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
-import { useForgotPassword } from '../../services/authService.ts';
+import { authErrorKey, useForgotPassword } from '../../services/authService.ts';
 import LanguageChange from '../../components/language-change/LanguageChange.tsx';
 import './forgot-password-page.scss';
 
@@ -35,6 +35,7 @@ const ForgotPasswordPage = () => {
   });
 
   const forgotPasswordMutation = useForgotPassword();
+  const errorKey = authErrorKey(forgotPasswordMutation.error);
 
   const onSubmit = (data: ForgotPasswordFormData) => {
     forgotPasswordMutation.mutate(data.email.trim().toLowerCase(), {
@@ -74,7 +75,7 @@ const ForgotPasswordPage = () => {
 
               {forgotPasswordMutation.isError && (
                 <Alert severity="error">
-                  {forgotPasswordMutation.error?.message || t('FORGOT_PASSWORD_ERROR')}
+                  {errorKey ? t(errorKey) : forgotPasswordMutation.error?.message || t('FORGOT_PASSWORD_ERROR')}
                 </Alert>
               )}
 

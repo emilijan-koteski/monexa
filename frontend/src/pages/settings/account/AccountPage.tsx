@@ -21,7 +21,7 @@ import ChangePasswordDialog from '../../../components/change-password-dialog/Cha
 import type { ChangePasswordFormData } from '../../../components/change-password-dialog/ChangePasswordDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
 import DownloadDataDialog from '../../../components/download-data-dialog/DownloadDataDialog';
-import { useChangePassword, useDeleteAccount } from '../../../services/authService';
+import { authErrorKey, useChangePassword, useDeleteAccount } from '../../../services/authService';
 import { useDownloadData } from '../../../services/userService';
 import type { DownloadDataParams } from '../../../components/download-data-dialog/DownloadDataDialog';
 
@@ -89,7 +89,8 @@ const AccountPage = () => {
           handleCloseDialog();
         },
         onError: (error) => {
-          toast.error(error instanceof Error ? error.message : t('PASSWORD_CHANGE_ERROR'));
+          const errorKey = authErrorKey(error);
+          toast.error(errorKey ? t(errorKey) : error.message || t('PASSWORD_CHANGE_ERROR'));
         },
       }
     );

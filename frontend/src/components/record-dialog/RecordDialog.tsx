@@ -17,6 +17,7 @@ import { useSettings } from '../../services/settingService';
 import { useDescriptionSuggestions } from '../../services/recordService';
 import { isManagedRecord, useGroups } from '../../services/groupService';
 import { formatAmount, stripCommas } from '../../utils/amount';
+import { fromApiDateTime } from '../../utils/date';
 import { truncateText } from '../../utils/string';
 import { Currency } from '../../enums/Currency';
 import CategoryDialog from '../category-dialog/CategoryDialog';
@@ -107,7 +108,7 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
           amount: formatAmount(String(record.amount)),
           currency: record.currency,
           description: record.description || '',
-          date: new Date(record.date),
+          date: fromApiDateTime(record.date),
         });
       } else {
         reset({
