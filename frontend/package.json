@@ -34,7 +34,7 @@
     "react-i18next": "^16.6.6",
     "react-router": "^8.5.5",
     "react-toastify": "^11.2.0",
-    "sass": "^1.93.2",
+    "sass": "^2.2.0",
     "zod": "^4.1.11"
   },
   "devDependencies": {
