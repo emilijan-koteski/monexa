@@ -46,7 +46,7 @@ const requestNewTokens = async (): Promise<RefreshResult> => {
   }
 };
 
-const withRefreshLock = (refresh: () => Promise<RefreshResult>): Promise<RefreshResult> =>
+const withRefreshLock = async (refresh: () => Promise<RefreshResult>): Promise<RefreshResult> =>
   navigator.locks ? navigator.locks.request(REFRESH_LOCK_NAME, refresh) : refresh();
 
 /** Renews the tokens in one tab at a time; a tab that waited reuses the tokens another tab has just stored. */
