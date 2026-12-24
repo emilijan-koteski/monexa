@@ -22,9 +22,11 @@ import { useCategory } from '../../../services/categoryService';
 import { usePaymentMethods } from '../../../services/paymentMethodService';
 import { isManagedRecord } from '../../../services/groupService';
 import { fromApiDateTime, toApiDateTime } from '../../../utils/date';
+import { combineLoads } from '../../../utils/queryLoads';
 import RecordItem from '../../../components/record-item/RecordItem';
 import RecordDialog, { type RecordFormData } from '../../../components/record-dialog/RecordDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
+import LoadError from '../../../components/load-error/LoadError';
 import type { FinancialRecord } from '../../../types/models';
 import type { RecordFilter } from '../../../types/requests';
 import type { RecordGroup } from '../../../types/responses.ts';
@@ -66,11 +68,13 @@ const CategoryDetailsPage = () => {
     };
   }, [categoryId, searchParams, sortBy, sortOrder]);
 
-  const { data: records, isLoading: recordsLoading } = useFilteredRecords(filters);
-  const { data: paymentMethods } = usePaymentMethods();
-  const { data: category, isLoading: categoryLoading } = useCategory(
-    categoryId ? parseInt(categoryId, 10) : 0
-  );
+  const recordsQuery = useFilteredRecords(filters);
+  const paymentMethodsQuery = usePaymentMethods();
+  const categoryQuery = useCategory(categoryId ? parseInt(categoryId, 10) : 0);
+  const load = combineLoads(recordsQuery, paymentMethodsQuery, categoryQuery);
+  const { data: records, isLoading: recordsLoading } = recordsQuery;
+  const { data: paymentMethods } = paymentMethodsQuery;
+  const { data: category, isLoading: categoryLoading } = categoryQuery;
 
   const updateRecordMutation = useUpdateRecord();
   const deleteRecordMutation = useDeleteRecord();
@@ -219,6 +223,8 @@ const CategoryDetailsPage = () => {
             <Box className="loading-container">
               <CircularProgress />
             </Box>
+          ) : load.failed ? (
+            <LoadError onRetry={load.retry} />
           ) : records && records.length > 0 ? (
             sortBy === 'date' ? (
               <Stack gap={2}>

@@ -70,16 +70,15 @@ export const userApi = {
   },
 };
 
-export const useUser = (): User | null => {
-  const { data } = useQuery<User>({
+export const useUserQuery = () =>
+  useQuery<User>({
     queryKey: userQueryKeys.me(),
     queryFn: userApi.getMe,
     enabled: tokenUtils.isAuthenticated(),
     staleTime: Infinity,
   });
 
-  return data ?? null;
-};
+export const useUser = (): User | null => useUserQuery().data ?? null;
 
 export const useUpdateUser = () => {
   const queryClient = useQueryClient();

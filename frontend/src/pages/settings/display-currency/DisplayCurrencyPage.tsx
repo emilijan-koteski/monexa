@@ -8,11 +8,12 @@ import { useSettings, useUpdateSettings } from '../../../services/settingService
 import { Currency } from '../../../enums/Currency';
 import { toast } from 'react-toastify';
 import { currencies } from '../constants/Currencies.ts';
+import LoadError from '../../../components/load-error/LoadError';
 
 const DisplayCurrencyPage = () => {
   const { t } = useTranslation();
   const { goBack } = useAppNavigation();
-  const { data: settings, isLoading } = useSettings();
+  const { data: settings, isLoading, isLoadingError, refetch } = useSettings();
   const updateMutation = useUpdateSettings();
 
   const handleBack = () => {
@@ -56,6 +57,8 @@ const DisplayCurrencyPage = () => {
         <Box className="loading-container">
           <CircularProgress />
         </Box>
+      ) : isLoadingError ? (
+        <LoadError onRetry={refetch} />
       ) : (
         <List className="currency-list">
           {currencies.map((curr) => {

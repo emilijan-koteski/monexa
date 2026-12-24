@@ -15,6 +15,8 @@ import type { RecurringExpense } from '../../types/models';
 import { useCategories, useCreateCategory } from '../../services/categoryService';
 import { usePaymentMethods, useCreatePaymentMethod } from '../../services/paymentMethodService';
 import { useSettings } from '../../services/settingService';
+import { combineLoads } from '../../utils/queryLoads';
+import LoadError from '../load-error/LoadError';
 import { formatAmount, stripCommas } from '../../utils/amount';
 import { fromApiDateTime } from '../../utils/date';
 import { Currency } from '../../enums/Currency';
@@ -83,9 +85,13 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
   const { t } = useTranslation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const { data: categories, isLoading: categoriesLoading } = useCategories();
-  const { data: paymentMethods, isLoading: paymentMethodsLoading } = usePaymentMethods();
-  const { data: settings } = useSettings();
+  const categoriesQuery = useCategories();
+  const paymentMethodsQuery = usePaymentMethods();
+  const settingsQuery = useSettings();
+  const load = combineLoads(categoriesQuery, paymentMethodsQuery, settingsQuery);
+  const { data: categories, isLoading: categoriesLoading } = categoriesQuery;
+  const { data: paymentMethods, isLoading: paymentMethodsLoading } = paymentMethodsQuery;
+  const { data: settings } = settingsQuery;
 
   const today = startOfDay(new Date());
 
@@ -218,6 +224,8 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
           <Box className="loading-container">
             <CircularProgress />
           </Box>
+        ) : load.failed ? (
+          <LoadError onRetry={load.retry} />
         ) : (
           <form id="recurring-expense-form" onSubmit={handleSubmit(handleFormSubmit)}>
             <Controller
@@ -422,7 +430,7 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
           form="recurring-expense-form"
           variant="contained"
           color="primary"
-          disabled={isLoading || isDataLoading}
+          disabled={isLoading || isDataLoading || load.failed}
           className="submit-button"
         >
           {isLoading ? <CircularProgress size={24} /> : recurringExpense ? t('UPDATE') : t('CREATE')}

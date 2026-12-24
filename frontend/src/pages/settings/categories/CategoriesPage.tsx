@@ -11,11 +11,12 @@ import { CategoryType } from '../../../enums/CategoryType';
 import { toast } from 'react-toastify';
 import CategoryDialog, { type CategoryFormData } from '../../../components/category-dialog/CategoryDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
+import LoadError from '../../../components/load-error/LoadError';
 
 const CategoriesPage = () => {
   const { t } = useTranslation();
   const { goBack } = useAppNavigation();
-  const { data: categories, isLoading } = useCategories();
+  const { data: categories, isLoading, isLoadingError, refetch } = useCategories();
   const createMutation = useCreateCategory();
   const updateMutation = useUpdateCategory();
   const deleteMutation = useDeleteCategory();
@@ -139,6 +140,8 @@ const CategoriesPage = () => {
           <Box className="loading-container">
             <CircularProgress />
           </Box>
+        ) : isLoadingError ? (
+          <LoadError onRetry={refetch} />
         ) : categories && categories.length > 0 ? (
           <List className="category-list">
             {categories.map((category) => (

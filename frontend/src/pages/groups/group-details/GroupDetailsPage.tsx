@@ -61,6 +61,7 @@ import { useUndoableAction } from '../../../hooks/useUndoableAction';
 import { formatCurrencyAmount } from '../../../utils/currency';
 import { formatDateRange, groupIcon } from '../../../utils/groups';
 import { groupErrorMessage } from '../../../utils/groupErrors';
+import { combineLoads } from '../../../utils/queryLoads';
 import GroupExpenseDialog from '../../../components/group-expense-dialog/GroupExpenseDialog';
 import SettlementDialog, { type SettlementPreset } from '../../../components/settlement-dialog/SettlementDialog';
 import PersonLedgerDialog from '../../../components/person-ledger-dialog/PersonLedgerDialog';
@@ -68,6 +69,7 @@ import GroupSyncDialog from '../../../components/group-sync-dialog/GroupSyncDial
 import GroupDialog from '../../../components/group-dialog/GroupDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
 import EmptyState from '../../../components/empty-state/EmptyState';
+import LoadError from '../../../components/load-error/LoadError';
 import ExpensesTab, { type ExpenseFilter } from './ExpensesTab';
 import BalancesTab from './BalancesTab';
 import StatsTab from './StatsTab';
@@ -98,9 +100,13 @@ function GroupDetailsPage() {
   const filter: ExpenseFilter = FILTERS.includes(filterParam) ? filterParam : 'all';
 
   const { data: group, isLoading, isError, error } = useGroup(id);
-  const { data: expenses = [] } = useGroupExpenses(id);
-  const { data: settlements = [] } = useGroupSettlements(id);
-  const { data: balances } = useGroupBalances(id);
+  const expensesQuery = useGroupExpenses(id);
+  const settlementsQuery = useGroupSettlements(id);
+  const balancesQuery = useGroupBalances(id);
+  const financesLoad = combineLoads(expensesQuery, settlementsQuery, balancesQuery);
+  const { data: expenses = [] } = expensesQuery;
+  const { data: settlements = [] } = settlementsQuery;
+  const { data: balances } = balancesQuery;
   const updateGroup = useUpdateGroup();
   const deleteGroup = useDeleteGroup();
   const leaveGroup = useLeaveGroup();
@@ -314,32 +320,36 @@ function GroupDetailsPage() {
         </Alert>
       )}
 
-      <Paper className="hero-card">
-        <Box className="hero-top">
-          <Typography className="muted">{heroLabel}</Typography>
-          {myNet !== 0 && <Typography className={`hero-amount ${heroClass}`}>{formatCurrencyAmount(Math.abs(myNet), currency)}</Typography>}
-        </Box>
-        <Typography variant="body2" className="soft">
-          {t('GROUP_SPENT_AND_SHARE', {
-            spent: formatCurrencyAmount(balances?.total ?? 0, currency),
-            share: formatCurrencyAmount(balances?.myShare ?? 0, currency),
-          })}
-        </Typography>
-        {pendingCount > 0 && (
-          <Chip
-            className="pending-chip"
-            icon={<FontAwesomeIcon icon={faTriangleExclamation} />}
-            label={t('GROUP_AMOUNTS_MISSING_FILL', { count: pendingCount })}
-            onClick={() => setParams({ tab: 'expenses', filter: 'missing' })}
-          />
-        )}
-        <Box className="hero-actions">
-          <Button variant="contained" onClick={() => setParams({ tab: 'balances' })} className="accessible-primary">{t('GROUP_SETTLE_UP')}</Button>
-          <Button variant="outlined" onClick={() => setSyncOpen(true)} startIcon={<FontAwesomeIcon icon={faSliders} />}>
-            {group.me.syncEnabled ? t('GROUP_MY_RECORDS_ON') : t('GROUP_MY_RECORDS_OFF')}
-          </Button>
-        </Box>
-      </Paper>
+      {financesLoad.failed ? (
+        <LoadError onRetry={financesLoad.retry} />
+      ) : (
+        <Paper className="hero-card">
+          <Box className="hero-top">
+            <Typography className="muted">{heroLabel}</Typography>
+            {myNet !== 0 && <Typography className={`hero-amount ${heroClass}`}>{formatCurrencyAmount(Math.abs(myNet), currency)}</Typography>}
+          </Box>
+          <Typography variant="body2" className="soft">
+            {t('GROUP_SPENT_AND_SHARE', {
+              spent: formatCurrencyAmount(balances?.total ?? 0, currency),
+              share: formatCurrencyAmount(balances?.myShare ?? 0, currency),
+            })}
+          </Typography>
+          {pendingCount > 0 && (
+            <Chip
+              className="pending-chip"
+              icon={<FontAwesomeIcon icon={faTriangleExclamation} />}
+              label={t('GROUP_AMOUNTS_MISSING_FILL', { count: pendingCount })}
+              onClick={() => setParams({ tab: 'expenses', filter: 'missing' })}
+            />
+          )}
+          <Box className="hero-actions">
+            <Button variant="contained" onClick={() => setParams({ tab: 'balances' })} className="accessible-primary">{t('GROUP_SETTLE_UP')}</Button>
+            <Button variant="outlined" onClick={() => setSyncOpen(true)} startIcon={<FontAwesomeIcon icon={faSliders} />}>
+              {group.me.syncEnabled ? t('GROUP_MY_RECORDS_ON') : t('GROUP_MY_RECORDS_OFF')}
+            </Button>
+          </Box>
+        </Paper>
+      )}
 
       <Tabs value={tab} onChange={(_, value) => setParams({ tab: value })} variant="fullWidth" className="group-tabs" textColor="inherit" indicatorColor="primary">
         <Tab value="expenses" label={t('GROUP_TAB_EXPENSES')} />
@@ -349,7 +359,7 @@ function GroupDetailsPage() {
       </Tabs>
 
       <Box className="tab-content">
-        {tab === 'expenses' && (
+        {tab === 'expenses' && !financesLoad.failed && (
           <ExpensesTab
             group={group}
             expenses={expenses}
@@ -359,7 +369,7 @@ function GroupDetailsPage() {
             onOpen={(expense) => (archived ? toast.info(t('GROUP_ERROR_ARCHIVED')) : openExpense(expense))}
           />
         )}
-        {tab === 'balances' && (balances ? (
+        {tab === 'balances' && !financesLoad.failed && (balances ? (
           <BalancesTab
             group={group}
             balances={balances}

@@ -20,7 +20,10 @@ import { Currency } from '../../../enums/Currency';
 import { Language } from '../../../enums/Language';
 import { formatCurrencyAmount } from '../../../utils/currency';
 import { getReportDisplayName } from '../utils/getReportDisplayName';
-import { CURRENT_YEAR, CURRENT_MONTH } from '../constants/date';
+import { useToday } from '../../../hooks/useToday';
+import { fromApiDay } from '../../../utils/date';
+import { combineLoads } from '../../../utils/queryLoads';
+import LoadError from '../../../components/load-error/LoadError';
 import { calcComparison } from '../utils/calcComparison';
 
 const TrendDetailsPage = () => {
@@ -29,12 +32,15 @@ const TrendDetailsPage = () => {
   const theme = useTheme();
   const { reportId } = useParams<{ reportId: string }>();
   const [searchParams] = useSearchParams();
+  const today = fromApiDay(useToday());
+  const currentYear = today.getFullYear();
+  const currentMonth = today.getMonth() + 1;
 
   const id = reportId ? parseInt(reportId) : 0;
 
   const yearParam = searchParams.get('year');
   const yearPresetParam = searchParams.get('yearPreset') ?? 'THIS_YEAR';
-  const activeYear = yearParam ? parseInt(yearParam) : CURRENT_YEAR;
+  const activeYear = yearParam ? parseInt(yearParam) : currentYear;
 
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -43,7 +49,8 @@ const TrendDetailsPage = () => {
   const [comparisonLocked, setComparisonLocked] = useState(false);
   const [activeType, setActiveType] = useState<CategoryType>(CategoryType.EXPENSE);
 
-  const { data: report, isLoading: reportLoading } = useTrendReport(id);
+  const reportQuery = useTrendReport(id);
+  const { data: report, isLoading: reportLoading } = reportQuery;
   const updateMutation = useUpdateTrendReport();
   const deleteMutation = useDeleteTrendReport();
 
@@ -57,8 +64,11 @@ const TrendDetailsPage = () => {
     }
   }, [report]);
 
-  const { data: monthlyData, isLoading: dataLoading } = useTrendReportMonthlyData(id, activeYear, activeType);
-  const { data: monthlyDetails, isLoading: detailsLoading } = useTrendReportMonthlyDetails(id, activeYear, activeType);
+  const monthlyDataQuery = useTrendReportMonthlyData(id, activeYear, activeType);
+  const monthlyDetailsQuery = useTrendReportMonthlyDetails(id, activeYear, activeType);
+  const monthsLoad = combineLoads(monthlyDataQuery, monthlyDetailsQuery);
+  const { data: monthlyData, isLoading: dataLoading } = monthlyDataQuery;
+  const { data: monthlyDetails, isLoading: detailsLoading } = monthlyDetailsQuery;
 
   const dateFnsLocale = i18n.language === Language.MK ? mk : enGB;
 
@@ -78,11 +88,11 @@ const TrendDetailsPage = () => {
   useEffect(() => {
     if (!monthlyData) return;
 
-    const isCurrentYear = activeYear === CURRENT_YEAR;
+    const isCurrentYear = activeYear === currentYear;
     let defaultMonth: number;
 
     if (isCurrentYear) {
-      defaultMonth = CURRENT_MONTH;
+      defaultMonth = currentMonth;
     } else {
       defaultMonth = 12;
       for (let m = 12; m >= 1; m--) {
@@ -97,7 +107,7 @@ const TrendDetailsPage = () => {
     setSelectedMonth(defaultMonth);
     setComparisonLocked(false);
     setComparisonMonth(findDefaultComparison(defaultMonth, monthlyData.data));
-  }, [monthlyData, activeYear]);
+  }, [monthlyData, activeYear, currentYear, currentMonth]);
 
   const handleTypeChange = (_: React.MouseEvent<HTMLElement>, newType: CategoryType | null) => {
     if (newType === null) return;
@@ -167,7 +177,25 @@ const TrendDetailsPage = () => {
     );
   }
 
-  if (!report) return null;
+  const backButton = (
+    <IconButton color="primary" onClick={handleBack} className="back-button">
+      <FontAwesomeIcon icon={faArrowLeft}/>
+    </IconButton>
+  );
+
+  if (!report) {
+    return (
+      <Container maxWidth="md" id="trend-details-page">
+        <Box className="page-header">
+          {backButton}
+          <Typography variant="h5" color="text.primary" fontWeight="600" className="page-title">
+            {t('TRENDS')}
+          </Typography>
+        </Box>
+        <LoadError onRetry={reportQuery.refetch}/>
+      </Container>
+    );
+  }
 
   const displayName = getReportDisplayName(report);
   const color = report.color || theme.palette.secondary.main;
@@ -188,9 +216,7 @@ const TrendDetailsPage = () => {
     <>
       <Container maxWidth="md" id="trend-details-page">
         <Box className="page-header">
-          <IconButton color="primary" onClick={handleBack} className="back-button">
-            <FontAwesomeIcon icon={faArrowLeft}/>
-          </IconButton>
+          {backButton}
           <Typography variant="h5" color="text.primary" fontWeight="600" className="page-title">
             {displayName}
           </Typography>
@@ -236,44 +262,50 @@ const TrendDetailsPage = () => {
           </Typography>
         )}
 
-        {selectedMonth !== null && !dataLoading && (
-          <MonthSummary
-            monthLabel={selectedMonthLabel}
-            amount={formatCurrencyAmount(selectedAmount, monthlyData?.currency ?? Currency.MKD)}
-            comparison={comparison}
-            comparisonMonth={comparisonMonth}
-            comparisonOptions={comparisonOptions.map(opt => ({
-              value: opt.month,
-              label: format(new Date(activeYear, opt.month - 1, 1), 'MMMM', { locale: dateFnsLocale }),
-            }))}
-            comparisonLocked={comparisonLocked}
-            onComparisonChange={month => setComparisonMonth(month)}
-            onLockToggle={handleLockToggle}
-          />
+        {monthsLoad.failed ? (
+          <LoadError onRetry={monthsLoad.retry}/>
+        ) : (
+          <>
+            {selectedMonth !== null && !dataLoading && (
+              <MonthSummary
+                monthLabel={selectedMonthLabel}
+                amount={formatCurrencyAmount(selectedAmount, monthlyData?.currency ?? Currency.MKD)}
+                comparison={comparison}
+                comparisonMonth={comparisonMonth}
+                comparisonOptions={comparisonOptions.map(opt => ({
+                  value: opt.month,
+                  label: format(new Date(activeYear, opt.month - 1, 1), 'MMMM', { locale: dateFnsLocale }),
+                }))}
+                comparisonLocked={comparisonLocked}
+                onComparisonChange={month => setComparisonMonth(month)}
+                onLockToggle={handleLockToggle}
+              />
+            )}
+
+            <Stack gap={1}>
+              <TrendBarChart
+                data={monthlyData?.data ?? Array.from({ length: 12 }, (_, i) => ({ month: i + 1, amount: 0 }))}
+                color={color}
+                currency={monthlyData?.currency ?? Currency.MKD}
+                height={300}
+                isLoading={dataLoading}
+                selectedMonth={selectedMonth}
+                comparisonMonth={comparisonMonth}
+                onMonthClick={handleMonthClick}
+              />
+            </Stack>
+
+            <TrendMonthlyBreakdown
+              monthlyDetails={monthlyDetails}
+              selectedMonth={selectedMonth}
+              comparisonMonth={comparisonMonth}
+              activeType={activeType}
+              currency={monthlyData?.currency ?? Currency.MKD}
+              year={activeYear}
+              isLoading={detailsLoading}
+            />
+          </>
         )}
-
-        <Stack gap={1}>
-          <TrendBarChart
-            data={monthlyData?.data ?? Array.from({ length: 12 }, (_, i) => ({ month: i + 1, amount: 0 }))}
-            color={color}
-            currency={monthlyData?.currency ?? Currency.MKD}
-            height={300}
-            isLoading={dataLoading}
-            selectedMonth={selectedMonth}
-            comparisonMonth={comparisonMonth}
-            onMonthClick={handleMonthClick}
-          />
-        </Stack>
-
-        <TrendMonthlyBreakdown
-          monthlyDetails={monthlyDetails}
-          selectedMonth={selectedMonth}
-          comparisonMonth={comparisonMonth}
-          activeType={activeType}
-          currency={monthlyData?.currency ?? Currency.MKD}
-          year={activeYear}
-          isLoading={detailsLoading}
-        />
       </Container>
 
       <TrendReportDialog

@@ -6,9 +6,11 @@ import { useTranslation } from 'react-i18next';
 import type { Group, GroupMember } from '../../../types/groups';
 import { useGroupStats } from '../../../services/groupExpenseService';
 import { formatCurrencyAmount } from '../../../utils/currency';
-import { CATEGORY_META, dateLocale, fromApiDay } from '../../../utils/groups';
+import { fromApiDay } from '../../../utils/date';
+import { CATEGORY_META, dateLocale } from '../../../utils/groups';
 import MemberAvatar from '../../../components/member-avatar/MemberAvatar';
 import EmptyState from '../../../components/empty-state/EmptyState';
+import LoadError from '../../../components/load-error/LoadError';
 
 interface StatsTabProps {
   group: Group;
@@ -19,7 +21,10 @@ const BAR_HEIGHT = 110;
 
 function StatsTab({ group, members }: StatsTabProps) {
   const { t, i18n } = useTranslation();
-  const { data: stats, isLoading } = useGroupStats(group.id);
+  const { data: stats, isLoading, isLoadingError, refetch } = useGroupStats(group.id);
+  if (isLoadingError) {
+    return <LoadError onRetry={refetch} />;
+  }
   if (isLoading || !stats) {
     return <Box className="loading-container"><CircularProgress /></Box>;
   }

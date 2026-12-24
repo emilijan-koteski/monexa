@@ -36,10 +36,10 @@ import { useCreateGroupExpense, useRateQuote, useUpdateGroupExpense } from '../.
 import { groupQueryKeys, isGroupError } from '../../services/groupService';
 import { formatCurrencyAmount } from '../../utils/currency';
 import { formatAmount } from '../../utils/amount';
+import { fromApiDay, toApiDay } from '../../utils/date';
 import {
   allocateCents,
   CATEGORY_META,
-  fromApiDay,
   fromCents,
   GROUP_CATEGORIES,
   guessCategory,
@@ -47,7 +47,6 @@ import {
   parseAmountCents,
   readLastCurrency,
   rememberCurrency,
-  toApiDay,
 } from '../../utils/groups';
 import { groupErrorMessage } from '../../utils/groupErrors';
 import AmountField from '../amount-field/AmountField';

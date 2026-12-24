@@ -14,6 +14,8 @@ import type { FinancialRecord } from '../../types/models';
 import { useCategories, useCreateCategory } from '../../services/categoryService';
 import { usePaymentMethods, useCreatePaymentMethod } from '../../services/paymentMethodService';
 import { useSettings } from '../../services/settingService';
+import { combineLoads } from '../../utils/queryLoads';
+import LoadError from '../load-error/LoadError';
 import { useDescriptionSuggestions } from '../../services/recordService';
 import { isManagedRecord, useGroups } from '../../services/groupService';
 import { formatAmount, stripCommas } from '../../utils/amount';
@@ -71,9 +73,13 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
   const { t } = useTranslation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const { data: categories, isLoading: categoriesLoading } = useCategories();
-  const { data: paymentMethods, isLoading: paymentMethodsLoading } = usePaymentMethods();
-  const { data: settings } = useSettings();
+  const categoriesQuery = useCategories();
+  const paymentMethodsQuery = usePaymentMethods();
+  const settingsQuery = useSettings();
+  const load = combineLoads(categoriesQuery, paymentMethodsQuery, settingsQuery);
+  const { data: categories, isLoading: categoriesLoading } = categoriesQuery;
+  const { data: paymentMethods, isLoading: paymentMethodsLoading } = paymentMethodsQuery;
+  const { data: settings } = settingsQuery;
   const managed = !!record && isManagedRecord(record);
   const { data: groups } = useGroups(managed);
   const managedHint = managed
@@ -205,6 +211,8 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
           <Box className="loading-container">
             <CircularProgress />
           </Box>
+        ) : load.failed ? (
+          <LoadError onRetry={load.retry} />
         ) : (
           <form id="record-form" onSubmit={handleSubmit(handleFormSubmit)}>
             <Controller
@@ -398,7 +406,7 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
           form="record-form"
           variant="contained"
           color="primary"
-          disabled={isLoading || isDataLoading}
+          disabled={isLoading || isDataLoading || load.failed}
           className="submit-button"
         >
           {isLoading ? <CircularProgress size={24} /> : record ? t('UPDATE') : t('CREATE')}

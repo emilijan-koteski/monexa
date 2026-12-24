@@ -1,5 +1,5 @@
 import './home-page.scss';
-import { useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import {
@@ -21,6 +21,7 @@ import RecordDialog, {
   type RecordFormData,
 } from '../../components/record-dialog/RecordDialog';
 import ConfirmationDialog from '../../components/confirmation-dialog/ConfirmationDialog';
+import LoadError from '../../components/load-error/LoadError';
 import {
   useRecords,
   useRecordSummary,
@@ -31,17 +32,21 @@ import {
 import { useCategories } from '../../services/categoryService';
 import { usePaymentMethods } from '../../services/paymentMethodService';
 import { isManagedRecord } from '../../services/groupService';
-import { toApiDateTime } from '../../utils/date';
+import { useToday } from '../../hooks/useToday';
+import { atCurrentTime, fromApiDay, isApiDay, toApiDateTime, toApiDay } from '../../utils/date';
+import { combineLoads } from '../../utils/queryLoads';
 import type { FinancialRecord } from '../../types/models';
 
 function HomePage() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [selectedDate, setSelectedDate] = useState<Date>(() => {
-    const dateParam = searchParams.get('date');
-    return dateParam ? new Date(dateParam) : new Date();
-  });
+  const today = useToday();
+  const dayParam = searchParams.get('date');
+  const selectedDay = isApiDay(dayParam) ? dayParam : today;
+  const selectedDate = useMemo(() => fromApiDay(selectedDay), [selectedDay]);
+
+  const [newRecordDate, setNewRecordDate] = useState(() => new Date());
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState<FinancialRecord | null>(
@@ -51,37 +56,32 @@ function HomePage() {
     null
   );
 
-  useEffect(() => {
-    const params = new URLSearchParams();
-    params.set('date', selectedDate.toISOString());
-    setSearchParams(params, { replace: true });
-  }, [selectedDate, setSearchParams]);
-
   const startDate = toApiDateTime(startOfDay(selectedDate));
   const endDate = toApiDateTime(endOfDay(selectedDate));
 
-  const { data: records, isLoading: recordsLoading } = useRecords(
-    startDate,
-    endDate
-  );
-  const { data: categories } = useCategories();
-  const { data: paymentMethods } = usePaymentMethods();
-  const { data: summary, isLoading: summaryLoading } = useRecordSummary(
-    startDate,
-    endDate
-  );
+  const recordsQuery = useRecords(startDate, endDate);
+  const categoriesQuery = useCategories();
+  const paymentMethodsQuery = usePaymentMethods();
+  const summaryQuery = useRecordSummary(startDate, endDate);
+  const recordsLoad = combineLoads(recordsQuery, categoriesQuery, paymentMethodsQuery);
+  const { data: records, isLoading: recordsLoading } = recordsQuery;
+  const { data: categories } = categoriesQuery;
+  const { data: paymentMethods } = paymentMethodsQuery;
+  const { data: summary, isLoading: summaryLoading } = summaryQuery;
   const createRecordMutation = useCreateRecord();
   const updateRecordMutation = useUpdateRecord();
   const deleteRecordMutation = useDeleteRecord();
 
   const handleDateChange = (date: Date | null) => {
     if (date) {
-      setSelectedDate(date);
+      const day = toApiDay(date);
+      setSearchParams(day === today ? {} : { date: day }, { replace: true });
     }
   };
 
   const handleNewRecord = () => {
     setSelectedRecord(null);
+    setNewRecordDate(atCurrentTime(selectedDate));
     setDialogOpen(true);
   };
 
@@ -180,11 +180,19 @@ function HomePage() {
           <SummaryCard summary={summary} isLoading={summaryLoading} />
         )}
 
+        {summaryQuery.isLoadingError && !recordsLoad.failed && (
+          <LoadError onRetry={summaryQuery.refetch} />
+        )}
+
         <Box className='records-section'>
           {recordsLoading ? (
             <Box className='loading-container'>
               <CircularProgress />
             </Box>
+          ) : recordsLoad.failed ? (
+            <LoadError
+              onRetry={() => combineLoads(recordsQuery, categoriesQuery, paymentMethodsQuery, summaryQuery).retry()}
+            />
           ) : records && records.length > 0 ? (
             <Stack gap={1.5}>
               {records.map((record) => {
@@ -230,7 +238,7 @@ function HomePage() {
         onSubmit={handleDialogSubmit}
         record={selectedRecord}
         isLoading={isAnyMutationLoading}
-        defaultDate={selectedDate}
+        defaultDate={newRecordDate}
       />
 
       <ConfirmationDialog

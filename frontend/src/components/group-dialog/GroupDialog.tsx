@@ -30,7 +30,8 @@ import type { Group } from '../../types/groups';
 import { Currency } from '../../enums/Currency';
 import { useSettings } from '../../services/settingService';
 import { useCreateGroup, useUpdateGroup } from '../../services/groupService';
-import { fromApiDay, GROUP_COLORS, GROUP_ICON_KEYS, groupIcon, toApiDay } from '../../utils/groups';
+import { fromApiDay, toApiDay } from '../../utils/date';
+import { GROUP_COLORS, GROUP_ICON_KEYS, groupIcon } from '../../utils/groups';
 import { groupErrorMessage } from '../../utils/groupErrors';
 import InvitePanel from '../invite-panel/InvitePanel';
 

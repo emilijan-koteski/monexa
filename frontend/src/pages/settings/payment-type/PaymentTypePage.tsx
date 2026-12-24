@@ -10,11 +10,12 @@ import type { PaymentMethod } from '../../../types/models';
 import { toast } from 'react-toastify';
 import PaymentTypeDialog, { type PaymentTypeFormData } from '../../../components/payment-type-dialog/PaymentTypeDialog.tsx';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
+import LoadError from '../../../components/load-error/LoadError';
 
 const PaymentTypePage = () => {
   const { t } = useTranslation();
   const { goBack } = useAppNavigation();
-  const { data: paymentMethods, isLoading } = usePaymentMethods();
+  const { data: paymentMethods, isLoading, isLoadingError, refetch } = usePaymentMethods();
   const createMutation = useCreatePaymentMethod();
   const updateMutation = useUpdatePaymentMethod();
   const deleteMutation = useDeletePaymentMethod();
@@ -126,6 +127,8 @@ const PaymentTypePage = () => {
           <Box className="loading-container">
             <CircularProgress />
           </Box>
+        ) : isLoadingError ? (
+          <LoadError onRetry={refetch} />
         ) : paymentMethods && paymentMethods.length > 0 ? (
           <List className="payment-type-list">
             {paymentMethods.map((paymentMethod) => (

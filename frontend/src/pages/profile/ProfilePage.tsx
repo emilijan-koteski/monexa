@@ -5,11 +5,12 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faPen, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
-import { useUpdateUser, useUser } from '../../services/userService';
+import LoadError from '../../components/load-error/LoadError';
+import { useUpdateUser, useUserQuery } from '../../services/userService';
 
 const ProfilePage = () => {
   const { t } = useTranslation();
-  const user = useUser();
+  const { data: user, isLoadingError, refetch } = useUserQuery();
 
   const [isEditing, setIsEditing] = useState(false);
   const [editedName, setEditedName] = useState(user?.name || '');
@@ -57,6 +58,14 @@ const ProfilePage = () => {
       handleCancelEdit();
     }
   };
+
+  if (isLoadingError) {
+    return (
+      <Container maxWidth="md" id="profile-page">
+        <LoadError onRetry={refetch} />
+      </Container>
+    );
+  }
 
   if (!user) {
     return null;

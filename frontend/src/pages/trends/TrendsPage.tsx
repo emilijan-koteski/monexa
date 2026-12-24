@@ -11,28 +11,32 @@ import TrendReportDialog, { type TrendReportFormData } from '../../components/tr
 import ReportCard from '../../components/report-card/ReportCard';
 import { getReportDisplayName } from './utils/getReportDisplayName';
 import { YearPreset } from '../../enums/YearPreset';
-import { CURRENT_YEAR, YEAR_OPTIONS } from './constants/date';
+import { getYearOptions } from './utils/getYearOptions';
+import { useToday } from '../../hooks/useToday';
+import { fromApiDay } from '../../utils/date';
+import LoadError from '../../components/load-error/LoadError';
 
 const TrendsPage = () => {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const currentYear = fromApiDay(useToday()).getFullYear();
 
   const presetParam = (searchParams.get('yearPreset') as YearPreset) || YearPreset.THIS_YEAR;
   const yearParam = searchParams.get('year');
 
   const [yearPreset, setYearPreset] = useState<YearPreset>(presetParam);
   const [customYear, setCustomYear] = useState<number>(
-    yearParam ? parseInt(yearParam) : CURRENT_YEAR,
+    yearParam ? parseInt(yearParam) : currentYear,
   );
 
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const { data: reports, isLoading } = useTrendReports();
+  const { data: reports, isLoading, isLoadingError, refetch } = useTrendReports();
   const createMutation = useCreateTrendReport();
 
   const getActiveYear = (): number => {
-    if (yearPreset === YearPreset.THIS_YEAR) return CURRENT_YEAR;
-    if (yearPreset === YearPreset.LAST_YEAR) return CURRENT_YEAR - 1;
+    if (yearPreset === YearPreset.THIS_YEAR) return currentYear;
+    if (yearPreset === YearPreset.LAST_YEAR) return currentYear - 1;
     return customYear;
   };
 
@@ -49,9 +53,9 @@ const TrendsPage = () => {
     setYearPreset(preset);
     const year =
       preset === YearPreset.THIS_YEAR
-        ? CURRENT_YEAR
+        ? currentYear
         : preset === YearPreset.LAST_YEAR
-          ? CURRENT_YEAR - 1
+          ? currentYear - 1
           : customYear;
     updateUrlParams(preset, year);
   };
@@ -121,7 +125,7 @@ const TrendsPage = () => {
               size="small"
               className="year-select"
             >
-              {YEAR_OPTIONS.map((y) => (
+              {getYearOptions(currentYear).map((y) => (
                 <MenuItem key={y} value={y}>
                   {y}
                 </MenuItem>
@@ -134,6 +138,8 @@ const TrendsPage = () => {
           <Box className="loading-container">
             <CircularProgress />
           </Box>
+        ) : isLoadingError ? (
+          <LoadError onRetry={refetch} />
         ) : sortedReports.length > 0 ? (
           <Stack gap={2} className="reports-list">
             {sortedReports.map((report) => (
