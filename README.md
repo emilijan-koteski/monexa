@@ -59,10 +59,10 @@ docker compose --profile app up --build
 
 UI on `http://localhost:3000`, API on `http://localhost:9000`.
 
-## Tests
+## Checks
 
 ```bash
-go test ./...
+go vet ./...
 cd frontend && npm run lint
 ```
 

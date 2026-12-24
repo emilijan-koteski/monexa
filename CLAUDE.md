@@ -69,7 +69,8 @@ Strict one-directional layering: **handler → service → GORM model**. Do not 
 - **API access** goes through [frontend/src/api/apiClient.ts](frontend/src/api/apiClient.ts), a `fetch` wrapper that proactively refreshes the access token when it's close to expiry, retries once on 401, queues concurrent requests during a refresh, and redirects to `/legal-acceptance` on a 451. Auth endpoints bypass it.
 - **Data layer** is TanStack Query. Each `src/services/*.ts` exports both raw API functions and the `useQuery`/`useMutation` hooks plus its query keys. Services import each other's query keys to invalidate across domains (e.g. `recordService` invalidates `trendReportQueryKeys`) — keep those cross-invalidations in mind when adding mutations.
 - **Config** is `src/config/env.ts` reading `import.meta.env.VITE_*` (`VITE_API_BASE_URL`, `VITE_LEGAL_COMPLIANCE_ENABLED`, optional `VITE_MCP_URL`). These are baked in at build time.
-- **Routing** ([frontend/src/routes/routes.tsx](frontend/src/routes/routes.tsx)) uses lazy-loaded pages with `ProtectedRoute` / `AuthRoute` wrappers; legal routes are conditional on the compliance flag.
+- **Routing** ([frontend/src/routes/routes.tsx](frontend/src/routes/routes.tsx)) uses lazy-loaded pages with `ProtectedRoute` / `AuthRoute` wrappers; legal routes are conditional on the compliance flag. Declare pages with `lazyPage`, not `lazy`: it reloads the app once when a deploy has removed the page's chunk, and `RouteErrorBoundary` covers whatever still fails.
+- **Record and recurring-expense dates** are the user's own clock time marked as UTC, not real instants. Write them with `toApiDateTime` and read them with `fromApiDateTime` ([frontend/src/utils/date.ts](frontend/src/utils/date.ts)); `new Date(record.date)` shifts them by the user's UTC offset.
 - Conventions: one folder per component/page with a co-located `.scss`; forms use `react-hook-form` + `zod`; i18n via `i18next` with `src/locales/{en,mk}.json`; shared enums in `src/enums/`, types in `src/types/`.
 
 ## MCP server architecture
@@ -91,9 +92,11 @@ A PreToolUse hook (`.claude/hooks/comment_policy.py`) rejects new comments that 
 - Express intent through names, small functions and named constants instead.
 - Audit any path with `python3 .claude/hooks/comment_policy.py audit --lines <path>`. Use `/clean-comments <path>` to clean an area.
 
-## Tests are temporary
+## No tests in this repo
 
-Write tests freely while developing to check your work. They may be committed locally while a feature spans several commits, but must be deleted before pushing. Test files the branch adds (`*_test.go`, `*.test.ts(x)`, `*.spec.ts(x)`, `__tests__/`, `testutil/`, `testdata/`) must not reach the remote; tests that already exist on `master` are fine, and tests committed then removed on the branch pass.
+This repo does not keep tests. No pull request may contain them, whatever they cover, and do not suggest keeping any.
+
+Tests are a development tool only: write them freely to check your work and commit them locally while a feature spans several commits, but delete them before pushing. Test files the branch adds (`*_test.go`, `*.test.ts(x)`, `*.spec.ts(x)`, `__tests__/`, `testutil/`, `testdata/`) must not reach the remote; tests that already exist on `master` are fine, and tests committed then removed on the branch pass.
 
 - [.claude/hooks/test_files_policy.py](.claude/hooks/test_files_policy.py) runs only for `git push` (via the hook's `if` filter), blocks it when the branch adds test files compared to `origin/master`, and rejects `--no-verify`. Commits are never blocked.
 - The same script runs as a git `pre-push` hook from `.githooks/`. Enable it once per clone with `git config core.hooksPath .githooks`.
