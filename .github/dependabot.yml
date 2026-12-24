@@ -8,6 +8,18 @@ updates:
     schedule:
       interval: monthly
     groups:
+      fontawesome:
+        patterns: ["@fortawesome/*"]
+        update-types: [major]
+      eslint:
+        patterns: ["eslint", "@eslint/*", "eslint-plugin-*", "typescript-eslint"]
+        update-types: [major]
+      i18next:
+        patterns: ["i18next", "react-i18next"]
+        update-types: [major]
+      vite:
+        patterns: ["vite", "@vitejs/*"]
+        update-types: [major]
       npm:
         update-types: [minor, patch]
 

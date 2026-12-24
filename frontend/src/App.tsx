@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import './styles/icons.scss';
 import './styles/toast.scss';
 import { enGB, mk } from 'date-fns/locale';
 import { Language } from './enums/Language.ts';
