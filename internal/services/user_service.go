@@ -438,6 +438,8 @@ func getDefaultCategories(userID uint, language types.LanguageType) []models.Cat
 	}
 }
 
+// GetUsersForDeletionReminder returns the users whose deletion becomes final within a day.
+// Accounts whose owner registered again are left out, because logging in no longer restores them.
 func (s *UserService) GetUsersForDeletionReminder(ctx context.Context) ([]models.User, error) {
 	var users []models.User
 	now := time.Now()
@@ -446,6 +448,7 @@ func (s *UserService) GetUsersForDeletionReminder(ctx context.Context) ([]models
 
 	if err := s.db.WithContext(ctx).Unscoped().
 		Where("deleted_at IS NOT NULL AND deleted_at BETWEEN ? AND ? AND email NOT LIKE ?", windowStart, windowEnd, "[Deleted User%").
+		Where("NOT EXISTS (SELECT 1 FROM users newer WHERE LOWER(newer.email) = LOWER(users.email) AND newer.id > users.id)").
 		Find(&users).Error; err != nil {
 		return nil, err
 	}
