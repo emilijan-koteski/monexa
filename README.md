@@ -4,7 +4,7 @@ Personal finance and expense tracking app with multi-currency support. Go backen
 
 ## What you need
 
-- [Go](https://go.dev/) 1.25 (see `go.mod`)
+- [Go](https://go.dev/) 1.26 (see `go.mod`)
 - [Node.js](https://nodejs.org/) 22
 - [Docker](https://www.docker.com/) with Compose
 

@@ -1,6 +1,6 @@
 module github.com/emilijan-koteski/monexa
 
-go 1.25.0
+go 1.26.0
 
 require (
 	github.com/go-gormigrate/gormigrate/v2 v2.1.5
