@@ -99,6 +99,7 @@ const ProfilePage = () => {
               <Box className="form-actions">
                 <IconButton
                   onClick={handleSave}
+                  aria-label={t('SAVE_NAME')}
                   disabled={updateUserMutation.isPending || !editedName.trim()}
                   className="save-button"
                   size="small"
@@ -107,6 +108,7 @@ const ProfilePage = () => {
                 </IconButton>
                 <IconButton
                   onClick={handleCancelEdit}
+                  aria-label={t('CANCEL')}
                   disabled={updateUserMutation.isPending}
                   className="cancel-button"
                   size="small"
@@ -120,7 +122,7 @@ const ProfilePage = () => {
               <Typography variant="h5" className="profile-name">
                 {user.name}
               </Typography>
-              <IconButton onClick={handleEditClick} className="edit-button" size="small">
+              <IconButton onClick={handleEditClick} className="edit-button" size="small" aria-label={t('EDIT_NAME')}>
                 <FontAwesomeIcon icon={faPen} />
               </IconButton>
             </Box>

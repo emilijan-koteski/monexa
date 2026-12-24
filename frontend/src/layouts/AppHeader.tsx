@@ -19,6 +19,7 @@ const AppHeader = ({ onMenuClick }: AppHeaderProps) => {
           <IconButton
             className="menu-button"
             onClick={onMenuClick}
+            aria-label={t('OPEN_MENU')}
           >
             <FontAwesomeIcon icon={faBars} />
           </IconButton>

@@ -700,5 +700,18 @@
   "PAGE_ERROR_MESSAGE": "Страницата не можеше да се вчита. Проверете ја врската и освежете.",
   "PAGE_ERROR_RELOAD": "Освежи",
   "LOAD_ERROR": "Не можевме да го вчитаме ова. Проверете ја врската и обидете се повторно.",
-  "TRY_AGAIN": "Обиди се повторно"
+  "TRY_AGAIN": "Обиди се повторно",
+  "OPEN_MENU": "Отвори мени",
+  "BACK": "Назад",
+  "EDIT_ITEM": "Измени: {{name}}",
+  "DELETE_ITEM": "Избриши: {{name}}",
+  "EDIT_NAME": "Измени име",
+  "SAVE_NAME": "Зачувај име",
+  "SHOW_PASSWORD": "Прикажи лозинка",
+  "HIDE_PASSWORD": "Сокриј лозинка",
+  "CLEAR_SEARCH": "Исчисти пребарување",
+  "SORT_ASCENDING": "Подреди растечки",
+  "SORT_DESCENDING": "Подреди опаѓачки",
+  "LOCK_COMPARISON": "Задржи ја споредбата со овој месец",
+  "RECURRING_EXPENSE_ACTIVE": "{{name}} е активен"
 }

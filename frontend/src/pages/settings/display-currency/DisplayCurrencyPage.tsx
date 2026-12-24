@@ -40,6 +40,7 @@ const DisplayCurrencyPage = () => {
           color="primary"
           onClick={handleBack}
           className="back-button"
+          aria-label={t('BACK')}
         >
           <FontAwesomeIcon icon={faArrowLeft} />
         </IconButton>

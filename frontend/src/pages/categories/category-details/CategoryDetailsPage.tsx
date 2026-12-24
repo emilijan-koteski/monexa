@@ -183,7 +183,7 @@ const CategoryDetailsPage = () => {
     <>
       <Container maxWidth="md" id="category-details-page">
         <Box className="page-header">
-          <IconButton color="primary" onClick={handleBack} className="back-button">
+          <IconButton color="primary" onClick={handleBack} className="back-button" aria-label={t('BACK')}>
             <FontAwesomeIcon icon={faArrowLeft} />
           </IconButton>
           <Typography variant="h5" color="text.primary" fontWeight="600" className="page-title">
@@ -199,11 +199,11 @@ const CategoryDetailsPage = () => {
             size="small"
             className="sort-by-group"
           >
-            <ToggleButton value="date">
+            <ToggleButton value="date" aria-label={t('DATE')}>
               <FontAwesomeIcon icon={faCalendar} />
               <span className="toggle-label">{t('DATE')}</span>
             </ToggleButton>
-            <ToggleButton value="amount">
+            <ToggleButton value="amount" aria-label={t('AMOUNT')}>
               <FontAwesomeIcon icon={faDollarSign} />
               <span className="toggle-label">{t('AMOUNT')}</span>
             </ToggleButton>
@@ -211,6 +211,7 @@ const CategoryDetailsPage = () => {
 
           <IconButton
             onClick={handleSortOrderToggle}
+            aria-label={t(sortOrder === 'asc' ? 'SORT_DESCENDING' : 'SORT_ASCENDING')}
             className="sort-order-button"
             color="primary"
           >

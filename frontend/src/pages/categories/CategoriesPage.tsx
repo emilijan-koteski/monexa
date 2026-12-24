@@ -196,7 +196,7 @@ const CategoriesPage = () => {
                 ),
                 endAdornment: searchQuery ? (
                   <InputAdornment position="end">
-                    <IconButton size="small" onClick={() => setSearchQuery('')} edge="end">
+                    <IconButton size="small" onClick={() => setSearchQuery('')} edge="end" aria-label={t('CLEAR_SEARCH')}>
                       <FontAwesomeIcon icon={faXmark} />
                     </IconButton>
                   </InputAdornment>

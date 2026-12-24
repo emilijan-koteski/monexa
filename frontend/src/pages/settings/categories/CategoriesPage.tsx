@@ -114,6 +114,7 @@ const CategoriesPage = () => {
             color="primary"
             onClick={handleBack}
             className="back-button"
+            aria-label={t('BACK')}
           >
             <FontAwesomeIcon icon={faArrowLeft} />
           </IconButton>
@@ -177,6 +178,7 @@ const CategoriesPage = () => {
                       color="secondary"
                       size="large"
                       onClick={() => handleEditCategory(category)}
+                      aria-label={t('EDIT_ITEM', { name: category.name })}
                       disabled={isAnyMutationLoading}
                     >
                       <FontAwesomeIcon icon={faEdit} fontSize="medium" />
@@ -185,6 +187,7 @@ const CategoriesPage = () => {
                       color="error"
                       size="large"
                       onClick={() => handleDeleteClick(category)}
+                      aria-label={t('DELETE_ITEM', { name: category.name })}
                       disabled={isAnyMutationLoading}
                     >
                       <FontAwesomeIcon icon={faTrash} fontSize='medium' />

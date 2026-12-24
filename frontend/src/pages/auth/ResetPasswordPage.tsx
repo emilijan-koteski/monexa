@@ -172,6 +172,7 @@ const ResetPasswordPage = () => {
                                 <IconButton
                                   onClick={() => setShowPassword(!showPassword)}
                                   edge="end"
+                                  aria-label={t(showPassword ? 'HIDE_PASSWORD' : 'SHOW_PASSWORD')}
                                 >
                                   <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye}/>
                                 </IconButton>
@@ -207,6 +208,7 @@ const ResetPasswordPage = () => {
                                 <IconButton
                                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                                   edge="end"
+                                  aria-label={t(showConfirmPassword ? 'HIDE_PASSWORD' : 'SHOW_PASSWORD')}
                                 >
                                   <FontAwesomeIcon icon={showConfirmPassword ? faEyeSlash : faEye}/>
                                 </IconButton>

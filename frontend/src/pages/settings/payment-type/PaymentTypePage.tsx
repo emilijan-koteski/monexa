@@ -101,6 +101,7 @@ const PaymentTypePage = () => {
             color="primary"
             onClick={handleBack}
             className="back-button"
+            aria-label={t('BACK')}
           >
             <FontAwesomeIcon icon={faArrowLeft} />
           </IconButton>
@@ -147,6 +148,7 @@ const PaymentTypePage = () => {
                       color="secondary"
                       size="large"
                       onClick={() => handleEditPaymentMethod(paymentMethod)}
+                      aria-label={t('EDIT_ITEM', { name: paymentMethod.name })}
                       disabled={isAnyMutationLoading}
                     >
                       <FontAwesomeIcon icon={faEdit} fontSize="medium" />
@@ -155,6 +157,7 @@ const PaymentTypePage = () => {
                       color="error"
                       size="large"
                       onClick={() => handleDeleteClick(paymentMethod)}
+                      aria-label={t('DELETE_ITEM', { name: paymentMethod.name })}
                       disabled={isAnyMutationLoading}
                     >
                       <FontAwesomeIcon icon={faTrash} fontSize="medium" />

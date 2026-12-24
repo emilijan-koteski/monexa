@@ -212,6 +212,7 @@ const RegisterPage = () => {
                                 <IconButton
                                   onClick={togglePasswordVisibility}
                                   edge="end"
+                                  aria-label={t(showPassword ? 'HIDE_PASSWORD' : 'SHOW_PASSWORD')}
                                 >
                                   <FontAwesomeIcon
                                     icon={showPassword ? faEyeSlash : faEye}
@@ -249,6 +250,7 @@ const RegisterPage = () => {
                                 <IconButton
                                   onClick={toggleConfirmPasswordVisibility}
                                   edge="end"
+                                  aria-label={t(showConfirmPassword ? 'HIDE_PASSWORD' : 'SHOW_PASSWORD')}
                                 >
                                   <FontAwesomeIcon icon={showConfirmPassword ? faEyeSlash : faEye}/>
                                 </IconButton>

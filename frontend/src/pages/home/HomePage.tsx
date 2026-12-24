@@ -227,6 +227,7 @@ function HomePage() {
           color='primary'
           className='add-record-fab'
           onClick={handleNewRecord}
+          aria-label={t('NEW_RECORD')}
         >
           <FontAwesomeIcon icon={faPlus} />
         </Fab>

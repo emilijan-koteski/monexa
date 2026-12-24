@@ -284,7 +284,7 @@ const ConnectedAppsPage = () => {
     <>
       <Container maxWidth="md" id="connected-apps-page">
         <Box className="page-header">
-          <IconButton color="primary" onClick={handleBack} className="back-button">
+          <IconButton color="primary" onClick={handleBack} className="back-button" aria-label={t('BACK')}>
             <FontAwesomeIcon icon={faArrowLeft} />
           </IconButton>
           <Typography variant="h5" color="text.primary" fontWeight="600" className="page-title">

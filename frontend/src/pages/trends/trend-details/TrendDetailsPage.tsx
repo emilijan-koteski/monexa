@@ -178,7 +178,7 @@ const TrendDetailsPage = () => {
   }
 
   const backButton = (
-    <IconButton color="primary" onClick={handleBack} className="back-button">
+    <IconButton color="primary" onClick={handleBack} className="back-button" aria-label={t('BACK')}>
       <FontAwesomeIcon icon={faArrowLeft}/>
     </IconButton>
   );
@@ -241,6 +241,7 @@ const TrendDetailsPage = () => {
               color="secondary"
               size="large"
               onClick={() => setEditDialogOpen(true)}
+              aria-label={t('EDIT_TREND_REPORT')}
               disabled={updateMutation.isPending || deleteMutation.isPending}
             >
               <FontAwesomeIcon icon={faEdit} fontSize="medium"/>
@@ -249,6 +250,7 @@ const TrendDetailsPage = () => {
               color="error"
               size="large"
               onClick={() => setDeleteDialogOpen(true)}
+              aria-label={t('DELETE_TREND_REPORT_TITLE')}
               disabled={updateMutation.isPending || deleteMutation.isPending}
             >
               <FontAwesomeIcon icon={faTrash} fontSize="medium"/>

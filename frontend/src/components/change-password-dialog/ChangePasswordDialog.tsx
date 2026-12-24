@@ -129,6 +129,7 @@ function ChangePasswordDialog({
                         <IconButton
                           onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                           edge="end"
+                          aria-label={t(showCurrentPassword ? 'HIDE_PASSWORD' : 'SHOW_PASSWORD')}
                         >
                           <FontAwesomeIcon icon={showCurrentPassword ? faEyeSlash : faEye} />
                         </IconButton>
@@ -159,6 +160,7 @@ function ChangePasswordDialog({
                         <IconButton
                           onClick={() => setShowNewPassword(!showNewPassword)}
                           edge="end"
+                          aria-label={t(showNewPassword ? 'HIDE_PASSWORD' : 'SHOW_PASSWORD')}
                         >
                           <FontAwesomeIcon icon={showNewPassword ? faEyeSlash : faEye} />
                         </IconButton>
@@ -189,6 +191,7 @@ function ChangePasswordDialog({
                         <IconButton
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                           edge="end"
+                          aria-label={t(showConfirmPassword ? 'HIDE_PASSWORD' : 'SHOW_PASSWORD')}
                         >
                           <FontAwesomeIcon icon={showConfirmPassword ? faEyeSlash : faEye} />
                         </IconButton>

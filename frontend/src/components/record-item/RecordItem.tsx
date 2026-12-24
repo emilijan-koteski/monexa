@@ -88,6 +88,7 @@ function RecordItem({
             color="secondary"
             size="large"
             onClick={() => onEdit(record)}
+            aria-label={t('EDIT_ITEM', { name: displayName })}
           >
             <FontAwesomeIcon icon={faEdit} fontSize="medium" />
           </IconButton>
@@ -95,6 +96,7 @@ function RecordItem({
             color="error"
             size="large"
             onClick={() => onDelete(record)}
+            aria-label={t('DELETE_ITEM', { name: displayName })}
           >
             <FontAwesomeIcon icon={faTrash} fontSize="medium" />
           </IconButton>

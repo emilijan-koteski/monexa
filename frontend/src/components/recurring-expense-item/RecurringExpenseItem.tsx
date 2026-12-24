@@ -71,11 +71,24 @@ function RecurringExpenseItem({
             checked={recurringExpense.isActive}
             onChange={() => onToggleActive(recurringExpense)}
             disabled={disabled}
+            slotProps={{ input: { 'aria-label': t('RECURRING_EXPENSE_ACTIVE', { name: displayName }) } }}
           />
-          <IconButton color="secondary" size="large" onClick={() => onEdit(recurringExpense)} disabled={disabled}>
+          <IconButton
+            color="secondary"
+            size="large"
+            onClick={() => onEdit(recurringExpense)}
+            disabled={disabled}
+            aria-label={t('EDIT_ITEM', { name: displayName })}
+          >
             <FontAwesomeIcon icon={faEdit} fontSize="medium" />
           </IconButton>
-          <IconButton color="error" size="large" onClick={() => onDelete(recurringExpense)} disabled={disabled}>
+          <IconButton
+            color="error"
+            size="large"
+            onClick={() => onDelete(recurringExpense)}
+            disabled={disabled}
+            aria-label={t('DELETE_ITEM', { name: displayName })}
+          >
             <FontAwesomeIcon icon={faTrash} fontSize="medium" />
           </IconButton>
         </Box>

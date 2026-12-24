@@ -144,6 +144,7 @@ const LoginPage = () => {
                                 <IconButton
                                   onClick={togglePasswordVisibility}
                                   edge="end"
+                                  aria-label={t(showPassword ? 'HIDE_PASSWORD' : 'SHOW_PASSWORD')}
                                 >
                                   <FontAwesomeIcon
                                     icon={showPassword ? faEyeSlash : faEye}
