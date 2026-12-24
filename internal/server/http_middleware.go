@@ -2,11 +2,13 @@ package server
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/emilijan-koteski/monexa/internal/handlers/responses"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
 )
@@ -16,6 +18,7 @@ const (
 	oauthPathPrefix     = "/oauth/"
 	publicCORSMaxAge    = 3600
 	appCORSMaxAge       = 300
+	maxRequestBody      = "1M"
 )
 
 var publicOAuthEndpoints = map[string]bool{
@@ -49,6 +52,21 @@ func CORSMiddlewares() []echo.MiddlewareFunc {
 			AllowCredentials: true,
 			MaxAge:           appCORSMaxAge,
 		}),
+	}
+}
+
+// BodyLimit answers 413 when a request body is over 1 MB. Register it after CORS, or browsers cannot read the answer.
+func BodyLimit() echo.MiddlewareFunc {
+	limit := middleware.BodyLimit(maxRequestBody)
+	return func(next echo.HandlerFunc) echo.HandlerFunc {
+		limited := limit(next)
+		return func(c echo.Context) error {
+			err := limited(c)
+			if errors.Is(err, echo.ErrStatusRequestEntityTooLarge) && !c.Response().Committed {
+				return responses.RequestTooLarge(c)
+			}
+			return err
+		}
 	}
 }
 

@@ -108,6 +108,7 @@ func main() {
 	e.Use(server.RequestLogger())
 	e.Use(middleware.Recover())
 	e.Use(server.CORSMiddlewares()...)
+	e.Use(server.BodyLimit())
 
 	var restrictedMiddlewares []echo.MiddlewareFunc
 	if legalComplianceEnabled {
