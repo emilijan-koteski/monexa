@@ -168,6 +168,7 @@ export const useRecords = (startDate?: string, endDate?: string) => {
     queryFn: () => recordApi.getAll(startDate, endDate),
     staleTime: 0,
     gcTime: 0,
+    refetchOnWindowFocus: true,
   });
 };
 
@@ -185,6 +186,7 @@ export const useRecordSummary = (startDate?: string, endDate?: string) => {
     queryFn: () => recordApi.getSummary(startDate, endDate),
     staleTime: 0,
     gcTime: 0,
+    refetchOnWindowFocus: true,
   });
 };
 

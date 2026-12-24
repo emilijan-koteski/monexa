@@ -28,6 +28,8 @@ import { usePaymentMethods } from '../../services/paymentMethodService';
 import { useUpdateMe } from '../../services/groupService';
 import { formatCurrencyAmount } from '../../utils/currency';
 import { groupErrorMessage } from '../../utils/groupErrors';
+import { combineLoads } from '../../utils/queryLoads';
+import LoadError from '../load-error/LoadError';
 
 interface GroupSyncDialogProps {
   open: boolean;
@@ -42,8 +44,11 @@ function GroupSyncDialog({ open, onClose, group }: GroupSyncDialogProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const { data: categories } = useCategories();
-  const { data: paymentMethods } = usePaymentMethods();
+  const categoriesQuery = useCategories();
+  const paymentMethodsQuery = usePaymentMethods();
+  const load = combineLoads(categoriesQuery, paymentMethodsQuery);
+  const { data: categories } = categoriesQuery;
+  const { data: paymentMethods } = paymentMethodsQuery;
   const updateMe = useUpdateMe();
   const expenseCategories = (categories ?? []).filter((category) => category.type === CategoryType.EXPENSE);
   const [enabled, setEnabled] = useState(false);
@@ -104,7 +109,8 @@ function GroupSyncDialog({ open, onClose, group }: GroupSyncDialogProps) {
           {!group.me.syncEnabled && group.me.keptRecordCount > 0 && (
             <Typography variant="body2" color="text.secondary">{t('GROUP_SYNC_KEPT_COUNT', { count: group.me.keptRecordCount })}</Typography>
           )}
-          {enabled && (
+          {enabled && load.failed && <LoadError onRetry={load.retry} />}
+          {enabled && !load.failed && (
             <>
               <TextField
                 select
@@ -150,7 +156,7 @@ function GroupSyncDialog({ open, onClose, group }: GroupSyncDialogProps) {
       </DialogContent>
       <DialogActions className="dialog-actions">
         <Button onClick={onClose} disabled={updateMe.isPending}>{t('CANCEL')}</Button>
-        <Button variant="contained" onClick={save} disabled={updateMe.isPending}>
+        <Button variant="contained" onClick={save} disabled={updateMe.isPending || (enabled && load.failed)}>
           {updateMe.isPending ? <CircularProgress size={24} /> : t('GROUP_SAVE')}
         </Button>
       </DialogActions>

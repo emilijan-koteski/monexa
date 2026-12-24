@@ -7,6 +7,7 @@ import { useTrendReportMonthlyData } from '../../services/trendReportService';
 import type { TrendReport } from '../../types/models';
 import TrendBarChart from '../trend-bar-chart/TrendBarChart';
 import { Currency } from '../../enums/Currency';
+import LoadError from '../load-error/LoadError';
 import { getReportDisplayName } from '../../pages/trends/utils/getReportDisplayName';
 
 interface ReportCardProps {
@@ -18,7 +19,7 @@ interface ReportCardProps {
 const ReportCard = ({ report, year, yearPreset }: ReportCardProps) => {
   const navigate = useNavigate();
   const theme = useTheme();
-  const { data: monthlyData, isLoading } = useTrendReportMonthlyData(report.id, year);
+  const { data: monthlyData, isLoading, isLoadingError, refetch } = useTrendReportMonthlyData(report.id, year);
 
   const displayName = getReportDisplayName(report);
   const color = report.color || theme.palette.secondary.main;
@@ -35,13 +36,17 @@ const ReportCard = ({ report, year, yearPreset }: ReportCardProps) => {
           </Typography>
           <FontAwesomeIcon icon={faChevronRight} className="chevron-icon" />
         </Box>
-        <TrendBarChart
-          data={monthlyData?.data ?? Array.from({ length: 12 }, (_, i) => ({ month: i + 1, amount: 0 }))}
-          color={color}
-          currency={monthlyData?.currency ?? Currency.MKD}
-          height={150}
-          isLoading={isLoading}
-        />
+        {isLoadingError ? (
+          <LoadError onRetry={refetch} />
+        ) : (
+          <TrendBarChart
+            data={monthlyData?.data ?? Array.from({ length: 12 }, (_, i) => ({ month: i + 1, amount: 0 }))}
+            color={color}
+            currency={monthlyData?.currency ?? Currency.MKD}
+            height={150}
+            isLoading={isLoading}
+          />
+        )}
       </CardContent>
     </Card>
   );

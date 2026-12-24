@@ -107,6 +107,14 @@ func ConflictWithMessage(c echo.Context, message string) error {
 	return c.JSON(http.StatusConflict, createMessageBody(http.StatusConflict, message))
 }
 
+func RequestTooLarge(c echo.Context) error {
+	return RequestTooLargeWithMessage(c, "request too large")
+}
+
+func RequestTooLargeWithMessage(c echo.Context, message string) error {
+	return c.JSON(http.StatusRequestEntityTooLarge, createMessageBody(http.StatusRequestEntityTooLarge, message))
+}
+
 func LegalAcceptanceRequired(c echo.Context) error {
 	return LegalAcceptanceRequiredWithMessage(c, "legal acceptance required")
 }

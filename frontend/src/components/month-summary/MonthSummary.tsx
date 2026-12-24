@@ -51,6 +51,8 @@ const MonthSummary = ({ monthLabel, amount, comparison, comparisonMonth, compari
             <IconButton
               size="small"
               onClick={onLockToggle}
+              aria-label={t('LOCK_COMPARISON')}
+              aria-pressed={comparisonLocked}
               className={`month-summary__lock-button ${comparisonLocked ? 'locked' : ''}`}
             >
               <FontAwesomeIcon icon={comparisonLocked ? faLock : faLockOpen} />

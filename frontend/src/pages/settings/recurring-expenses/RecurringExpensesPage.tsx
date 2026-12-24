@@ -19,14 +19,20 @@ import type { RecurringExpenseRequest } from '../../../types/requests';
 import RecurringExpenseItem from '../../../components/recurring-expense-item/RecurringExpenseItem';
 import RecurringExpenseDialog, { type RecurringExpenseFormData } from '../../../components/recurring-expense-dialog/RecurringExpenseDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
+import LoadError from '../../../components/load-error/LoadError';
 import { toApiDateTime } from '../../../utils/date';
+import { combineLoads } from '../../../utils/queryLoads';
 
 const RecurringExpensesPage = () => {
   const { t } = useTranslation();
   const { goBack } = useAppNavigation();
-  const { data: recurringExpenses, isLoading } = useRecurringExpenses();
-  const { data: categories } = useCategories();
-  const { data: paymentMethods } = usePaymentMethods();
+  const recurringExpensesQuery = useRecurringExpenses();
+  const categoriesQuery = useCategories();
+  const paymentMethodsQuery = usePaymentMethods();
+  const load = combineLoads(recurringExpensesQuery, categoriesQuery, paymentMethodsQuery);
+  const { data: recurringExpenses, isLoading } = recurringExpensesQuery;
+  const { data: categories } = categoriesQuery;
+  const { data: paymentMethods } = paymentMethodsQuery;
   const createMutation = useCreateRecurringExpense();
   const updateMutation = useUpdateRecurringExpense();
   const deleteMutation = useDeleteRecurringExpense();
@@ -143,7 +149,7 @@ const RecurringExpensesPage = () => {
     <>
       <Container maxWidth="md" id="recurring-expenses-page">
         <Box className="page-header">
-          <IconButton color="primary" onClick={handleBack} className="back-button">
+          <IconButton color="primary" onClick={handleBack} className="back-button" aria-label={t('BACK')}>
             <FontAwesomeIcon icon={faArrowLeft} />
           </IconButton>
           <Typography variant="h5" color="text.primary" fontWeight="600" className="page-title">
@@ -164,6 +170,8 @@ const RecurringExpensesPage = () => {
           <Box className="loading-container">
             <CircularProgress />
           </Box>
+        ) : load.failed ? (
+          <LoadError onRetry={load.retry} />
         ) : recurringExpenses && recurringExpenses.length > 0 ? (
           <Stack gap={1.5} className="recurring-list">
             {recurringExpenses.map((recurringExpense) => {

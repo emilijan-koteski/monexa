@@ -51,26 +51,26 @@ func NewCurrencyService(db *gorm.DB, exchangeRateClient *clients.ExchangeRateAPI
 	}
 }
 
-func (s *CurrencyService) FetchAndStoreLatestRates(ctx context.Context) error {
+// FetchAndStoreLatestRates updates the rates of the given currencies and returns the ones that failed, so a retry can skip the rest.
+func (s *CurrencyService) FetchAndStoreLatestRates(ctx context.Context, baseCurrencies []types.CurrencyType) ([]types.CurrencyType, error) {
+	var failed []types.CurrencyType
 	var errs []error
 
-	for _, baseCurrency := range types.SupportedCurrencies() {
+	for _, baseCurrency := range baseCurrencies {
 		apiRates, err := s.exchangeRateClient.FetchRates(ctx, baseCurrency)
 		if err != nil {
+			failed = append(failed, baseCurrency)
 			errs = append(errs, fmt.Errorf("failed to fetch rates for %s: %w", baseCurrency, err))
 			continue
 		}
 
 		if err := s.storeRatesForBase(ctx, baseCurrency, apiRates); err != nil {
+			failed = append(failed, baseCurrency)
 			errs = append(errs, err)
 		}
 	}
 
-	if len(errs) > 0 {
-		return fmt.Errorf("encountered %d errors while fetching rates: %v", len(errs), errs)
-	}
-
-	return nil
+	return failed, errors.Join(errs...)
 }
 
 func (s *CurrencyService) storeRatesForBase(ctx context.Context, baseCurrency types.CurrencyType, apiRates map[types.CurrencyType]float64) error {

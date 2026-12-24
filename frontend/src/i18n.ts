@@ -7,6 +7,12 @@ import { Language } from './enums/Language.ts';
 
 const language = localStorageUtils.getLanguage();
 
+const setPageLanguage = (lng: string) => {
+  document.documentElement.lang = lng.toLowerCase();
+};
+
+i18n.on('languageChanged', setPageLanguage);
+
 i18n
   .use(initReactI18next)
   .init({

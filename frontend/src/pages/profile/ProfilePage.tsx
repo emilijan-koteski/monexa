@@ -5,11 +5,12 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faPen, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
-import { useUpdateUser, useUser } from '../../services/userService';
+import LoadError from '../../components/load-error/LoadError';
+import { useUpdateUser, useUserQuery } from '../../services/userService';
 
 const ProfilePage = () => {
   const { t } = useTranslation();
-  const user = useUser();
+  const { data: user, isLoadingError, refetch } = useUserQuery();
 
   const [isEditing, setIsEditing] = useState(false);
   const [editedName, setEditedName] = useState(user?.name || '');
@@ -58,6 +59,14 @@ const ProfilePage = () => {
     }
   };
 
+  if (isLoadingError) {
+    return (
+      <Container maxWidth="md" id="profile-page">
+        <LoadError onRetry={refetch} />
+      </Container>
+    );
+  }
+
   if (!user) {
     return null;
   }
@@ -90,6 +99,7 @@ const ProfilePage = () => {
               <Box className="form-actions">
                 <IconButton
                   onClick={handleSave}
+                  aria-label={t('SAVE_NAME')}
                   disabled={updateUserMutation.isPending || !editedName.trim()}
                   className="save-button"
                   size="small"
@@ -98,6 +108,7 @@ const ProfilePage = () => {
                 </IconButton>
                 <IconButton
                   onClick={handleCancelEdit}
+                  aria-label={t('CANCEL')}
                   disabled={updateUserMutation.isPending}
                   className="cancel-button"
                   size="small"
@@ -111,7 +122,7 @@ const ProfilePage = () => {
               <Typography variant="h5" className="profile-name">
                 {user.name}
               </Typography>
-              <IconButton onClick={handleEditClick} className="edit-button" size="small">
+              <IconButton onClick={handleEditClick} className="edit-button" size="small" aria-label={t('EDIT_NAME')}>
                 <FontAwesomeIcon icon={faPen} />
               </IconButton>
             </Box>

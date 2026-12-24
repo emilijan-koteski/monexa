@@ -24,6 +24,7 @@ import { enGB, mk } from 'date-fns/locale';
 import { GroupExpenseCategory } from '../enums/GroupExpenseCategory';
 import type { GroupBalances, GroupMember, GroupTransfer } from '../types/groups';
 import { stripCommas } from './amount';
+import { fromApiDay } from './date';
 
 export const GROUP_ICONS: Record<string, IconDefinition> = {
   city: faCity,
@@ -128,14 +129,6 @@ export function parseAmountCents(value: string): number | null {
   }
   const amount = Number(raw);
   return Number.isFinite(amount) && amount >= 0 ? toCents(amount) : null;
-}
-
-export const toApiDay = (date: Date): string => format(date, 'yyyy-MM-dd');
-
-/** Turns an API date (stored as 12:00 UTC) into a local Date on the same calendar day. */
-export function fromApiDay(value: string): Date {
-  const [year, month, day] = value.slice(0, 10).split('-').map(Number);
-  return new Date(year, month - 1, day);
 }
 
 export const newClientId = (): string =>

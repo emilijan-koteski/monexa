@@ -20,12 +20,14 @@ ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
 
 RUN test -n "$VITE_API_BASE_URL" || { echo "build arg VITE_API_BASE_URL is required" >&2; exit 1; }
 RUN npm run build
+RUN api_origin=$(echo "$VITE_API_BASE_URL" | sed -nE 's#^(https?://[^/]+).*#\1#p') \
+    && sed "s#__API_ORIGIN__#$api_origin#" nginx.conf > site.conf
 
 # ---- runtime -----------------------------------------------------------
 # Non-root nginx (uid 101) that listens on 8080; pid and temp files live in /tmp.
 FROM nginxinc/nginx-unprivileged:1.28-alpine
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/site.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 EXPOSE 8080

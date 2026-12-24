@@ -18,12 +18,13 @@ import { useSettings, useUpdateSettings } from '../../../services/settingService
 import { Language } from '../../../enums/Language';
 import { toast } from 'react-toastify';
 import { languages } from '../constants/Languages.ts';
+import LoadError from '../../../components/load-error/LoadError';
 import { changeLanguage } from '../../../i18n.ts';
 
 const LanguagePage = () => {
   const { t } = useTranslation();
   const { goBack } = useAppNavigation();
-  const { data: settings, isLoading } = useSettings();
+  const { data: settings, isLoading, isLoadingError, refetch } = useSettings();
   const updateMutation = useUpdateSettings();
 
   const handleBack = () => {
@@ -48,7 +49,7 @@ const LanguagePage = () => {
   return (
     <Container maxWidth="md" id="language-page">
       <Box className="page-header">
-        <IconButton color='primary' onClick={handleBack} className="back-button">
+        <IconButton color='primary' onClick={handleBack} className="back-button" aria-label={t('BACK')}>
           <FontAwesomeIcon icon={faArrowLeft} />
         </IconButton>
         <Typography variant="h5" color='text.primary' fontWeight='600' className="page-title">
@@ -60,6 +61,8 @@ const LanguagePage = () => {
         <Box className="loading-container">
           <CircularProgress />
         </Box>
+      ) : isLoadingError ? (
+        <LoadError onRetry={refetch} />
       ) : (
         <List className="language-list">
           {languages.map((lang) => {

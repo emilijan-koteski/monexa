@@ -2,7 +2,6 @@ import './connected-apps-page.scss';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import {
-  Alert,
   Avatar,
   Box,
   Button,
@@ -32,6 +31,7 @@ import { enGB, mk } from 'date-fns/locale';
 import { toast } from 'react-toastify';
 import AccessTokenDialog from '../../../components/access-token-dialog/AccessTokenDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
+import LoadError from '../../../components/load-error/LoadError';
 import {
   isAccessTokenNotFoundError,
   useAccessTokens,
@@ -91,18 +91,7 @@ function ListContent<Item extends { id: number }>({
   }
 
   if (isError) {
-    return (
-      <Alert
-        severity="error"
-        action={
-          <Button color="inherit" size="small" onClick={onRetry}>
-            {t('OAUTH_RETRY')}
-          </Button>
-        }
-      >
-        {t('CONNECTED_APPS_LOAD_ERROR')}
-      </Alert>
-    );
+    return <LoadError message={t('CONNECTED_APPS_LOAD_ERROR')} onRetry={onRetry} />;
   }
 
   if (!items || items.length === 0) {
@@ -295,7 +284,7 @@ const ConnectedAppsPage = () => {
     <>
       <Container maxWidth="md" id="connected-apps-page">
         <Box className="page-header">
-          <IconButton color="primary" onClick={handleBack} className="back-button">
+          <IconButton color="primary" onClick={handleBack} className="back-button" aria-label={t('BACK')}>
             <FontAwesomeIcon icon={faArrowLeft} />
           </IconButton>
           <Typography variant="h5" color="text.primary" fontWeight="600" className="page-title">

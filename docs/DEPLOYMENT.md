@@ -65,6 +65,7 @@ Settings → Secrets and variables → Actions → *Variables*:
 | `FRONTEND_URL` | yes | no | `https://monexa.world`. Used for links in emails. |
 | `CORS_ORIGINS` | no | no | `https://monexa.world,https://www.monexa.world`. Unset allows any origin, which is only acceptable locally: always set it in production. |
 | `EXCHANGE_RATE_API_KEY` | no | yes | exchangerate-api.com key for the daily rates job. Missing → the job logs an error and fallback rates are used. |
+| `ALERT_EMAIL` | no | no | Address that gets an email when the daily exchange rate update still fails after three retries (after 1, 5 and 30 minutes). Unset → the failure is only logged. |
 | `APP_ENV` | no | no | Must be `production` in production. Besides lowering GORM logging to warnings, it gates the one-time migration `20261016120000_lock_test_user_in_production`, which replaces the password of the seeded `test@monexa.com` account and ends its sessions, and a check at every start that locks the account the same way whenever its seeded password still works. Without it the account stays usable until the backend starts with `APP_ENV=production`. |
 | `PORT` | no | no | Listen port, default `8080`. Must match the container port in the Domains tab. |
 | `ACCESS_TOKEN_DURATION` | no | no | Go duration, default `15m`. Keep it well above 1 minute: the frontend renews a token in its last minute. |
@@ -94,6 +95,12 @@ No runtime environment variables. Values are baked in at build time by `deploy.y
 | `VITE_MCP_URL` | repository variable `VITE_MCP_URL` (optional, see above) |
 
 nginx (`nginxinc/nginx-unprivileged`) listens on **8080** as a non-root user and serves the SPA with `index.html` fallback, gzip, `immutable` caching for `/assets/*` and `no-cache` for everything else. TLS is terminated by Traefik.
+
+nginx also sends a `Content-Security-Policy` ([frontend/nginx.conf](../frontend/nginx.conf)) that lets the browser run only the app's own scripts and connect only to the app and the API. The API origin comes from `VITE_API_BASE_URL` at build time. Anything the frontend loads from another origin must be added there first. This includes what Cloudflare injects into the page:
+
+- **Rocket Loader** must stay off. It rewrites the app's script tags, so the page would stay blank.
+- **Web Analytics** is blocked, and Cloudflare can turn it on by itself on the Free plan. To use it, add `https://static.cloudflareinsights.com` to `script-src`.
+- **Bot Fight Mode** adds an inline script, which the browser blocks and reports in the console. The app is not affected.
 
 ## MCP service — Dokploy Environment tab
 

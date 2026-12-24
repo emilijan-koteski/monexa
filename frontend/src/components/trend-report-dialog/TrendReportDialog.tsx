@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import type { Category, TrendReport } from '../../types/models';
 import { CategoryType } from '../../enums/CategoryType';
 import { useCategories } from '../../services/categoryService';
+import LoadError from '../load-error/LoadError';
 
 const trendReportSchema = z.object({
   title: z.string(),
@@ -28,12 +29,13 @@ interface TrendReportDialogProps {
 }
 
 const SELECT_ALL_ID = -1;
+const NO_CATEGORIES: Category[] = [];
 
 function TrendReportDialog({ open, onClose, onSubmit, report, isLoading = false, }: TrendReportDialogProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
-  const { data: allCategories = [] } = useCategories();
+  const { data: allCategories = NO_CATEGORIES, isLoadingError, refetch } = useCategories();
 
   const [selectedCategories, setSelectedCategories] = useState<Category[]>([]);
   const [autocompleteOpen, setAutocompleteOpen] = useState(false);
@@ -168,6 +170,8 @@ function TrendReportDialog({ open, onClose, onSubmit, report, isLoading = false,
               />
             )}
           />
+
+          {isLoadingError && <LoadError onRetry={refetch}/>}
 
           <Autocomplete
             multiple

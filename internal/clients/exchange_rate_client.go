@@ -14,6 +14,8 @@ import (
 	"github.com/emilijan-koteski/monexa/internal/responses"
 )
 
+var ErrExchangeRateAPIKeyMissing = errors.New("API key not configured")
+
 type ExchangeRateAPIClient struct {
 	apiKey     string
 	httpClient *http.Client
@@ -30,7 +32,7 @@ func NewExchangeRateAPIClient() *ExchangeRateAPIClient {
 
 func (c *ExchangeRateAPIClient) FetchRates(ctx context.Context, baseCurrency types.CurrencyType) (map[types.CurrencyType]float64, error) {
 	if c.apiKey == "" {
-		return nil, fmt.Errorf("API key not configured")
+		return nil, ErrExchangeRateAPIKeyMissing
 	}
 
 	endpoint := fmt.Sprintf("%s/%s/latest/%s", c.baseURL, c.apiKey, baseCurrency)

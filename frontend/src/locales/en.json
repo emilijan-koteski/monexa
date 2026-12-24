@@ -698,5 +698,20 @@
   "GROUP_PAID_YOU_SUMMARY": "{{from}} paid you {{amount}}.",
   "PAGE_ERROR_TITLE": "Something went wrong",
   "PAGE_ERROR_MESSAGE": "This page couldn't be loaded. Check your connection and reload.",
-  "PAGE_ERROR_RELOAD": "Reload"
+  "PAGE_ERROR_RELOAD": "Reload",
+  "LOAD_ERROR": "We couldn't load this. Check your connection and try again.",
+  "TRY_AGAIN": "Try again",
+  "OPEN_MENU": "Open menu",
+  "BACK": "Back",
+  "EDIT_ITEM": "Edit {{name}}",
+  "DELETE_ITEM": "Delete {{name}}",
+  "EDIT_NAME": "Edit name",
+  "SAVE_NAME": "Save name",
+  "SHOW_PASSWORD": "Show password",
+  "HIDE_PASSWORD": "Hide password",
+  "CLEAR_SEARCH": "Clear search",
+  "SORT_ASCENDING": "Sort ascending",
+  "SORT_DESCENDING": "Sort descending",
+  "LOCK_COMPARISON": "Keep comparing with this month",
+  "RECURRING_EXPENSE_ACTIVE": "{{name}} is active"
 }

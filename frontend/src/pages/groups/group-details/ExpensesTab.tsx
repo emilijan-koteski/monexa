@@ -2,7 +2,8 @@ import { Chip, Stack, Typography } from '@mui/material';
 import { format } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import type { Group, GroupExpense, GroupMember } from '../../../types/groups';
-import { dateLocale, fromApiDay } from '../../../utils/groups';
+import { fromApiDay } from '../../../utils/date';
+import { dateLocale } from '../../../utils/groups';
 import GroupExpenseItem from '../../../components/group-expense-item/GroupExpenseItem';
 import EmptyState from '../../../components/empty-state/EmptyState';
 

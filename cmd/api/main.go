@@ -87,7 +87,7 @@ func main() {
 	// Start background jobs
 	sessionCleanupJob := jobs.NewSessionCleanupJob(sessionService, 24*time.Hour)
 	sessionCleanupJob.Start()
-	exchangeRateUpdateJob := jobs.NewExchangeRateUpdateJob(currencyService, 24*time.Hour)
+	exchangeRateUpdateJob := jobs.NewExchangeRateUpdateJob(currencyService, mailService, os.Getenv("ALERT_EMAIL"), 24*time.Hour)
 	exchangeRateUpdateJob.Start()
 	resetTokenCleanupJob := jobs.NewResetTokenCleanupJob(userService, 24*time.Hour)
 	resetTokenCleanupJob.Start()
@@ -108,6 +108,7 @@ func main() {
 	e.Use(server.RequestLogger())
 	e.Use(middleware.Recover())
 	e.Use(server.CORSMiddlewares()...)
+	e.Use(server.BodyLimit())
 
 	var restrictedMiddlewares []echo.MiddlewareFunc
 	if legalComplianceEnabled {

@@ -22,9 +22,11 @@ import { useCategory } from '../../../services/categoryService';
 import { usePaymentMethods } from '../../../services/paymentMethodService';
 import { isManagedRecord } from '../../../services/groupService';
 import { fromApiDateTime, toApiDateTime } from '../../../utils/date';
+import { combineLoads } from '../../../utils/queryLoads';
 import RecordItem from '../../../components/record-item/RecordItem';
 import RecordDialog, { type RecordFormData } from '../../../components/record-dialog/RecordDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
+import LoadError from '../../../components/load-error/LoadError';
 import type { FinancialRecord } from '../../../types/models';
 import type { RecordFilter } from '../../../types/requests';
 import type { RecordGroup } from '../../../types/responses.ts';
@@ -66,11 +68,13 @@ const CategoryDetailsPage = () => {
     };
   }, [categoryId, searchParams, sortBy, sortOrder]);
 
-  const { data: records, isLoading: recordsLoading } = useFilteredRecords(filters);
-  const { data: paymentMethods } = usePaymentMethods();
-  const { data: category, isLoading: categoryLoading } = useCategory(
-    categoryId ? parseInt(categoryId, 10) : 0
-  );
+  const recordsQuery = useFilteredRecords(filters);
+  const paymentMethodsQuery = usePaymentMethods();
+  const categoryQuery = useCategory(categoryId ? parseInt(categoryId, 10) : 0);
+  const load = combineLoads(recordsQuery, paymentMethodsQuery, categoryQuery);
+  const { data: records, isLoading: recordsLoading } = recordsQuery;
+  const { data: paymentMethods } = paymentMethodsQuery;
+  const { data: category, isLoading: categoryLoading } = categoryQuery;
 
   const updateRecordMutation = useUpdateRecord();
   const deleteRecordMutation = useDeleteRecord();
@@ -179,7 +183,7 @@ const CategoryDetailsPage = () => {
     <>
       <Container maxWidth="md" id="category-details-page">
         <Box className="page-header">
-          <IconButton color="primary" onClick={handleBack} className="back-button">
+          <IconButton color="primary" onClick={handleBack} className="back-button" aria-label={t('BACK')}>
             <FontAwesomeIcon icon={faArrowLeft} />
           </IconButton>
           <Typography variant="h5" color="text.primary" fontWeight="600" className="page-title">
@@ -195,11 +199,11 @@ const CategoryDetailsPage = () => {
             size="small"
             className="sort-by-group"
           >
-            <ToggleButton value="date">
+            <ToggleButton value="date" aria-label={t('DATE')}>
               <FontAwesomeIcon icon={faCalendar} />
               <span className="toggle-label">{t('DATE')}</span>
             </ToggleButton>
-            <ToggleButton value="amount">
+            <ToggleButton value="amount" aria-label={t('AMOUNT')}>
               <FontAwesomeIcon icon={faDollarSign} />
               <span className="toggle-label">{t('AMOUNT')}</span>
             </ToggleButton>
@@ -207,6 +211,7 @@ const CategoryDetailsPage = () => {
 
           <IconButton
             onClick={handleSortOrderToggle}
+            aria-label={t(sortOrder === 'asc' ? 'SORT_DESCENDING' : 'SORT_ASCENDING')}
             className="sort-order-button"
             color="primary"
           >
@@ -219,6 +224,8 @@ const CategoryDetailsPage = () => {
             <Box className="loading-container">
               <CircularProgress />
             </Box>
+          ) : load.failed ? (
+            <LoadError onRetry={load.retry} />
           ) : records && records.length > 0 ? (
             sortBy === 'date' ? (
               <Stack gap={2}>

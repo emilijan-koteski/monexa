@@ -9,12 +9,17 @@ import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, startOfYear, 
 import { DateRangePreset } from '../../enums/DateRangePreset';
 import { Currency } from '../../enums/Currency';
 import { useCategoryStatistics } from '../../services/categoryStatisticsService';
+import { usePaymentMethods } from '../../services/paymentMethodService';
 import { useDebounce } from '../../hooks/useDebounce';
+import { useToday } from '../../hooks/useToday';
+import { fromApiDay } from '../../utils/date';
+import { combineLoads } from '../../utils/queryLoads';
 import DateRangeFilter from '../../components/date-range-filter/DateRangeFilter';
 import PaymentMethodFilter from '../../components/payment-method-filter/PaymentMethodFilter';
 import CategoryPieChart from '../../components/category-pie-chart/CategoryPieChart';
 import BalanceSummary from '../../components/balance-summary/BalanceSummary';
 import CategoryStatItem from '../../components/category-stat-item/CategoryStatItem';
+import LoadError from '../../components/load-error/LoadError';
 
 const CategoriesPage = () => {
   const { t } = useTranslation();
@@ -39,6 +44,7 @@ const CategoriesPage = () => {
   });
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('search') || '');
   const debouncedSearch = useDebounce(searchQuery, 300);
+  const today = useToday();
 
   useEffect(() => {
     const params = new URLSearchParams();
@@ -59,7 +65,7 @@ const CategoriesPage = () => {
   }, [datePreset, customStartDate, customEndDate, paymentMethodIds, searchQuery, setSearchParams]);
 
   const { startDate, endDate } = useMemo(() => {
-    const now = new Date();
+    const now = fromApiDay(today);
 
     switch (datePreset) {
       case DateRangePreset.OVERALL:
@@ -108,14 +114,16 @@ const CategoriesPage = () => {
       default:
         return { startDate: undefined, endDate: undefined };
     }
-  }, [datePreset, customStartDate, customEndDate]);
+  }, [datePreset, customStartDate, customEndDate, today]);
 
-  const { data: statistics, isLoading } = useCategoryStatistics({
+  const statisticsQuery = useCategoryStatistics({
     startDate,
     endDate,
     paymentMethodIds: paymentMethodIds.length > 0 ? paymentMethodIds : undefined,
     search: debouncedSearch || undefined,
   });
+  const load = combineLoads(statisticsQuery, usePaymentMethods());
+  const { data: statistics, isLoading } = statisticsQuery;
 
   const handleCustomDateChange = (start: Date | null, end: Date | null) => {
     setCustomStartDate(start);
@@ -188,7 +196,7 @@ const CategoriesPage = () => {
                 ),
                 endAdornment: searchQuery ? (
                   <InputAdornment position="end">
-                    <IconButton size="small" onClick={() => setSearchQuery('')} edge="end">
+                    <IconButton size="small" onClick={() => setSearchQuery('')} edge="end" aria-label={t('CLEAR_SEARCH')}>
                       <FontAwesomeIcon icon={faXmark} />
                     </IconButton>
                   </InputAdornment>
@@ -199,66 +207,72 @@ const CategoriesPage = () => {
         </Box>
       </Box>
 
-      <CategoryPieChart
-        categories={statistics?.categories ?? []}
-        currency={statistics?.currency ?? Currency.MKD}
-        isLoading={isLoading}
-      />
+      {load.failed && <LoadError onRetry={load.retry} />}
 
-      <Box className="categories-content">
-        <Typography variant="overline" color="text.secondary" className="section-title">
-          {t('TOTAL_SUMMARY')}
-        </Typography>
-        <BalanceSummary
-          totalIncome={statistics?.totalIncome ?? 0}
-          totalExpense={statistics?.totalExpense ?? 0}
-          netBalance={statistics?.netBalance ?? 0}
-          currency={statistics?.currency ?? Currency.MKD}
-          isLoading={isLoading}
-        />
-      </Box>
+      {!statisticsQuery.isLoadingError && (
+        <>
+          <CategoryPieChart
+            categories={statistics?.categories ?? []}
+            currency={statistics?.currency ?? Currency.MKD}
+            isLoading={isLoading}
+          />
 
-      <Box className="categories-content">
-        <Typography variant="overline" color="text.secondary" className="section-title">
-          {t('CATEGORY_DETAILS')}
-        </Typography>
-
-        {isLoading ? (
-          <Box className="loading-container">
-            <CircularProgress />
+          <Box className="categories-content">
+            <Typography variant="overline" color="text.secondary" className="section-title">
+              {t('TOTAL_SUMMARY')}
+            </Typography>
+            <BalanceSummary
+              totalIncome={statistics?.totalIncome ?? 0}
+              totalExpense={statistics?.totalExpense ?? 0}
+              netBalance={statistics?.netBalance ?? 0}
+              currency={statistics?.currency ?? Currency.MKD}
+              isLoading={isLoading}
+            />
           </Box>
-        ) : statistics && statistics.categories.length > 0 ? (
-          <List className="category-list">
-            {statistics.categories.map((category) => (
-              <ListItem
-                key={category.categoryId}
-                disablePadding
-                className="category-list-item"
-              >
-                <ListItemButton className="category-button" onClick={() => handleCategoryClick(category.categoryId)}>
-                  <CategoryStatItem
-                    name={category.categoryName}
-                    type={category.categoryType}
-                    color={category.color}
-                    recordCount={category.recordCount}
-                    amount={category.totalAmount}
-                    currency={statistics.currency}
-                  />
-                </ListItemButton>
-              </ListItem>
-            ))}
-          </List>
-        ) : (
-          <Stack gap={1} className="empty-state">
-            <Typography variant="h6" color="text.primary" fontWeight="bold">
-              {t('NO_STATISTICS_TITLE')}
+
+          <Box className="categories-content">
+            <Typography variant="overline" color="text.secondary" className="section-title">
+              {t('CATEGORY_DETAILS')}
             </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t('NO_STATISTICS_MESSAGE')}
-            </Typography>
-          </Stack>
-        )}
-      </Box>
+
+            {isLoading ? (
+              <Box className="loading-container">
+                <CircularProgress />
+              </Box>
+            ) : statistics && statistics.categories.length > 0 ? (
+              <List className="category-list">
+                {statistics.categories.map((category) => (
+                  <ListItem
+                    key={category.categoryId}
+                    disablePadding
+                    className="category-list-item"
+                  >
+                    <ListItemButton className="category-button" onClick={() => handleCategoryClick(category.categoryId)}>
+                      <CategoryStatItem
+                        name={category.categoryName}
+                        type={category.categoryType}
+                        color={category.color}
+                        recordCount={category.recordCount}
+                        amount={category.totalAmount}
+                        currency={statistics.currency}
+                      />
+                    </ListItemButton>
+                  </ListItem>
+                ))}
+              </List>
+            ) : (
+              <Stack gap={1} className="empty-state">
+                <Typography variant="h6" color="text.primary" fontWeight="bold">
+                  {t('NO_STATISTICS_TITLE')}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {t('NO_STATISTICS_MESSAGE')}
+                </Typography>
+              </Stack>
+            )}
+          </Box>
+        </>
+      )}
     </Container>
   );
 };
