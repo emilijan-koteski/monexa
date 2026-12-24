@@ -67,7 +67,7 @@ Settings → Secrets and variables → Actions → *Variables*:
 | `EXCHANGE_RATE_API_KEY` | no | yes | exchangerate-api.com key for the daily rates job. Missing → the job logs an error and fallback rates are used. |
 | `APP_ENV` | no | no | Must be `production` in production. Besides lowering GORM logging to warnings, it gates the one-time migration `20261016120000_lock_test_user_in_production`, which replaces the password of the seeded `test@monexa.com` account and ends its sessions, and a check at every start that locks the account the same way whenever its seeded password still works. Without it the account stays usable until the backend starts with `APP_ENV=production`. |
 | `PORT` | no | no | Listen port, default `8080`. Must match the container port in the Domains tab. |
-| `ACCESS_TOKEN_DURATION` | no | no | Go duration, default `168h`. |
+| `ACCESS_TOKEN_DURATION` | no | no | Go duration, default `15m`. Keep it well above 1 minute: the frontend renews a token in its last minute. |
 | `REFRESH_TOKEN_DURATION` | no | no | Go duration, default `720h`. |
 | `LEGAL_COMPLIANCE_ENABLED` | no | no | Set `true` in production (legal flow live since 16 October 2026) and keep it in sync with the `VITE_LEGAL_COMPLIANCE_ENABLED` repository variable. Any value other than `false`, including unset, enables the legal-acceptance flow. |
 | `OAUTH_ISSUER_URL` | all four or none | no | `https://api.monexa.world`. The public origin of the backend, the OAuth issuer. No path and no trailing slash, a lowercase host and no default (`:443`, `:80`) or empty port; the backend names the canonical form when it is not. `http` is only accepted for loopback hosts. Must equal the MCP service's `MONEXA_OAUTH_ISSUER`. |

@@ -49,7 +49,7 @@ export const tokenUtils = {
     }
   },
 
-  isAccessTokenExpiringSoon: (thresholdMs: number = 24 * 60 * 60 * 1000): boolean => {
+  isAccessTokenExpiringSoon: (thresholdMs: number): boolean => {
     const expiresAt = tokenUtils.getAccessTokenExpiry();
     if (!expiresAt) return true;
 

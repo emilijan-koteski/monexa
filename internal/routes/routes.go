@@ -2,6 +2,7 @@ package routes
 
 import (
 	"github.com/emilijan-koteski/monexa/internal/handlers"
+	"github.com/emilijan-koteski/monexa/internal/middlewares"
 	"github.com/emilijan-koteski/monexa/internal/server"
 	"github.com/emilijan-koteski/monexa/internal/services"
 	"github.com/emilijan-koteski/monexa/internal/token"
@@ -38,24 +39,27 @@ type Deps struct {
 // Register mounts every HTTP handler on e. The legal document routes need LegalComplianceEnabled
 // and the OAuth, consent and access token routes need a non-nil OAuthConfig.
 func Register(e *echo.Echo, deps Deps) {
+	requireActiveSession := middlewares.ActiveSessionMiddleware(deps.SessionService)
+	restrictedMiddlewares := append([]echo.MiddlewareFunc{requireActiveSession}, deps.RestrictedMiddlewares...)
+
 	handlers.RegisterHealthHandler(e, deps.HealthService)
-	handlers.RegisterAuthHandler(e, deps.UserService, deps.TokenMaker, deps.SessionService, deps.LegalDocumentService, deps.OAuthGrantService)
-	handlers.RegisterUserHandler(e, deps.UserService, deps.ExportService, deps.RestrictedMiddlewares...)
-	handlers.RegisterRecordHandler(e, deps.RecordService, deps.RestrictedMiddlewares...)
-	handlers.RegisterRecurringExpenseHandler(e, deps.RecurringExpenseService, deps.RestrictedMiddlewares...)
-	handlers.RegisterPaymentMethodHandler(e, deps.PaymentMethodService, deps.RestrictedMiddlewares...)
-	handlers.RegisterCategoryHandler(e, deps.CategoryService, deps.RestrictedMiddlewares...)
-	handlers.RegisterSettingHandler(e, deps.SettingService, deps.RestrictedMiddlewares...)
-	handlers.RegisterTrendReportHandler(e, deps.TrendReportService, deps.RestrictedMiddlewares...)
-	handlers.RegisterExchangeRateHandler(e, deps.CurrencyService, deps.RestrictedMiddlewares...)
-	handlers.RegisterGroupHandler(e, deps.GroupService, deps.RestrictedMiddlewares...)
-	handlers.RegisterGroupExpenseHandler(e, deps.GroupService, deps.GroupExpenseService, deps.RestrictedMiddlewares...)
+	handlers.RegisterAuthHandler(e, deps.UserService, deps.TokenMaker, deps.SessionService, deps.LegalDocumentService, deps.OAuthGrantService, requireActiveSession)
+	handlers.RegisterUserHandler(e, deps.UserService, deps.ExportService, restrictedMiddlewares...)
+	handlers.RegisterRecordHandler(e, deps.RecordService, restrictedMiddlewares...)
+	handlers.RegisterRecurringExpenseHandler(e, deps.RecurringExpenseService, restrictedMiddlewares...)
+	handlers.RegisterPaymentMethodHandler(e, deps.PaymentMethodService, restrictedMiddlewares...)
+	handlers.RegisterCategoryHandler(e, deps.CategoryService, restrictedMiddlewares...)
+	handlers.RegisterSettingHandler(e, deps.SettingService, restrictedMiddlewares...)
+	handlers.RegisterTrendReportHandler(e, deps.TrendReportService, restrictedMiddlewares...)
+	handlers.RegisterExchangeRateHandler(e, deps.CurrencyService, restrictedMiddlewares...)
+	handlers.RegisterGroupHandler(e, deps.GroupService, restrictedMiddlewares...)
+	handlers.RegisterGroupExpenseHandler(e, deps.GroupService, deps.GroupExpenseService, restrictedMiddlewares...)
 	if deps.LegalComplianceEnabled {
-		handlers.RegisterLegalDocumentHandler(e, deps.LegalDocumentService)
+		handlers.RegisterLegalDocumentHandler(e, deps.LegalDocumentService, requireActiveSession)
 	}
 	if deps.OAuthConfig != nil {
 		handlers.RegisterOAuthHandler(e, deps.OAuthConfig, deps.FrontendURL, deps.OAuthClientService, deps.OAuthAuthorizationService, deps.OAuthTokenService)
-		handlers.RegisterOAuthConsentHandler(e, deps.OAuthAuthorizationService, deps.OAuthGrantService, deps.RestrictedMiddlewares...)
-		handlers.RegisterAccessTokenHandler(e, deps.AccessTokenService, deps.RestrictedMiddlewares...)
+		handlers.RegisterOAuthConsentHandler(e, deps.OAuthAuthorizationService, deps.OAuthGrantService, restrictedMiddlewares...)
+		handlers.RegisterAccessTokenHandler(e, deps.AccessTokenService, restrictedMiddlewares...)
 	}
 }

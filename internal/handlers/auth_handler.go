@@ -40,6 +40,7 @@ func RegisterAuthHandler(
 	sessionService *services.SessionService,
 	legalDocumentService *services.LegalDocumentService,
 	oauthGrantService *services.OAuthGrantService,
+	requireActiveSession echo.MiddlewareFunc,
 ) {
 	handler := &authHandler{
 		userService:          userService,
@@ -60,7 +61,7 @@ func RegisterAuthHandler(
 	v1.POST("/reset-password", handler.ResetPassword)
 
 	r1 := v1.Group("")
-	r1.Use(middlewares.AuthMiddleware())
+	r1.Use(middlewares.AuthMiddleware(), requireActiveSession)
 
 	r1.DELETE("/accounts", handler.DeleteAccount)
 	r1.POST("/change-password", handler.ChangePassword, limitPerUser(newRateLimiter(passwordAttemptRateLimit), denyAuthRateLimited))
@@ -95,37 +96,7 @@ func (h *authHandler) Login(c echo.Context) error {
 		user.DeletedAt.Valid = false
 	}
 
-	legalAcceptedAt := h.legalDocumentService.GetLegalAcceptedAt(c.Request().Context(), user.ID)
-	accessToken, _, err := h.tokenMaker.CreateAccessToken(user.ID, user.PPID, legalAcceptedAt)
-	if err != nil {
-		return responses.FailureWithMessage(c, "error creating access token")
-	}
-
-	refreshToken, refreshClaims, err := h.tokenMaker.CreateRefreshToken(user.ID, user.PPID)
-	if err != nil {
-		return responses.FailureWithMessage(c, "error creating refresh token")
-	}
-
-	session, err := h.sessionService.CreateSessionFromExample(c.Request().Context(), models.Session{
-		ID:           refreshClaims.RegisteredClaims.ID,
-		UserID:       user.ID,
-		TokenFamily:  uuid.New().String(),
-		RefreshToken: refreshToken,
-		IsRevoked:    false,
-		ExpiresAt:    refreshClaims.RegisteredClaims.ExpiresAt.Time,
-		CreatedAt:    refreshClaims.RegisteredClaims.IssuedAt.Time,
-		UpdatedAt:    &refreshClaims.RegisteredClaims.IssuedAt.Time,
-	})
-	if err != nil {
-		return responses.FailureWithMessage(c, "error creating session")
-	}
-
-	response := map[string]interface{}{}
-	response["sessionId"] = session.ID
-	response["accessToken"] = accessToken
-	response["refreshToken"] = refreshToken
-
-	return responses.SuccessWithData(c, response)
+	return h.signIn(c, user)
 }
 
 func (h *authHandler) Register(c echo.Context) error {
@@ -164,8 +135,14 @@ func (h *authHandler) Register(c echo.Context) error {
 		return responses.FailureWithError(c, fmt.Errorf("error creating user: %w", err))
 	}
 
+	return h.signIn(c, user)
+}
+
+// signIn starts a new session for the user and answers with its tokens.
+func (h *authHandler) signIn(c echo.Context, user *models.User) error {
+	tokenFamily := uuid.New().String()
 	legalAcceptedAt := h.legalDocumentService.GetLegalAcceptedAt(c.Request().Context(), user.ID)
-	accessToken, _, err := h.tokenMaker.CreateAccessToken(user.ID, user.PPID, legalAcceptedAt)
+	accessToken, _, err := h.tokenMaker.CreateAccessToken(user.ID, user.PPID, legalAcceptedAt, tokenFamily)
 	if err != nil {
 		return responses.FailureWithMessage(c, "error creating access token")
 	}
@@ -178,7 +155,7 @@ func (h *authHandler) Register(c echo.Context) error {
 	session, err := h.sessionService.CreateSessionFromExample(c.Request().Context(), models.Session{
 		ID:           refreshClaims.RegisteredClaims.ID,
 		UserID:       user.ID,
-		TokenFamily:  uuid.New().String(),
+		TokenFamily:  tokenFamily,
 		RefreshToken: refreshToken,
 		IsRevoked:    false,
 		ExpiresAt:    refreshClaims.RegisteredClaims.ExpiresAt.Time,
@@ -198,17 +175,7 @@ func (h *authHandler) Register(c echo.Context) error {
 }
 
 func (h *authHandler) Logout(c echo.Context) error {
-	req := requests.RefreshTokenRequest{}
-	if err := c.Bind(&req); err != nil {
-		return responses.BadRequestWithMessage(c, "invalid input")
-	}
-
-	err := h.sessionService.DeleteSession(c.Request().Context(), req)
-	if err != nil {
-		return responses.FailureWithMessage(c, "error deleting session")
-	}
-
-	return responses.Success(c)
+	return h.endSession(c)
 }
 
 func (h *authHandler) RenewAccessToken(c echo.Context) error {
@@ -222,26 +189,12 @@ func (h *authHandler) RenewAccessToken(c echo.Context) error {
 		return responses.UnauthorizedWithMessage(c, "invalid refresh token")
 	}
 
-	session, err := h.sessionService.GetSessionByExample(c.Request().Context(), models.Session{ID: refreshClaims.RegisteredClaims.ID})
-	if err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return responses.UnauthorizedWithMessage(c, "invalid session")
-		}
-		return responses.FailureWithMessage(c, "error getting session")
-	}
-
-	if session.IsRevoked {
-		_ = h.sessionService.RevokeSessionFamily(c.Request().Context(), session.TokenFamily)
-		return responses.UnauthorizedWithMessage(c, "session compromised")
-	}
-
-	if session.UserID != refreshClaims.UserID {
-		return responses.UnauthorizedWithMessage(c, "invalid session")
-	}
-
 	user, err := h.userService.GetUserByExample(c.Request().Context(), models.User{ID: refreshClaims.UserID})
-	if err != nil {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return responses.UnauthorizedWithMessage(c, "user not found")
+	}
+	if err != nil {
+		return responses.FailureWithMessage(c, "error getting user")
 	}
 
 	newRefreshToken, newRefreshClaims, err := h.tokenMaker.CreateRefreshToken(user.ID, user.PPID)
@@ -249,22 +202,27 @@ func (h *authHandler) RenewAccessToken(c echo.Context) error {
 		return responses.FailureWithMessage(c, "error creating refresh token")
 	}
 
-	newSession, err := h.sessionService.RotateSession(c.Request().Context(), session, models.Session{
+	newSession, err := h.sessionService.RotateSession(c.Request().Context(), refreshClaims.RegisteredClaims.ID, models.Session{
 		ID:           newRefreshClaims.RegisteredClaims.ID,
 		UserID:       user.ID,
-		TokenFamily:  session.TokenFamily,
 		RefreshToken: newRefreshToken,
 		IsRevoked:    false,
 		ExpiresAt:    newRefreshClaims.RegisteredClaims.ExpiresAt.Time,
 		CreatedAt:    newRefreshClaims.RegisteredClaims.IssuedAt.Time,
 		UpdatedAt:    &newRefreshClaims.RegisteredClaims.IssuedAt.Time,
 	})
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return responses.UnauthorizedWithMessage(c, "invalid session")
+	}
+	if errors.Is(err, services.ErrSessionReused) {
+		return responses.UnauthorizedWithMessage(c, "session compromised")
+	}
 	if err != nil {
 		return responses.FailureWithMessage(c, "error rotating session")
 	}
 
 	legalAcceptedAt := h.legalDocumentService.GetLegalAcceptedAt(c.Request().Context(), user.ID)
-	accessToken, _, err := h.tokenMaker.CreateAccessToken(user.ID, user.PPID, legalAcceptedAt)
+	accessToken, _, err := h.tokenMaker.CreateAccessToken(user.ID, user.PPID, legalAcceptedAt, newSession.TokenFamily)
 	if err != nil {
 		return responses.FailureWithMessage(c, "error creating access token")
 	}
@@ -278,12 +236,25 @@ func (h *authHandler) RenewAccessToken(c echo.Context) error {
 }
 
 func (h *authHandler) RevokeSession(c echo.Context) error {
+	return h.endSession(c)
+}
+
+// endSession revokes the session of the refresh token in the request body.
+func (h *authHandler) endSession(c echo.Context) error {
 	req := requests.RefreshTokenRequest{}
 	if err := c.Bind(&req); err != nil {
 		return responses.BadRequestWithMessage(c, "invalid input")
 	}
 
-	err := h.sessionService.RevokeSession(c.Request().Context(), req)
+	claims, err := h.tokenMaker.VerifyRefreshToken(req.RefreshToken)
+	if err != nil {
+		return responses.UnauthorizedWithMessage(c, "invalid refresh token")
+	}
+
+	err = h.sessionService.RevokeSession(c.Request().Context(), claims.UserID, claims.RegisteredClaims.ID)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return responses.UnauthorizedWithMessage(c, "invalid session")
+	}
 	if err != nil {
 		return responses.FailureWithMessage(c, "error revoking session")
 	}
@@ -361,37 +332,7 @@ func (h *authHandler) ResetPassword(c echo.Context) error {
 
 	h.revokeUserAccess(c.Request().Context(), user.ID)
 
-	legalAcceptedAt := h.legalDocumentService.GetLegalAcceptedAt(c.Request().Context(), user.ID)
-	accessToken, _, err := h.tokenMaker.CreateAccessToken(user.ID, user.PPID, legalAcceptedAt)
-	if err != nil {
-		return responses.FailureWithMessage(c, "error creating access token")
-	}
-
-	refreshToken, refreshClaims, err := h.tokenMaker.CreateRefreshToken(user.ID, user.PPID)
-	if err != nil {
-		return responses.FailureWithMessage(c, "error creating refresh token")
-	}
-
-	session, err := h.sessionService.CreateSessionFromExample(c.Request().Context(), models.Session{
-		ID:           refreshClaims.RegisteredClaims.ID,
-		UserID:       user.ID,
-		TokenFamily:  uuid.New().String(),
-		RefreshToken: refreshToken,
-		IsRevoked:    false,
-		ExpiresAt:    refreshClaims.RegisteredClaims.ExpiresAt.Time,
-		CreatedAt:    refreshClaims.RegisteredClaims.IssuedAt.Time,
-		UpdatedAt:    &refreshClaims.RegisteredClaims.IssuedAt.Time,
-	})
-	if err != nil {
-		return responses.FailureWithMessage(c, "error creating session")
-	}
-
-	response := map[string]interface{}{}
-	response["sessionId"] = session.ID
-	response["accessToken"] = accessToken
-	response["refreshToken"] = refreshToken
-
-	return responses.SuccessWithData(c, response)
+	return h.signIn(c, user)
 }
 
 // revokeUserAccess ends every session and connected app of the user, logging failures without failing the request.

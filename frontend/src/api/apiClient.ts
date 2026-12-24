@@ -2,16 +2,12 @@ import { ENV } from '../config/env';
 import { sessionStorageUtils } from '../utils/storage';
 import { tokenUtils } from '../utils/tokenUtils';
 
-const REFRESH_THRESHOLD_MS = 24 * 60 * 60 * 1000;
+const REFRESH_THRESHOLD_MS = 60 * 1000;
+const REFRESH_LOCK_NAME = 'monexa-token-refresh';
 
-let isRefreshing = false;
-let refreshPromise: Promise<boolean> | null = null;
-let failedRequestsQueue: Array<{
-  resolve: (value: Response) => void;
-  reject: (reason: unknown) => void;
-  input: RequestInfo | URL;
-  init?: RequestInit;
-}> = [];
+type RefreshResult = 'refreshed' | 'rejected' | 'unavailable';
+
+let pendingRefresh: Promise<RefreshResult> | null = null;
 
 const AUTH_ENDPOINTS = ['/auth/login', '/auth/register', '/auth/logout', '/auth/tokens/renew', '/auth/forgot-password', '/auth/reset-password'];
 
@@ -19,11 +15,11 @@ const isAuthEndpoint = (url: string): boolean => {
   return AUTH_ENDPOINTS.some((endpoint) => url.includes(endpoint));
 };
 
-export const refreshAccessToken = async (): Promise<boolean> => {
+const requestNewTokens = async (): Promise<RefreshResult> => {
   const refreshToken = tokenUtils.getRefreshToken();
 
   if (!refreshToken || tokenUtils.isRefreshTokenExpired()) {
-    return false;
+    return 'rejected';
   }
 
   try {
@@ -35,35 +31,39 @@ export const refreshAccessToken = async (): Promise<boolean> => {
       body: JSON.stringify({ refreshToken }),
     });
 
+    if (response.status === 401) {
+      return 'rejected';
+    }
     if (!response.ok) {
-      return false;
+      return 'unavailable';
     }
 
-    const result = await response.json();
-    const { accessToken, refreshToken: newRefreshToken } = result.data;
-
-    if (!accessToken || !newRefreshToken) {
-      return false;
-    }
-
-    tokenUtils.setAccessToken(accessToken);
-    tokenUtils.setRefreshToken(newRefreshToken);
-    return true;
+    const { data } = await response.json();
+    tokenUtils.setTokens(data.accessToken, data.refreshToken);
+    return 'refreshed';
   } catch {
-    return false;
+    return 'unavailable';
   }
 };
 
-const processQueue = (success: boolean): void => {
-  failedRequestsQueue.forEach(({ resolve, reject, input, init }) => {
-    if (success) {
-      const newInit = addAuthHeader(init);
-      fetch(input, newInit).then(resolve).catch(reject);
-    } else {
-      reject(new Error('Token refresh failed'));
-    }
+const withRefreshLock = (refresh: () => Promise<RefreshResult>): Promise<RefreshResult> =>
+  navigator.locks ? navigator.locks.request(REFRESH_LOCK_NAME, refresh) : refresh();
+
+/** Renews the tokens in one tab at a time; a tab that waited reuses the tokens another tab has just stored. */
+export const refreshAccessToken = async (): Promise<RefreshResult> => {
+  const staleRefreshToken = tokenUtils.getRefreshToken();
+
+  return withRefreshLock(async () => {
+    const renewedElsewhere = tokenUtils.getRefreshToken() !== staleRefreshToken && !tokenUtils.isAccessTokenExpired();
+    return renewedElsewhere ? 'refreshed' : requestNewTokens();
   });
-  failedRequestsQueue = [];
+};
+
+const refreshOnce = (): Promise<RefreshResult> => {
+  pendingRefresh ??= refreshAccessToken().finally(() => {
+    pendingRefresh = null;
+  });
+  return pendingRefresh;
 };
 
 const addAuthHeader = (init?: RequestInit): RequestInit => {
@@ -94,6 +94,7 @@ const handleLegalRequired = (): void => {
   }
 };
 
+/** Sends a request with a fresh access token. Only a refresh the server rejects signs the user out; being offline does not. */
 export const apiClient = async (
   input: RequestInfo | URL,
   init?: RequestInit
@@ -104,56 +105,31 @@ export const apiClient = async (
     return fetch(input, init);
   }
 
-  if (tokenUtils.isAccessTokenExpiringSoon(REFRESH_THRESHOLD_MS) && !isRefreshing) {
-    isRefreshing = true;
-    refreshPromise = refreshAccessToken();
-
-    const success = await refreshPromise;
-    isRefreshing = false;
-    refreshPromise = null;
-    processQueue(success);
-
-    if (!success && tokenUtils.isAccessTokenExpired()) {
+  if (tokenUtils.isAccessTokenExpiringSoon(REFRESH_THRESHOLD_MS)) {
+    const result = await refreshOnce();
+    if (result === 'rejected' && tokenUtils.isAccessTokenExpired()) {
       handleLogout();
     }
   }
 
-  if (isRefreshing && refreshPromise) {
-    return new Promise((resolve, reject) => {
-      failedRequestsQueue.push({ resolve, reject, input, init });
-    });
-  }
-
-  const response = await fetch(input, init);
+  const response = await fetch(input, addAuthHeader(init));
 
   if (ENV.LEGAL_COMPLIANCE_ENABLED && response.status === 451) {
     handleLegalRequired();
     return response;
   }
 
-  if (response.status === 401) {
-    if (isRefreshing && refreshPromise) {
-      return new Promise((resolve, reject) => {
-        failedRequestsQueue.push({ resolve, reject, input, init });
-      });
-    }
-
-    isRefreshing = true;
-    refreshPromise = refreshAccessToken();
-
-    const success = await refreshPromise;
-    isRefreshing = false;
-    refreshPromise = null;
-    processQueue(success);
-
-    if (success) {
-      const newInit = addAuthHeader(init);
-      return fetch(input, newInit);
-    } else {
-      handleLogout();
-    }
+  if (response.status !== 401) {
+    return response;
   }
 
+  const result = await refreshOnce();
+  if (result === 'refreshed') {
+    return fetch(input, addAuthHeader(init));
+  }
+  if (result === 'rejected') {
+    handleLogout();
+  }
   return response;
 };
 
