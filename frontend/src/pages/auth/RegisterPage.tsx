@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate } from 'react-router';
-import { useRegister } from '../../services/authService.ts';
+import { isEmailTakenError, useRegister } from '../../services/authService.ts';
 import { useActiveDocuments } from '../../services/legalDocumentService.ts';
 import { DocumentType } from '../../enums/DocumentType.ts';
 import LanguageChange from '../../components/language-change/LanguageChange.tsx';
@@ -130,7 +130,7 @@ const RegisterPage = () => {
 
               {registerMutation.isError && (
                 <Alert severity="error">
-                  {registerMutation.error?.message || t('REGISTER_ERROR')}
+                  {isEmailTakenError(registerMutation.error) ? t('EMAIL_ALREADY_REGISTERED') : registerMutation.error?.message || t('REGISTER_ERROR')}
                 </Alert>
               )}
 

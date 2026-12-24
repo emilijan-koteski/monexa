@@ -7,6 +7,21 @@ import { apiClient } from '../api/apiClient';
 import { tokenUtils } from '../utils/tokenUtils';
 import { userQueryKeys } from './userService';
 
+const CONFLICT_STATUS = 409;
+
+export class RegisterRequestError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'RegisterRequestError';
+    this.status = status;
+  }
+}
+
+export const isEmailTakenError = (error: unknown): boolean =>
+  error instanceof RegisterRequestError && error.status === CONFLICT_STATUS;
+
 export const authApi = {
   login: async (data: LoginRequest): Promise<AuthResponse> => {
     const response = await apiClient(`${ENV.API_BASE_URL}/auth/login`, {
@@ -37,7 +52,7 @@ export const authApi = {
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.message || 'Registration failed');
+      throw new RegisterRequestError(error.message || 'Registration failed', response.status);
     }
 
     const result = await response.json();

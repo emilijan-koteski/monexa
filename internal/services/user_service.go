@@ -16,7 +16,16 @@ import (
 	"github.com/emilijan-koteski/monexa/internal/requests"
 	"github.com/emilijan-koteski/monexa/internal/utils"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
+
+var ErrEmailTaken = errors.New("email already registered")
+
+var skipIfEmailTaken = clause.OnConflict{
+	Columns:     []clause.Column{{Name: "email"}},
+	TargetWhere: clause.Where{Exprs: []clause.Expression{clause.Eq{Column: "deleted_at", Value: nil}}},
+	DoNothing:   true,
+}
 
 const (
 	AccountDeletionGraceDays = 7
@@ -71,7 +80,7 @@ func (s *UserService) CreateUser(ctx context.Context, req requests.RegisterReque
 	var existingUser models.User
 	if err := tx.Where("LOWER(email) = ?", req.Email).First(&existingUser).Error; err == nil {
 		tx.Rollback()
-		return nil, errors.New("email already registered")
+		return nil, ErrEmailTaken
 	}
 
 	hashedPassword, err := utils.HashPassword(req.Password)
@@ -86,9 +95,14 @@ func (s *UserService) CreateUser(ctx context.Context, req requests.RegisterReque
 		Name:     req.Name,
 	}
 
-	if err = tx.Create(&user).Error; err != nil {
+	created := tx.Clauses(skipIfEmailTaken).Create(&user)
+	if created.Error != nil {
 		tx.Rollback()
-		return nil, err
+		return nil, created.Error
+	}
+	if created.RowsAffected == 0 {
+		tx.Rollback()
+		return nil, ErrEmailTaken
 	}
 
 	user.PPID = utils.GeneratePPID(os.Getenv("PPID_SECRET"), user.ID)

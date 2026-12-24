@@ -30,6 +30,7 @@
   "REGISTER_SUCCESS": "Account created successfully!",
   "LOGIN_ERROR": "Failed to login. Please check your credentials.",
   "REGISTER_ERROR": "Failed to create account. Please try again.",
+  "EMAIL_ALREADY_REGISTERED": "This email is already registered. Sign in instead.",
   "HOME": "Home",
   "PROFILE": "Profile",
   "SETTINGS": "Settings",

@@ -142,6 +142,9 @@ func (h *authHandler) Register(c echo.Context) error {
 	req.UserAgent = c.Request().UserAgent()
 
 	user, err := h.userService.CreateUser(c.Request().Context(), req)
+	if errors.Is(err, services.ErrEmailTaken) {
+		return responses.ConflictWithMessage(c, err.Error())
+	}
 	if err != nil {
 		return responses.FailureWithError(c, fmt.Errorf("error creating user: %w", err))
 	}
