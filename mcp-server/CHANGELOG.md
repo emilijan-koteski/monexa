@@ -9,6 +9,10 @@ All notable changes to the Monexa MCP server are recorded here. The format follo
 - Currencies `HUF` and `RSD` in every currency parameter and result.
 - `groupId` and `groupExpenseShareId` on records, set when a record is the user's share of a shared-group expense.
 
+### Security
+
+- Updated `zod`, `body-parser`, `qs` and `hono` to versions without known vulnerabilities.
+
 ## [2.0.0] - 2026-10-17
 
 ### Changed
