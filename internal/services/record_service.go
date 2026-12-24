@@ -104,7 +104,7 @@ func (s *RecordService) Create(ctx context.Context, req requests.RecordRequest) 
 	if req.Date == nil {
 		return nil, invalidInput("invalid date")
 	}
-	if req.Amount == nil {
+	if req.Amount == nil || *req.Amount < utils.MinAmount {
 		return nil, invalidInput("invalid amount")
 	}
 	if req.Currency == nil || !types.IsValidCurrencyType(*req.Currency) {
@@ -169,6 +169,9 @@ func (s *RecordService) Update(ctx context.Context, req requests.RecordRequest) 
 	if req.Amount != nil && utils.ToCents(*req.Amount) != utils.ToCents(record.Amount) {
 		if managed {
 			return nil, ErrRecordManagedByGroup
+		}
+		if *req.Amount < utils.MinAmount {
+			return nil, invalidInput("invalid amount")
 		}
 		updates["amount"] = *req.Amount
 	}

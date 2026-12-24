@@ -63,7 +63,7 @@ func (s *RecurringExpenseService) Create(ctx context.Context, req requests.Recur
 	if req.PaymentMethodID == nil || *req.PaymentMethodID == 0 {
 		return nil, invalidInput("invalid payment method id")
 	}
-	if req.Amount == nil || *req.Amount < 0.01 {
+	if req.Amount == nil || *req.Amount < utils.MinAmount {
 		return nil, invalidInput("invalid amount")
 	}
 	if req.Currency == nil || !types.IsValidCurrencyType(*req.Currency) {
@@ -179,7 +179,10 @@ func applyRecurringExpenseChanges(ctx context.Context, tx *gorm.DB, recurringExp
 		}
 		recurringExpense.PaymentMethodID = *req.PaymentMethodID
 	}
-	if req.Amount != nil {
+	if req.Amount != nil && *req.Amount != recurringExpense.Amount {
+		if *req.Amount < utils.MinAmount {
+			return invalidInput("invalid amount")
+		}
 		recurringExpense.Amount = *req.Amount
 	}
 	if req.Currency != nil && types.IsValidCurrencyType(*req.Currency) {
