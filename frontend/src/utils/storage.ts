@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
   DRAWER_STATE: 'drawerExpanded',
   REDIRECT_AFTER_LEGAL: 'redirectAfterLegal',
   RETURN_TO: 'returnTo',
+  RELOADED_FOR_MISSING_PAGE: 'reloadedForMissingPage',
 } as const;
 
 export const localStorageUtils = {
@@ -54,5 +55,15 @@ export const sessionStorageUtils = {
   },
   clearReturnTo: (): void => {
     sessionStorage.removeItem(STORAGE_KEYS.RETURN_TO);
+  },
+
+  setReloadedForMissingPage: (): void => {
+    sessionStorage.setItem(STORAGE_KEYS.RELOADED_FOR_MISSING_PAGE, 'true');
+  },
+  hasReloadedForMissingPage: (): boolean => {
+    return sessionStorage.getItem(STORAGE_KEYS.RELOADED_FOR_MISSING_PAGE) !== null;
+  },
+  clearReloadedForMissingPage: (): void => {
+    sessionStorage.removeItem(STORAGE_KEYS.RELOADED_FOR_MISSING_PAGE);
   },
 };

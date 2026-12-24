@@ -692,5 +692,8 @@
   "GROUP_YOU_PAID_LINE": "Му/ѝ плативте на {{to}} {{amount}}",
   "GROUP_PAID_YOU_LINE": "{{from}} ви плати {{amount}}",
   "GROUP_YOU_PAID_SUMMARY": "Му/ѝ плативте на {{to}} {{amount}}.",
-  "GROUP_PAID_YOU_SUMMARY": "{{from}} ви плати {{amount}}."
+  "GROUP_PAID_YOU_SUMMARY": "{{from}} ви плати {{amount}}.",
+  "PAGE_ERROR_TITLE": "Нешто тргна наопаку",
+  "PAGE_ERROR_MESSAGE": "Страницата не можеше да се вчита. Проверете ја врската и освежете.",
+  "PAGE_ERROR_RELOAD": "Освежи"
 }

@@ -692,5 +692,8 @@
   "GROUP_YOU_PAID_LINE": "You paid {{to}} {{amount}}",
   "GROUP_PAID_YOU_LINE": "{{from}} paid you {{amount}}",
   "GROUP_YOU_PAID_SUMMARY": "You paid {{to}} {{amount}}.",
-  "GROUP_PAID_YOU_SUMMARY": "{{from}} paid you {{amount}}."
+  "GROUP_PAID_YOU_SUMMARY": "{{from}} paid you {{amount}}.",
+  "PAGE_ERROR_TITLE": "Something went wrong",
+  "PAGE_ERROR_MESSAGE": "This page couldn't be loaded. Check your connection and reload.",
+  "PAGE_ERROR_RELOAD": "Reload"
 }
