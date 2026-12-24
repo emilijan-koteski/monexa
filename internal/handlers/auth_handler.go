@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"time"
 
 	"github.com/emilijan-koteski/monexa/internal/handlers/responses"
 	"github.com/emilijan-koteski/monexa/internal/middlewares"
@@ -16,6 +17,12 @@ import (
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 	"gorm.io/gorm"
+)
+
+var (
+	passwordAttemptRateLimit = rateLimit{requests: 60, window: time.Hour, burst: 20}
+	signUpRateLimit          = rateLimit{requests: 20, window: time.Hour, burst: 10}
+	forgotPasswordRateLimit  = rateLimit{requests: 10, window: time.Hour, burst: 5}
 )
 
 type authHandler struct {
@@ -44,19 +51,24 @@ func RegisterAuthHandler(
 
 	v1 := e.Group("/api/v1/auth")
 
-	v1.POST("/login", handler.Login)
-	v1.POST("/register", handler.Register)
+	v1.POST("/login", handler.Login, limitPerIP(newRateLimiter(passwordAttemptRateLimit), denyAuthRateLimited))
+	v1.POST("/register", handler.Register, limitPerIP(newRateLimiter(signUpRateLimit), denyAuthRateLimited))
 	v1.POST("/logout", handler.Logout)
 	v1.POST("/tokens/renew", handler.RenewAccessToken)
 	v1.POST("/sessions/revoke", handler.RevokeSession)
-	v1.POST("/forgot-password", handler.ForgotPassword)
+	v1.POST("/forgot-password", handler.ForgotPassword, limitPerIP(newRateLimiter(forgotPasswordRateLimit), denyAuthRateLimited))
 	v1.POST("/reset-password", handler.ResetPassword)
 
 	r1 := v1.Group("")
 	r1.Use(middlewares.AuthMiddleware())
 
 	r1.DELETE("/accounts", handler.DeleteAccount)
-	r1.POST("/change-password", handler.ChangePassword)
+	r1.POST("/change-password", handler.ChangePassword, limitPerUser(newRateLimiter(passwordAttemptRateLimit), denyAuthRateLimited))
+}
+
+func denyAuthRateLimited(c echo.Context, retryAfter time.Duration) error {
+	setRetryAfter(c, retryAfter)
+	return responses.TooManyRequestsWithMessage(c, "too many attempts, try again later")
 }
 
 func (h *authHandler) Login(c echo.Context) error {

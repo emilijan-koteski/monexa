@@ -26,6 +26,7 @@
   "EMAIL_INVALID": "Please enter a valid email",
   "PASSWORD_MIN_LENGTH": "Password must be at least 6 characters",
   "PASSWORD_TOO_LONG": "Password is too long",
+  "TOO_MANY_ATTEMPTS": "Too many attempts. Try again later.",
   "PASSWORDS_DONT_MATCH": "Passwords don't match",
   "LOGIN_SUCCESS": "Successfully logged in!",
   "REGISTER_SUCCESS": "Account created successfully!",

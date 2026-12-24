@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate } from 'react-router';
-import { isEmailTakenError, useRegister } from '../../services/authService.ts';
+import { authErrorKey, useRegister } from '../../services/authService.ts';
 import { isPasswordWithinLimit } from '../../utils/password.ts';
 import { useActiveDocuments } from '../../services/legalDocumentService.ts';
 import { DocumentType } from '../../enums/DocumentType.ts';
@@ -74,6 +74,7 @@ const RegisterPage = () => {
   });
 
   const registerMutation = useRegister();
+  const errorKey = authErrorKey(registerMutation.error);
 
   const onSubmit = (data: RegisterFormData) => {
     const acceptedDocumentIds: number[] = [];
@@ -132,7 +133,7 @@ const RegisterPage = () => {
 
               {registerMutation.isError && (
                 <Alert severity="error">
-                  {isEmailTakenError(registerMutation.error) ? t('EMAIL_ALREADY_REGISTERED') : registerMutation.error?.message || t('REGISTER_ERROR')}
+                  {errorKey ? t(errorKey) : registerMutation.error?.message || t('REGISTER_ERROR')}
                 </Alert>
               )}
 

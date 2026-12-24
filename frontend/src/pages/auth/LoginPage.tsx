@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
-import { useLogin } from '../../services/authService.ts';
+import { authErrorKey, useLogin } from '../../services/authService.ts';
 import LanguageChange from '../../components/language-change/LanguageChange.tsx';
 import { changeLanguage } from '../../i18n.ts';
 import { Language } from '../../enums/Language.ts';
@@ -52,6 +52,7 @@ const LoginPage = () => {
   });
 
   const loginMutation = useLogin();
+  const errorKey = authErrorKey(loginMutation.error);
 
   const onSubmit = (data: LoginFormData) => {
     loginMutation.mutate({ ...data, email: data.email.trim().toLowerCase() }, {
@@ -88,7 +89,7 @@ const LoginPage = () => {
 
               {loginMutation.isError && (
                 <Alert severity="error">
-                  {loginMutation.error?.message || t('LOGIN_ERROR')}
+                  {errorKey ? t(errorKey) : loginMutation.error?.message || t('LOGIN_ERROR')}
                 </Alert>
               )}
 

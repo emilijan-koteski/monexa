@@ -8,19 +8,25 @@ import { tokenUtils } from '../utils/tokenUtils';
 import { userQueryKeys } from './userService';
 
 const CONFLICT_STATUS = 409;
+const TOO_MANY_REQUESTS_STATUS = 429;
 
-export class RegisterRequestError extends Error {
+export class AuthRequestError extends Error {
   readonly status: number;
 
   constructor(message: string, status: number) {
     super(message);
-    this.name = 'RegisterRequestError';
+    this.name = 'AuthRequestError';
     this.status = status;
   }
 }
 
-export const isEmailTakenError = (error: unknown): boolean =>
-  error instanceof RegisterRequestError && error.status === CONFLICT_STATUS;
+/** Returns the translation key for failures with a specific explanation, or null when the API's message has to do. */
+export const authErrorKey = (error: unknown): string | null => {
+  if (!(error instanceof AuthRequestError)) return null;
+  if (error.status === CONFLICT_STATUS) return 'EMAIL_ALREADY_REGISTERED';
+  if (error.status === TOO_MANY_REQUESTS_STATUS) return 'TOO_MANY_ATTEMPTS';
+  return null;
+};
 
 export const authApi = {
   login: async (data: LoginRequest): Promise<AuthResponse> => {
@@ -34,7 +40,7 @@ export const authApi = {
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.message || 'Login failed');
+      throw new AuthRequestError(error.message || 'Login failed', response.status);
     }
 
     const result = await response.json();
@@ -52,7 +58,7 @@ export const authApi = {
 
     if (!response.ok) {
       const error = await response.json();
-      throw new RegisterRequestError(error.message || 'Registration failed', response.status);
+      throw new AuthRequestError(error.message || 'Registration failed', response.status);
     }
 
     const result = await response.json();
@@ -86,7 +92,7 @@ export const authApi = {
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.message || 'Password change failed');
+      throw new AuthRequestError(error.message || 'Password change failed', response.status);
     }
   },
 
@@ -116,7 +122,7 @@ export const authApi = {
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.message || 'Failed to send reset email');
+      throw new AuthRequestError(error.message || 'Failed to send reset email', response.status);
     }
   },
 
