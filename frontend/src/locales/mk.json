@@ -25,6 +25,7 @@
   "CONFIRM_PASSWORD_REQUIRED": "Потврдувањето на лозинката е задолжително",
   "EMAIL_INVALID": "Ве молиме внесете валидна е-пошта",
   "PASSWORD_MIN_LENGTH": "Лозинката мора да има најмалку 6 карактери",
+  "PASSWORD_TOO_LONG": "Лозинката е предолга",
   "PASSWORDS_DONT_MATCH": "Лозинките не се совпаѓаат",
   "LOGIN_SUCCESS": "Успешно се најавивте!",
   "REGISTER_SUCCESS": "Сметката е успешно креирана!",

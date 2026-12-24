@@ -25,6 +25,7 @@
   "CONFIRM_PASSWORD_REQUIRED": "Password confirmation is required",
   "EMAIL_INVALID": "Please enter a valid email",
   "PASSWORD_MIN_LENGTH": "Password must be at least 6 characters",
+  "PASSWORD_TOO_LONG": "Password is too long",
   "PASSWORDS_DONT_MATCH": "Passwords don't match",
   "LOGIN_SUCCESS": "Successfully logged in!",
   "REGISTER_SUCCESS": "Account created successfully!",

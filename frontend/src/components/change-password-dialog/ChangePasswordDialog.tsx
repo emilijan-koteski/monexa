@@ -19,6 +19,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
+import { isPasswordWithinLimit } from '../../utils/password.ts';
 
 interface ChangePasswordDialogProps {
   open: boolean;
@@ -36,7 +37,7 @@ export interface ChangePasswordFormData {
 const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, 'CURRENT_PASSWORD_REQUIRED'),
-    newPassword: z.string().min(6, 'PASSWORD_MIN_LENGTH'),
+    newPassword: z.string().min(6, 'PASSWORD_MIN_LENGTH').refine(isPasswordWithinLimit, 'PASSWORD_TOO_LONG'),
     confirmPassword: z.string().min(1, 'CONFIRM_PASSWORD_REQUIRED'),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {

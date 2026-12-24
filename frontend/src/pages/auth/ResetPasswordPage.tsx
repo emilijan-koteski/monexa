@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
 import { useResetPassword } from '../../services/authService.ts';
+import { isPasswordWithinLimit } from '../../utils/password.ts';
 import LanguageChange from '../../components/language-change/LanguageChange.tsx';
 import { changeLanguage } from '../../i18n.ts';
 import { Language } from '../../enums/Language.ts';
@@ -32,7 +33,8 @@ const ResetPasswordPage = () => {
     newPassword: z
       .string({ message: t('PASSWORD_REQUIRED') })
       .min(1, { message: t('PASSWORD_REQUIRED') })
-      .min(6, { message: t('PASSWORD_MIN_LENGTH') }),
+      .min(6, { message: t('PASSWORD_MIN_LENGTH') })
+      .refine(isPasswordWithinLimit, { message: t('PASSWORD_TOO_LONG') }),
     confirmPassword: z
       .string({ message: t('CONFIRM_PASSWORD_REQUIRED') })
       .min(1, { message: t('CONFIRM_PASSWORD_REQUIRED') }),

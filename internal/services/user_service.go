@@ -64,7 +64,10 @@ func (s *UserService) GetUserByExample(ctx context.Context, example models.User)
 
 func (s *UserService) CreateUser(ctx context.Context, req requests.RegisterRequest) (*models.User, error) {
 	if req.Email == "" || req.Password == "" || req.Name == "" {
-		return nil, errors.New("email, password and name are required")
+		return nil, invalidInput("email, password and name are required")
+	}
+	if err := validateNewPassword(req.Password); err != nil {
+		return nil, err
 	}
 
 	req.Email = utils.NormalizeEmail(req.Email)
@@ -231,6 +234,9 @@ func (s *UserService) ChangePassword(ctx context.Context, userID uint, req reque
 	if req.NewPassword != req.ConfirmPassword {
 		return errors.New("passwords do not match")
 	}
+	if err := validateNewPassword(req.NewPassword); err != nil {
+		return err
+	}
 
 	var user models.User
 	if err := s.db.WithContext(ctx).Where("id = ?", userID).First(&user).Error; err != nil {
@@ -322,6 +328,10 @@ func (s *UserService) RequestPasswordReset(ctx context.Context, email string) er
 }
 
 func (s *UserService) ResetPassword(ctx context.Context, token string, newPassword string) (*models.User, error) {
+	if err := validateNewPassword(newPassword); err != nil {
+		return nil, err
+	}
+
 	tokenHash := hashResetToken(token)
 
 	tx := s.db.WithContext(ctx).Begin()

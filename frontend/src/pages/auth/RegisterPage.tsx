@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate } from 'react-router';
 import { isEmailTakenError, useRegister } from '../../services/authService.ts';
+import { isPasswordWithinLimit } from '../../utils/password.ts';
 import { useActiveDocuments } from '../../services/legalDocumentService.ts';
 import { DocumentType } from '../../enums/DocumentType.ts';
 import LanguageChange from '../../components/language-change/LanguageChange.tsx';
@@ -36,7 +37,8 @@ const RegisterPage = () => {
     password: z
       .string({ message: t('PASSWORD_REQUIRED') })
       .min(1, { message: t('PASSWORD_REQUIRED') })
-      .min(6, { message: t('PASSWORD_MIN_LENGTH') }),
+      .min(6, { message: t('PASSWORD_MIN_LENGTH') })
+      .refine(isPasswordWithinLimit, { message: t('PASSWORD_TOO_LONG') }),
     confirmPassword: z
       .string({ message: t('CONFIRM_PASSWORD_REQUIRED') })
       .min(1, { message: t('CONFIRM_PASSWORD_REQUIRED') }),

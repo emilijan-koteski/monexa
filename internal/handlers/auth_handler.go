@@ -145,6 +145,9 @@ func (h *authHandler) Register(c echo.Context) error {
 	if errors.Is(err, services.ErrEmailTaken) {
 		return responses.ConflictWithMessage(c, err.Error())
 	}
+	if errors.Is(err, services.ErrInvalidInput) {
+		return responses.BadRequestWithMessage(c, err.Error())
+	}
 	if err != nil {
 		return responses.FailureWithError(c, fmt.Errorf("error creating user: %w", err))
 	}
@@ -337,6 +340,9 @@ func (h *authHandler) ResetPassword(c echo.Context) error {
 	}
 
 	user, err := h.userService.ResetPassword(c.Request().Context(), req.Token, req.NewPassword)
+	if errors.Is(err, services.ErrInvalidInput) {
+		return responses.BadRequestWithMessage(c, err.Error())
+	}
 	if err != nil {
 		return responses.BadRequestWithMessage(c, "invalid or expired reset token")
 	}
