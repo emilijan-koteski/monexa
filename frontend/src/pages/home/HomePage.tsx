@@ -13,7 +13,7 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { toast } from 'react-toastify';
-import { format, startOfDay, endOfDay } from 'date-fns';
+import { startOfDay, endOfDay } from 'date-fns';
 import DateSelector from '../../components/date-selector/DateSelector';
 import SummaryCard from '../../components/summary-card/SummaryCard';
 import RecordItem from '../../components/record-item/RecordItem';
@@ -31,6 +31,7 @@ import {
 import { useCategories } from '../../services/categoryService';
 import { usePaymentMethods } from '../../services/paymentMethodService';
 import { isManagedRecord } from '../../services/groupService';
+import { toApiDateTime } from '../../utils/date';
 import type { FinancialRecord } from '../../types/models';
 
 function HomePage() {
@@ -56,11 +57,8 @@ function HomePage() {
     setSearchParams(params, { replace: true });
   }, [selectedDate, setSearchParams]);
 
-  const startDate = format(
-    startOfDay(selectedDate),
-    "yyyy-MM-dd'T'HH:mm:ss'Z'"
-  );
-  const endDate = format(endOfDay(selectedDate), "yyyy-MM-dd'T'HH:mm:ss'Z'");
+  const startDate = toApiDateTime(startOfDay(selectedDate));
+  const endDate = toApiDateTime(endOfDay(selectedDate));
 
   const { data: records, isLoading: recordsLoading } = useRecords(
     startDate,
@@ -110,7 +108,7 @@ function HomePage() {
         amount: data.amount,
         currency: data.currency,
         description: data.description ?? undefined,
-        date: format(data.date, "yyyy-MM-dd'T'HH:mm:ss'Z'"),
+        date: toApiDateTime(data.date),
       };
 
       if (selectedRecord) {

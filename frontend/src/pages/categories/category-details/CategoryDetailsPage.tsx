@@ -21,6 +21,7 @@ import { useFilteredRecords, useUpdateRecord, useDeleteRecord } from '../../../s
 import { useCategory } from '../../../services/categoryService';
 import { usePaymentMethods } from '../../../services/paymentMethodService';
 import { isManagedRecord } from '../../../services/groupService';
+import { fromApiDateTime, toApiDateTime } from '../../../utils/date';
 import RecordItem from '../../../components/record-item/RecordItem';
 import RecordDialog, { type RecordFormData } from '../../../components/record-dialog/RecordDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
@@ -80,7 +81,7 @@ const CategoryDetailsPage = () => {
     const groups = new Map<string, FinancialRecord[]>();
 
     records.forEach(record => {
-      const dateKey = format(parseISO(record.date), 'yyyy-MM-dd');
+      const dateKey = format(fromApiDateTime(record.date), 'yyyy-MM-dd');
       if (!groups.has(dateKey)) {
         groups.set(dateKey, []);
       }
@@ -137,7 +138,7 @@ const CategoryDetailsPage = () => {
         amount: data.amount,
         currency: data.currency,
         description: data.description ?? undefined,
-        date: format(data.date, "yyyy-MM-dd'T'HH:mm:ss'Z'"),
+        date: toApiDateTime(data.date),
       };
 
       await updateRecordMutation.mutateAsync({

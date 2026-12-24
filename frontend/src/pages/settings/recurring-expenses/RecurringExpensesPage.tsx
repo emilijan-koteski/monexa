@@ -5,7 +5,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
 import { useAppNavigation } from '../../../navigation/useAppNavigation';
-import { format } from 'date-fns';
 import { toast } from 'react-toastify';
 import {
   useRecurringExpenses,
@@ -20,8 +19,7 @@ import type { RecurringExpenseRequest } from '../../../types/requests';
 import RecurringExpenseItem from '../../../components/recurring-expense-item/RecurringExpenseItem';
 import RecurringExpenseDialog, { type RecurringExpenseFormData } from '../../../components/recurring-expense-dialog/RecurringExpenseDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
-
-const toApiDate = (date: Date): string => format(date, "yyyy-MM-dd'T'HH:mm:ss'Z'");
+import { toApiDateTime } from '../../../utils/date';
 
 const RecurringExpensesPage = () => {
   const { t } = useTranslation();
@@ -71,8 +69,8 @@ const RecurringExpensesPage = () => {
         currency: data.currency,
         description: data.description ?? undefined,
         frequency: data.frequency,
-        startDate: toApiDate(data.startDate),
-        endDate: data.endDate ? toApiDate(data.endDate) : undefined,
+        startDate: toApiDateTime(data.startDate),
+        endDate: data.endDate ? toApiDateTime(data.endDate) : undefined,
       };
 
       if (selectedRecurringExpense) {
