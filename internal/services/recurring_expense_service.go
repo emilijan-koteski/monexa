@@ -10,9 +10,12 @@ import (
 	"github.com/emilijan-koteski/monexa/internal/requests"
 	"github.com/emilijan-koteski/monexa/internal/utils"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 const activeOwnerJoin = "JOIN users ON users.id = recurring_expenses.user_id AND users.deleted_at IS NULL"
+
+var lockRecurringExpense = clause.Locking{Strength: "UPDATE", Table: clause.Table{Name: "recurring_expenses"}}
 
 type RecurringExpenseService struct {
 	db *gorm.DB
@@ -136,22 +139,43 @@ func (s *RecurringExpenseService) Update(ctx context.Context, req requests.Recur
 		return nil, errors.New("invalid user id")
 	}
 
-	recurringExpense, err := s.GetByExample(ctx, models.RecurringExpense{ID: *req.ID})
-	if err != nil {
+	var recurringExpense models.RecurringExpense
+	if err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Clauses(lockRecurringExpense).Where("id = ?", *req.ID).First(&recurringExpense).Error; err != nil {
+			return err
+		}
+		if err := applyRecurringExpenseChanges(ctx, tx, &recurringExpense, req); err != nil {
+			return err
+		}
+		if err := tx.Save(&recurringExpense).Error; err != nil {
+			return err
+		}
+		if recurringExpense.IsActive {
+			if _, err := generateDueRecordsTx(tx, &recurringExpense); err != nil {
+				return err
+			}
+		}
+		return nil
+	}); err != nil {
 		return nil, err
 	}
 
+	return &recurringExpense, nil
+}
+
+// applyRecurringExpenseChanges validates the request and copies its changes onto the locked expense without saving it.
+func applyRecurringExpenseChanges(ctx context.Context, tx *gorm.DB, recurringExpense *models.RecurringExpense, req requests.RecurringExpenseRequest) error {
 	wasActive := recurringExpense.IsActive
 
 	if req.CategoryID != nil && *req.CategoryID != 0 && *req.CategoryID != recurringExpense.CategoryID {
-		if err = ensureCategoryOwned(ctx, s.db, *req.UserID, *req.CategoryID); err != nil {
-			return nil, err
+		if err := ensureCategoryOwned(ctx, tx, *req.UserID, *req.CategoryID); err != nil {
+			return err
 		}
 		recurringExpense.CategoryID = *req.CategoryID
 	}
 	if req.PaymentMethodID != nil && *req.PaymentMethodID != 0 && *req.PaymentMethodID != recurringExpense.PaymentMethodID {
-		if err = ensurePaymentMethodOwned(ctx, s.db, *req.UserID, *req.PaymentMethodID); err != nil {
-			return nil, err
+		if err := ensurePaymentMethodOwned(ctx, tx, *req.UserID, *req.PaymentMethodID); err != nil {
+			return err
 		}
 		recurringExpense.PaymentMethodID = *req.PaymentMethodID
 	}
@@ -179,7 +203,7 @@ func (s *RecurringExpenseService) Update(ctx context.Context, req requests.Recur
 		newStart := truncateToDate(*req.StartDate)
 		if !newStart.Equal(recurringExpense.StartDate) {
 			if newStart.Before(truncateToDate(time.Now())) {
-				return nil, invalidInput("start date cannot be in the past")
+				return invalidInput("start date cannot be in the past")
 			}
 			recurringExpense.StartDate = newStart
 			if recurringExpense.LastGeneratedAt == nil || newStart.After(recurringExpense.NextRunDate) {
@@ -197,26 +221,12 @@ func (s *RecurringExpenseService) Update(ctx context.Context, req requests.Recur
 	} else if req.EndDate != nil {
 		endDate := truncateToDate(*req.EndDate)
 		if endDate.Before(recurringExpense.StartDate) {
-			return nil, invalidInput("end date cannot be before start date")
+			return invalidInput("end date cannot be before start date")
 		}
 		recurringExpense.EndDate = &endDate
 	}
 
-	if err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		if err := tx.Save(&recurringExpense).Error; err != nil {
-			return err
-		}
-		if recurringExpense.IsActive {
-			if _, err := generateDueRecordsTx(tx, recurringExpense); err != nil {
-				return err
-			}
-		}
-		return nil
-	}); err != nil {
-		return nil, err
-	}
-
-	return recurringExpense, nil
+	return nil
 }
 
 func (s *RecurringExpenseService) Delete(ctx context.Context, recurringExpenseID uint) error {
@@ -254,14 +264,15 @@ func (s *RecurringExpenseService) GetDueRecurringExpenses(ctx context.Context) (
 	return due, nil
 }
 
-// GenerateDueRecords re-checks inside the transaction that the expense is active and its owner is not deleted
-// before materializing its due occurrences, guarding against concurrent changes.
+// GenerateDueRecords locks the expense and re-checks that it is active and its owner is not deleted before
+// materializing its due occurrences, so a concurrent run or edit cannot generate the same occurrence twice.
 func (s *RecurringExpenseService) GenerateDueRecords(ctx context.Context, recurringExpenseID uint) (int, error) {
 	generated := 0
 
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var recurringExpense models.RecurringExpense
-		if err := tx.Joins(activeOwnerJoin).
+		if err := tx.Clauses(lockRecurringExpense).
+			Joins(activeOwnerJoin).
 			Where("recurring_expenses.id = ? AND recurring_expenses.is_active = ?", recurringExpenseID, true).
 			First(&recurringExpense).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
