@@ -44,7 +44,7 @@ Until the backend's metadata has loaded, every route except `/healthz` answers `
 
 ## Local development
 
-Requires Node 22 and a running backend with OAuth enabled. Start the backend with
+Requires Node 22.12 or newer and a running backend with OAuth enabled. Start the backend with
 
 ```bash
 OAUTH_ISSUER_URL=http://localhost:9000
