@@ -905,6 +905,15 @@ func Migrate(db *gorm.DB) {
 				return tx.Exec("ALTER TABLE sessions DROP COLUMN IF EXISTS rotated_at").Error
 			},
 		},
+		{
+			ID: "20261224160000_add_used_at_to_sessions",
+			Migrate: func(tx *gorm.DB) error {
+				return tx.Exec("ALTER TABLE sessions ADD COLUMN IF NOT EXISTS used_at timestamptz").Error
+			},
+			Rollback: func(tx *gorm.DB) error {
+				return tx.Exec("ALTER TABLE sessions DROP COLUMN IF EXISTS used_at").Error
+			},
+		},
 	})
 
 	if err := m.Migrate(); err != nil {

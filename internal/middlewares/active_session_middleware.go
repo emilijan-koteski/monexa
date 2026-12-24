@@ -15,11 +15,11 @@ func ActiveSessionMiddleware(sessionService *services.SessionService) echo.Middl
 			if claims != nil && claims.IsDelegated() {
 				return next(c)
 			}
-			if claims == nil || claims.SessionFamily == "" {
+			if claims == nil || claims.SessionID == "" {
 				return responses.UnauthorizedWithMessage(c, "session has ended")
 			}
 
-			active, err := sessionService.IsFamilyActive(c.Request().Context(), claims.UserID, claims.SessionFamily)
+			active, err := sessionService.UseSession(c.Request().Context(), claims.UserID, claims.SessionID)
 			if err != nil {
 				return responses.FailureWithMessage(c, "error checking session")
 			}

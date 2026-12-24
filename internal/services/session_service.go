@@ -11,6 +11,15 @@ import (
 
 var ErrSessionReused = errors.New("refresh token was already used")
 
+type sessionReuse int
+
+const (
+	noReuse sessionReuse = iota
+	simultaneousRefresh
+	lostReply
+	suspiciousReuse
+)
+
 type SessionService struct {
 	db *gorm.DB
 }
@@ -43,14 +52,26 @@ func (s *SessionService) CreateSessionFromExample(ctx context.Context, example m
 	return &example, nil
 }
 
-// IsFamilyActive reports whether the user still has a usable session in the family.
-func (s *SessionService) IsFamilyActive(ctx context.Context, userID uint, tokenFamily string) (bool, error) {
-	var active bool
-	err := s.db.WithContext(ctx).Raw(
-		"SELECT EXISTS (SELECT 1 FROM sessions WHERE token_family = ? AND user_id = ? AND is_revoked = false AND expires_at > ?)",
-		tokenFamily, userID, time.Now(),
-	).Scan(&active).Error
-	return active, err
+// UseSession reports whether the sign-in the session belongs to is still active, and records the session's first use.
+func (s *SessionService) UseSession(ctx context.Context, userID uint, sessionID string) (bool, error) {
+	db := s.db.WithContext(ctx)
+	now := time.Now()
+
+	var session struct {
+		Active bool
+		Used   bool
+	}
+	err := db.Raw(`
+		SELECT s.used_at IS NOT NULL AS used,
+			EXISTS (SELECT 1 FROM sessions f WHERE f.token_family = s.token_family AND f.is_revoked = false AND f.expires_at > ?) AS active
+		FROM sessions s
+		WHERE s.id = ? AND s.user_id = ?`, now, sessionID, userID).Scan(&session).Error
+	if err != nil || !session.Active || session.Used {
+		return session.Active, err
+	}
+
+	err = db.Model(&models.Session{}).Where("id = ? AND used_at IS NULL", sessionID).Update("used_at", now).Error
+	return true, err
 }
 
 // RevokeSession ends the sign-in the session belongs to, including every session it was rotated into.
@@ -95,9 +116,9 @@ func (s *SessionService) GetUserSessions(ctx context.Context, userID uint) ([]mo
 }
 
 // RotateSession replaces a session with a new one in the same family. Reusing an already replaced session revokes the
-// whole family, unless it happens within refreshReuseGrace, as it does when two tabs refresh at the same time.
+// whole family, unless reuseOf finds a harmless explanation.
 func (s *SessionService) RotateSession(ctx context.Context, sessionID string, newSession models.Session) (*models.Session, error) {
-	reused := false
+	reuse := noReuse
 	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if err := lockUserSessions(tx, newSession.UserID); err != nil {
 			return err
@@ -109,19 +130,26 @@ func (s *SessionService) RotateSession(ctx context.Context, sessionID string, ne
 		}
 
 		now := time.Now()
-		if !current.IsRevoked {
-			if err := tx.Model(&current).Updates(map[string]any{"is_revoked": true, "rotated_at": now}).Error; err != nil {
-				return err
+		var err error
+		if reuse, err = reuseOf(tx, current, now); err != nil {
+			return err
+		}
+		switch reuse {
+		case noReuse:
+			err = tx.Model(&current).Updates(map[string]any{
+				"is_revoked": true,
+				"rotated_at": now,
+				"used_at":    gorm.Expr("COALESCE(used_at, ?)", now),
+			}).Error
+		case lostReply:
+			if err = revokeSessionFamily(tx, current.TokenFamily); err == nil {
+				err = tx.Model(&current).Update("rotated_at", now).Error
 			}
-		} else {
-			retried, err := isRecentRotation(tx, current, now)
-			if err != nil {
-				return err
-			}
-			if !retried {
-				reused = true
-				return revokeSessionFamily(tx, current.TokenFamily)
-			}
+		case suspiciousReuse:
+			return revokeSessionFamily(tx, current.TokenFamily)
+		}
+		if err != nil {
+			return err
 		}
 
 		newSession.TokenFamily = current.TokenFamily
@@ -130,7 +158,7 @@ func (s *SessionService) RotateSession(ctx context.Context, sessionID string, ne
 	if err != nil {
 		return nil, err
 	}
-	if reused {
+	if reuse == suspiciousReuse {
 		return nil, ErrSessionReused
 	}
 
@@ -146,17 +174,37 @@ func (s *SessionService) RevokeAllUserSessions(ctx context.Context, userID uint)
 	})
 }
 
-// isRecentRotation reports whether the revoked session was just replaced and its family is still signed in.
-func isRecentRotation(tx *gorm.DB, session models.Session, now time.Time) (bool, error) {
-	if session.RotatedAt == nil || now.Sub(*session.RotatedAt) > refreshReuseGrace {
-		return false, nil
+// reuseOf explains why a refresh token is presented again. Two tabs may refresh at the same moment, and a phone that
+// loses the reply only has the old token: then nobody has used the tokens that replaced it.
+func reuseOf(tx *gorm.DB, session models.Session, now time.Time) (sessionReuse, error) {
+	if !session.IsRevoked {
+		return noReuse, nil
+	}
+	if session.RotatedAt == nil {
+		return suspiciousReuse, nil
 	}
 
-	var active int64
-	err := tx.Model(&models.Session{}).
-		Where("token_family = ? AND is_revoked = ?", session.TokenFamily, false).
-		Count(&active).Error
-	return active > 0, err
+	var family struct {
+		Active          bool
+		ReplacementUsed bool
+	}
+	err := tx.Raw(`
+		SELECT COALESCE(bool_or(NOT is_revoked), false) AS active,
+			COALESCE(bool_or(id <> ? AND used_at > ?), false) AS replacement_used
+		FROM sessions
+		WHERE token_family = ?`, session.ID, *session.RotatedAt, session.TokenFamily).Scan(&family).Error
+	switch {
+	case err != nil:
+		return suspiciousReuse, err
+	case !family.Active:
+		return suspiciousReuse, nil
+	case now.Sub(*session.RotatedAt) <= refreshReuseGrace:
+		return simultaneousRefresh, nil
+	case !family.ReplacementUsed:
+		return lostReply, nil
+	default:
+		return suspiciousReuse, nil
+	}
 }
 
 func revokeSessionFamily(tx *gorm.DB, tokenFamily string) error {

@@ -54,13 +54,13 @@ func (maker *JWTMaker) GetRefreshTokenDuration() time.Duration {
 	return maker.refreshTokenDuration
 }
 
-// CreateAccessToken mints an access token that works only while the session family is signed in.
-func (maker *JWTMaker) CreateAccessToken(userID uint, ppid string, legalAcceptedAt *time.Time, sessionFamily string) (string, *UserClaims, error) {
+// CreateAccessToken mints an access token that works only while the sign-in of the session is active.
+func (maker *JWTMaker) CreateAccessToken(userID uint, ppid string, legalAcceptedAt *time.Time, sessionID string) (string, *UserClaims, error) {
 	claims, err := NewUserClaims(userID, ppid, maker.accessTokenDuration, TokenTypeAccess, legalAcceptedAt)
 	if err != nil {
 		return "", nil, err
 	}
-	claims.SessionFamily = sessionFamily
+	claims.SessionID = sessionID
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	tokenString, err := token.SignedString([]byte(maker.secretKey))

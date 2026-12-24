@@ -140,22 +140,21 @@ func (h *authHandler) Register(c echo.Context) error {
 
 // signIn starts a new session for the user and answers with its tokens.
 func (h *authHandler) signIn(c echo.Context, user *models.User) error {
-	tokenFamily := uuid.New().String()
-	legalAcceptedAt := h.legalDocumentService.GetLegalAcceptedAt(c.Request().Context(), user.ID)
-	accessToken, _, err := h.tokenMaker.CreateAccessToken(user.ID, user.PPID, legalAcceptedAt, tokenFamily)
-	if err != nil {
-		return responses.FailureWithMessage(c, "error creating access token")
-	}
-
 	refreshToken, refreshClaims, err := h.tokenMaker.CreateRefreshToken(user.ID, user.PPID)
 	if err != nil {
 		return responses.FailureWithMessage(c, "error creating refresh token")
 	}
 
+	legalAcceptedAt := h.legalDocumentService.GetLegalAcceptedAt(c.Request().Context(), user.ID)
+	accessToken, _, err := h.tokenMaker.CreateAccessToken(user.ID, user.PPID, legalAcceptedAt, refreshClaims.RegisteredClaims.ID)
+	if err != nil {
+		return responses.FailureWithMessage(c, "error creating access token")
+	}
+
 	session, err := h.sessionService.CreateSessionFromExample(c.Request().Context(), models.Session{
 		ID:           refreshClaims.RegisteredClaims.ID,
 		UserID:       user.ID,
-		TokenFamily:  tokenFamily,
+		TokenFamily:  uuid.New().String(),
 		RefreshToken: refreshToken,
 		IsRevoked:    false,
 		ExpiresAt:    refreshClaims.RegisteredClaims.ExpiresAt.Time,
@@ -222,7 +221,7 @@ func (h *authHandler) RenewAccessToken(c echo.Context) error {
 	}
 
 	legalAcceptedAt := h.legalDocumentService.GetLegalAcceptedAt(c.Request().Context(), user.ID)
-	accessToken, _, err := h.tokenMaker.CreateAccessToken(user.ID, user.PPID, legalAcceptedAt, newSession.TokenFamily)
+	accessToken, _, err := h.tokenMaker.CreateAccessToken(user.ID, user.PPID, legalAcceptedAt, newSession.ID)
 	if err != nil {
 		return responses.FailureWithMessage(c, "error creating access token")
 	}

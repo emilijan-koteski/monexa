@@ -11,5 +11,6 @@ type Session struct {
 	RefreshToken string     `gorm:"not null" json:"refreshToken"`
 	IsRevoked    bool       `gorm:"not null" json:"isRevoked"`
 	RotatedAt    *time.Time `json:"rotatedAt"`
+	UsedAt       *time.Time `json:"usedAt"`
 	ExpiresAt    time.Time  `gorm:"not null" json:"expiresAt"`
 }
