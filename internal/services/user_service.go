@@ -195,10 +195,15 @@ func (s *UserService) DeleteUser(ctx context.Context, userID uint) error {
 	return nil
 }
 
+// GetUserByEmailUnscoped returns the active user with the email, or else the most recently deleted one.
+// Both can exist when someone registers again before their deleted account is anonymized.
 func (s *UserService) GetUserByEmailUnscoped(ctx context.Context, email string) (*models.User, error) {
 	email = utils.NormalizeEmail(email)
 	var user models.User
-	if err := s.db.WithContext(ctx).Unscoped().Where("LOWER(email) = ?", email).First(&user).Error; err != nil {
+	if err := s.db.WithContext(ctx).Unscoped().
+		Where("LOWER(email) = ?", email).
+		Order("deleted_at DESC NULLS FIRST, id DESC").
+		Take(&user).Error; err != nil {
 		return nil, err
 	}
 	return &user, nil
