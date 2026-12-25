@@ -6,7 +6,7 @@ html {
 
   @include sm-down {
     scroll-padding-top: $phone-header-height;
-    scroll-padding-bottom: $phone-bottom-nav-height;
+    scroll-padding-bottom: calc(#{$phone-bottom-nav-height} + #{$phone-bottom-nav-overhang});
   }
 }
 
@@ -33,7 +33,7 @@ html {
 
     @include sm-down {
       padding: $phone-gutter;
-      padding-bottom: calc(#{$phone-gutter} + #{$phone-bottom-nav-height});
+      padding-bottom: calc(#{$phone-gutter} + #{$phone-bottom-nav-height} + #{$phone-bottom-nav-overhang});
     }
   }
 }

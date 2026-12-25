@@ -53,6 +53,11 @@ Generated from the tool registry in `src/tools` by `npm run docs`. `npm run chec
 | `PATCH /api/v1/budgets/:id` | Budgets are planned for a minor release. |
 | `GET /api/v1/budgets/suggestion` | Budgets are planned for a minor release. |
 | `GET /api/v1/categories/:id` | list_categories returns the same data. |
+| `GET /api/v1/challenges` | Challenges are planned for a minor release. |
+| `POST /api/v1/challenges` | Challenges are planned for a minor release. |
+| `DELETE /api/v1/challenges/:id` | Challenges are planned for a minor release. |
+| `GET /api/v1/challenges/:id` | Challenges are planned for a minor release. |
+| `PATCH /api/v1/challenges/:id` | Challenges are planned for a minor release. |
 | `GET /api/v1/exchange-rates/rate` | UI helper for the shared-group expense form. |
 | `GET /api/v1/groups` | Shared groups are planned for a minor release. |
 | `POST /api/v1/groups` | Shared groups are planned for a minor release. |

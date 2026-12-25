@@ -2,7 +2,9 @@ import type { NavigateFunction } from 'react-router';
 import { tokenUtils } from '../utils/tokenUtils';
 
 export const HOME_PATH = '/home';
+export const FREQUENCY_PATH = '/trends?tab=frequency';
 
+const CHALLENGES_PATH = '/trends/challenges';
 const SECTION_PATHS = ['/groups', '/categories', '/budgets', '/trends', '/settings', '/profile'];
 
 interface RouterHistoryState {
@@ -21,9 +23,9 @@ let traversalPending = false;
 
 const newEntryKey = () => Math.random().toString(36).slice(2, 10);
 
-const normalize = (pathname: string) => pathname.replace(/\/+$/, '') || '/';
+const normalize = (address: string) => address.split('?')[0].replace(/\/+$/, '') || '/';
 
-/** Returns the screen one level up from a path, or null for Home and for pages outside the app. */
+/** Returns the address of the screen one level up from a path, or null for Home and for pages outside the app. */
 export function parentOf(pathname: string): string | null {
   const path = normalize(pathname);
   if (SECTION_PATHS.includes(path)) {
@@ -31,6 +33,9 @@ export function parentOf(pathname: string): string | null {
   }
   if (path.startsWith('/join/')) {
     return '/groups';
+  }
+  if (`${path}/`.startsWith(`${CHALLENGES_PATH}/`)) {
+    return FREQUENCY_PATH;
   }
   return SECTION_PATHS.find((section) => path.startsWith(`${section}/`)) ?? null;
 }
@@ -58,7 +63,7 @@ export function recordEntry(index: number, pathname: string, isPush: boolean): v
   entries[index] = normalize(pathname);
 }
 
-/** Finds the closest earlier history position that shows the given path. */
+/** Finds the closest earlier history position that shows the given path, whatever its query. */
 export function findEntryBelow(pathname: string): number | null {
   const target = normalize(pathname);
   for (let index = currentIndex() - 1; index >= 0; index--) {
@@ -173,7 +178,7 @@ export function seedHistory(): void {
     } else {
       window.history.pushState(entry, '', path);
     }
-    entries[index] = path;
+    entries[index] = normalize(path);
   });
   window.history.pushState({ usr: null, key: newEntryKey(), idx: chain.length }, '', pathname + search + hash);
   entries[chain.length] = normalize(pathname);

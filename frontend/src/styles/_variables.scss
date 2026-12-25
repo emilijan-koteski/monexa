@@ -26,6 +26,7 @@ $phone-dialog-title-padding: 12px $phone-gutter 10px;
 $phone-dialog-content-padding: 8px $phone-gutter 10px;
 $phone-header-height: 52px;
 $phone-bottom-nav-height: 52px;
+$phone-bottom-nav-overhang: 26px;
 $phone-field-height: 44px;
 $phone-button-height: 36px;
 $phone-chip-height: 32px;
@@ -154,6 +155,32 @@ $border-radius-xl: 20px;
     height: $phone-chip-height;
     padding: 0 12px;
     font-size: 0.8125rem;
+  }
+}
+
+@mixin page-tabs {
+  border-bottom: 1px solid colors.$color-border;
+
+  @include sm-down {
+    min-height: $phone-tab-height;
+  }
+
+  .MuiTab-root {
+    min-width: 0;
+    padding: 6px 4px;
+    min-height: 48px;
+    text-transform: none;
+    font-size: 0.95rem;
+    color: colors.$color-text-muted;
+    opacity: 1;
+
+    @include sm-down {
+      min-height: $phone-tab-height;
+    }
+
+    &.Mui-selected {
+      color: colors.$color-text-primary;
+    }
   }
 }
 

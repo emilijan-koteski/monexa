@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Button, CircularProgress, DialogActions, DialogContent, MenuItem, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, DialogActions, DialogContent, MenuItem, TextField } from '@mui/material';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -15,8 +15,10 @@ import { formatAmount, stripCommas } from '../../utils/amount';
 import { getBudgetCategories } from '../../utils/budgets';
 import AmountField from '../amount-field/AmountField';
 import CategoryPicker from '../category-picker/CategoryPicker';
+import PeriodToggle from '../period-toggle/PeriodToggle';
 import BudgetSuggestionLine from './BudgetSuggestionLine';
 
+const PERIODS = Object.values(BudgetPeriod);
 const ALL_EXPENSES_ID = -1;
 const MIN_AMOUNT = 0.01;
 const AMOUNT_LIMIT = 1e12;
@@ -92,8 +94,7 @@ function BudgetForm({ budget, budgets, categories, defaultCurrency, isSaving, on
     setValue('scope', chosen, { shouldValidate: isSubmitted });
   };
 
-  const changePeriod = (changed: BudgetPeriod | null) => {
-    if (!changed) return;
+  const changePeriod = (changed: BudgetPeriod) => {
     setValue('period', changed);
     clearErrors('scope');
     if (!isScopeChosen) {
@@ -145,22 +146,7 @@ function BudgetForm({ budget, budgets, categories, defaultCurrency, isSaving, on
             />
           )}
 
-          <Box className="period-field">
-            <Typography variant="body2" id="budget-period-label" color="text.secondary">{t('BUDGET_PERIOD')}</Typography>
-            <ToggleButtonGroup
-              exclusive
-              fullWidth
-              value={period}
-              onChange={(_, changed: BudgetPeriod | null) => changePeriod(changed)}
-              disabled={!!budget}
-              className="period-toggle"
-              aria-labelledby="budget-period-label"
-            >
-              {Object.values(BudgetPeriod).map((option) => (
-                <ToggleButton key={option} value={option}>{t(`BUDGET_PERIOD_${option}`)}</ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          </Box>
+          <PeriodToggle options={PERIODS} value={period} onChange={changePeriod} disabled={!!budget} />
 
           <Box className="amount-group">
             <Box className="amount-currency-row">

@@ -151,6 +151,9 @@ func (s *CategoryService) Delete(ctx context.Context, userID uint, categoryID ui
 		if err := removeCategoryFromBudgets(tx, userID, categoryID); err != nil {
 			return err
 		}
+		if err := tx.Where("category_id = ?", categoryID).Delete(&models.Challenge{}).Error; err != nil {
+			return fmt.Errorf("failed to delete challenges: %w", err)
+		}
 		return tx.Delete(&models.Category{}, categoryID).Error
 	})
 }

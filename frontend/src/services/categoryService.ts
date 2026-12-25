@@ -6,6 +6,7 @@ import type { CategoryRequest } from '../types/requests';
 import { apiClient, createAuthHeaders } from '../api/apiClient';
 import { toRequestError } from '../api/requestError';
 import { budgetQueryKeys } from './budgetService';
+import { challengeQueryKeys } from './challengeService';
 import { trendReportQueryKeys } from './trendReportService';
 
 export const categoryApi = {
@@ -128,6 +129,7 @@ export const useUpdateCategory = () => {
       queryClient.invalidateQueries({ queryKey: categoryQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: trendReportQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
+      queryClient.invalidateQueries({ queryKey: challengeQueryKeys.all });
     },
   });
 };
@@ -141,6 +143,7 @@ export const useDeleteCategory = () => {
       queryClient.invalidateQueries({ queryKey: categoryQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: trendReportQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
+      queryClient.invalidateQueries({ queryKey: challengeQueryKeys.all });
     },
   });
 };

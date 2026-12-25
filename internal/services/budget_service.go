@@ -70,7 +70,7 @@ func (s *BudgetService) GetDetails(ctx context.Context, userID uint, budgetID ui
 	}
 	budget := budgets[0]
 
-	firstRecordDay, err := s.firstRecordDay(ctx, userID, today)
+	firstRecordDay, err := firstRecordDay(s.db.WithContext(ctx), userID, today)
 	if err != nil {
 		return nil, err
 	}
@@ -112,7 +112,7 @@ func (s *BudgetService) Suggest(ctx context.Context, userID uint, req requests.B
 		return nil, err
 	}
 
-	firstRecordDay, err := s.firstRecordDay(ctx, userID, today)
+	firstRecordDay, err := firstRecordDay(s.db.WithContext(ctx), userID, today)
 	if err != nil {
 		return nil, err
 	}
@@ -343,10 +343,9 @@ func (s *BudgetService) convertExpenses(ctx context.Context, expenses []models.R
 }
 
 // firstRecordDay returns the UTC day of the user's first record, or the fallback when there are no records.
-func (s *BudgetService) firstRecordDay(ctx context.Context, userID uint, fallback time.Time) (time.Time, error) {
+func firstRecordDay(db *gorm.DB, userID uint, fallback time.Time) (time.Time, error) {
 	var day time.Time
-	if err := s.db.WithContext(ctx).
-		Model(&models.Record{}).
+	if err := db.Model(&models.Record{}).
 		Where("user_id = ?", userID).
 		Select("(coalesce(min(date), ?) at time zone 'UTC')::date", fallback).
 		Scan(&day).Error; err != nil {

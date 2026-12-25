@@ -1,11 +1,8 @@
-import { format } from 'date-fns';
 import type { TFunction } from 'i18next';
-import { BudgetPeriod } from '../enums/BudgetPeriod';
-import type { Budget, BudgetPeriodStatus, BudgetSeriesPoint } from '../types/budgets';
+import type { Budget, BudgetSeriesPoint } from '../types/budgets';
 import type { Category } from '../types/models';
 import { formatCurrencyAmount } from './currency';
-import { fromApiDay } from './date';
-import { dateLocale, fromCents, toCents } from './groups';
+import { fromCents, toCents } from './groups';
 
 const SMALLEST_ROUNDED_AMOUNT = 10;
 const SUGGESTION_DIGITS = 2;
@@ -54,39 +51,4 @@ export function remainingAmounts(limit: number, series: BudgetSeriesPoint[], tod
     spentCents += toCents(spent);
     return index <= lastShown ? fromCents(toCents(limit) - spentCents) : null;
   });
-}
-
-/** Link to a category's records on exactly the days of a period. */
-export const categoryRecordsPath = (categoryId: number, { periodStart, periodEnd }: BudgetPeriodStatus): string => {
-  const params = new URLSearchParams({ startDate: `${periodStart}T00:00:00Z`, endDate: `${periodEnd}T23:59:59Z` });
-  return `/categories/${categoryId}?${params}`;
-};
-
-const formatDays = (start: Date, end: Date, monthPattern: string, today: Date, language: string): string => {
-  const locale = dateLocale(language);
-  const yearPattern = end.getFullYear() === today.getFullYear() ? '' : ' yyyy';
-  const lastDay = format(end, `d ${monthPattern}${yearPattern}`, { locale });
-  return start.getMonth() === end.getMonth()
-    ? `${format(start, 'd')}–${lastDay}`
-    : `${format(start, `d ${monthPattern}`, { locale })} – ${lastDay}`;
-};
-
-/** Writes the days of a period, e.g. "1–31 December" or "28 December – 3 January 2027"; a year is written as "2026". */
-export function formatBudgetDates(period: BudgetPeriod, { periodStart, periodEnd }: BudgetPeriodStatus, today: string, language: string): string {
-  return period === BudgetPeriod.YEARLY
-    ? periodStart.slice(0, 4)
-    : formatDays(fromApiDay(periodStart), fromApiDay(periodEnd), 'MMMM', fromApiDay(today), language);
-}
-
-/** Names a period in a few characters, e.g. "December", "21–27 Dec" or "2026". */
-export function formatBudgetPeriodName(period: BudgetPeriod, status: BudgetPeriodStatus, today: string, language: string): string {
-  const start = fromApiDay(status.periodStart);
-  switch (period) {
-    case BudgetPeriod.WEEKLY:
-      return formatDays(start, fromApiDay(status.periodEnd), 'MMM', fromApiDay(today), language);
-    case BudgetPeriod.MONTHLY:
-      return format(start, status.periodStart.slice(0, 4) === today.slice(0, 4) ? 'LLLL' : 'LLLL yyyy', { locale: dateLocale(language) });
-    case BudgetPeriod.YEARLY:
-      return status.periodStart.slice(0, 4);
-  }
 }

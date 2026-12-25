@@ -1,14 +1,13 @@
 import { BudgetPeriod } from '../enums/BudgetPeriod.ts';
 import { BudgetStatus } from '../enums/BudgetStatus.ts';
+import type { PeriodDays } from './periods.ts';
 
 export interface BudgetScope {
   allCategories: boolean;
   categoryIds: number[];
 }
 
-export interface BudgetPeriodStatus {
-  periodStart: string;
-  periodEnd: string;
+export interface BudgetPeriodStatus extends PeriodDays {
   limit: number;
   spent: number;
   left: number;

@@ -81,6 +81,7 @@ func main() {
 	exportService := services.NewExportService(db, settingService, legalComplianceEnabled)
 	trendReportService := services.NewTrendReportService(db, settingService, currencyService)
 	budgetService := services.NewBudgetService(db, currencyService)
+	challengeService := services.NewChallengeService(db)
 	groupService := services.NewGroupService(db)
 	groupExpenseService := services.NewGroupExpenseService(db, currencyService)
 	log.Println("👍 [6] All services initiated successfully")
@@ -132,6 +133,7 @@ func main() {
 		SettingService:            settingService,
 		TrendReportService:        trendReportService,
 		BudgetService:             budgetService,
+		ChallengeService:          challengeService,
 		CurrencyService:           currencyService,
 		GroupService:              groupService,
 		GroupExpenseService:       groupExpenseService,

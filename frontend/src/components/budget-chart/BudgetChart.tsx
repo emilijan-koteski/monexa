@@ -1,6 +1,6 @@
 import './budget-chart.scss';
 import { useMemo } from 'react';
-import { Box, alpha, useMediaQuery, useTheme } from '@mui/material';
+import { Box, alpha, useTheme } from '@mui/material';
 import {
   BarController,
   BarElement,
@@ -18,6 +18,7 @@ import { Chart } from 'react-chartjs-2';
 import { format } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import { BudgetPeriod } from '../../enums/BudgetPeriod';
+import { useChartStyle } from '../../hooks/useChartStyle';
 import { useToday } from '../../hooks/useToday';
 import type { SelectedBudgetPeriod } from '../../types/budgets';
 import { formatExactAmount, remainingAmounts } from '../../utils/budgets';
@@ -32,8 +33,6 @@ interface BudgetChartProps {
   currency: string;
 }
 
-const AXIS_FONT_SIZE = 11;
-const PHONE_AXIS_FONT_SIZE = 10;
 const LATER_BAR_OPACITY = 0.5;
 const MONTH_LABELS = 6;
 const LABEL_PATTERNS = {
@@ -47,7 +46,7 @@ const BudgetChart = ({ budgetPeriod, period, currency }: BudgetChartProps) => {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const today = useToday();
-  const fontSize = useMediaQuery(theme.breakpoints.down('sm')) ? PHONE_AXIS_FONT_SIZE : AXIS_FONT_SIZE;
+  const { tooltip, labelAxis, valueAxis } = useChartStyle();
   const { limit, series } = period;
 
   const data = useMemo((): ChartData<'bar' | 'line', (number | null)[], string> => {
@@ -86,44 +85,24 @@ const BudgetChart = ({ budgetPeriod, period, currency }: BudgetChartProps) => {
     };
   }, [budgetPeriod, i18n.language, limit, series, t, theme, today]);
 
-  const options = useMemo((): ChartOptions<'bar' | 'line'> => {
-    const ticks = { color: theme.palette.text.secondary, font: { size: fontSize } };
-    const lineColor = theme.palette.common.white;
-
-    return {
-      responsive: true,
-      maintainAspectRatio: false,
-      interaction: { mode: 'index', intersect: false },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: theme.palette.background.paper,
-          titleColor: theme.palette.text.primary,
-          bodyColor: theme.palette.text.primary,
-          borderColor: alpha(lineColor, 0.1),
-          borderWidth: 1,
-          padding: { top: 8, bottom: 8, left: 12, right: 12 },
-          cornerRadius: 8,
-          displayColors: false,
-          callbacks: {
-            label: ({ dataset, raw }) => (typeof raw === 'number' ? `${dataset.label}: ${formatExactAmount(raw, currency)}` : ''),
-          },
+  const options = useMemo((): ChartOptions<'bar' | 'line'> => ({
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        ...tooltip,
+        callbacks: {
+          label: ({ dataset, raw }) => (typeof raw === 'number' ? `${dataset.label}: ${formatExactAmount(raw, currency)}` : ''),
         },
       },
-      scales: {
-        x: {
-          grid: { display: false },
-          border: { display: false },
-          ticks: { ...ticks, maxRotation: 0, maxTicksLimit: budgetPeriod === BudgetPeriod.MONTHLY ? MONTH_LABELS : undefined },
-        },
-        y: {
-          grid: { color: alpha(lineColor, 0.05) },
-          border: { display: false },
-          ticks: { ...ticks, maxTicksLimit: 5, callback: (value) => formatExactAmount(Number(value), currency) },
-        },
-      },
-    };
-  }, [budgetPeriod, currency, fontSize, theme]);
+    },
+    scales: {
+      x: { ...labelAxis, ticks: { ...labelAxis.ticks, maxTicksLimit: budgetPeriod === BudgetPeriod.MONTHLY ? MONTH_LABELS : undefined } },
+      y: { ...valueAxis, ticks: { ...valueAxis.ticks, callback: (value) => formatExactAmount(Number(value), currency) } },
+    },
+  }), [budgetPeriod, currency, labelAxis, tooltip, valueAxis]);
 
   return (
     <Box className="budget-chart">

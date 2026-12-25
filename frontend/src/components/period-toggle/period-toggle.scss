@@ -1,0 +1,28 @@
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+.period-toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  .MuiToggleButton-root {
+    height: $touch-target;
+    color: $color-text-secondary;
+    text-transform: none;
+
+    @include sm-down {
+      height: 40px;
+    }
+
+    &.Mui-selected {
+      background-color: $color-primary-alpha-20;
+      color: $color-text-primary;
+      border-color: $color-primary;
+    }
+
+    &.Mui-disabled {
+      opacity: 0.6;
+    }
+  }
+}

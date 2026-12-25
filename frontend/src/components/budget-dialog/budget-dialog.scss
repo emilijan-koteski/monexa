@@ -20,32 +20,6 @@
     }
   }
 
-  .period-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .period-toggle .MuiToggleButton-root {
-    height: $touch-target;
-    color: $color-text-secondary;
-    text-transform: none;
-
-    @include sm-down {
-      height: 40px;
-    }
-
-    &.Mui-selected {
-      background-color: $color-primary-alpha-20;
-      color: $color-text-primary;
-      border-color: $color-primary;
-    }
-
-    &.Mui-disabled {
-      opacity: 0.6;
-    }
-  }
-
   .amount-currency-row {
     display: flex;
     gap: 1rem;

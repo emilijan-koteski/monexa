@@ -7,6 +7,7 @@ import { budgetQueryKeys } from './budgetService';
 import { recordQueryKeys } from './recordService';
 import { trendReportQueryKeys } from './trendReportService';
 import { categoryStatisticsQueryKeys } from './categoryStatisticsService';
+import { challengeQueryKeys } from './challengeService';
 
 const API_BASE_URL = ENV.API_BASE_URL;
 
@@ -83,6 +84,7 @@ export function invalidateGroupData(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: trendReportQueryKeys.all });
   queryClient.invalidateQueries({ queryKey: categoryStatisticsQueryKeys.all });
   queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
+  queryClient.invalidateQueries({ queryKey: challengeQueryKeys.all });
 }
 
 export const useGroups = (enabled = true) =>

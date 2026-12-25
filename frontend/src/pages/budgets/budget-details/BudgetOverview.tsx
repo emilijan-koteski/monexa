@@ -6,7 +6,8 @@ import HelpHint from '../../../components/help-hint/HelpHint';
 import { BudgetStatus } from '../../../enums/BudgetStatus';
 import { useToday } from '../../../hooks/useToday';
 import type { BudgetDetails } from '../../../types/budgets';
-import { formatBudgetDates, formatExactAmount } from '../../../utils/budgets';
+import { formatExactAmount } from '../../../utils/budgets';
+import { formatPeriodDates } from '../../../utils/periods';
 
 /** How the selected period stands and, for the current one, what can still be spent each day. */
 const BudgetOverview = ({ budget }: { budget: BudgetDetails }) => {
@@ -16,7 +17,7 @@ const BudgetOverview = ({ budget }: { budget: BudgetDetails }) => {
   const { dailyAllowance, allowanceFromTomorrow, spentToday, daysLeft } = current;
   const isOver = selected.status === BudgetStatus.OVER;
   const isCurrent = selected.periodStart === current.periodStart;
-  const daysLeftText = t('BUDGET_DAYS_LEFT', { count: daysLeft });
+  const daysLeftText = t('DAYS_LEFT', { count: daysLeft });
   const money = (amount: number) => formatExactAmount(amount, budget.currency);
 
   return (
@@ -25,7 +26,7 @@ const BudgetOverview = ({ budget }: { budget: BudgetDetails }) => {
         <BudgetTile period={selected} size="large" />
         <Box className="overview-info">
           <Typography variant="body2" color="text.secondary">
-            {t(period)} · {formatBudgetDates(period, selected, today, i18n.language)}
+            {t(period)} · {formatPeriodDates(period, selected, today, i18n.language)}
           </Typography>
           <Typography className={`overview-left ${isOver ? 'over' : ''}`}>
             {money(Math.abs(selected.left))} <span>{t(isOver ? 'BUDGET_OVER' : 'BUDGET_LEFT')}</span>

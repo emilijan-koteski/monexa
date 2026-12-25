@@ -134,29 +134,7 @@
   }
 
   .group-tabs {
-    border-bottom: 1px solid $color-border;
-
-    @include sm-down {
-      min-height: $phone-tab-height;
-    }
-
-    .MuiTab-root {
-      min-width: 0;
-      padding: 6px 4px;
-      min-height: 48px;
-      text-transform: none;
-      font-size: 0.95rem;
-      color: $color-text-muted;
-      opacity: 1;
-
-      @include sm-down {
-        min-height: $phone-tab-height;
-      }
-
-      &.Mui-selected {
-        color: $color-text-primary;
-      }
-    }
+    @include page-tabs;
   }
 
   .filter-row {

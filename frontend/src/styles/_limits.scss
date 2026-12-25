@@ -1,0 +1,153 @@
+@use './colors' as *;
+@use './variables' as *;
+
+@mixin limit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  @include sm-down {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+@mixin limit-card {
+  height: 100%;
+  background-color: $color-background-lighter;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-md;
+
+  @include hover-border;
+
+  .card-action {
+    display: flex;
+    height: 100%;
+    padding: 16px 16px 16px 20px;
+
+    @include sm-down {
+      padding: $phone-card-inset $phone-card-inset $phone-card-inset $phone-gutter;
+    }
+  }
+
+  .card-stripe {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title {
+    flex: 1;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+  }
+
+  .chevron-icon {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    color: $color-text-secondary;
+  }
+}
+
+@mixin limit-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  @include sm-down {
+    gap: $phone-gutter;
+    padding-inline: 0;
+  }
+
+  .loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 1.25rem;
+    border-radius: $border-radius-md;
+
+    @include sm-down {
+      padding: $phone-card-inset;
+    }
+  }
+
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 0.8125rem;
+    color: $color-text-secondary;
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+
+      &::before {
+        content: '';
+      }
+    }
+
+    .legend-bar::before {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background-color: $color-secondary;
+    }
+
+    .legend-line::before {
+      width: 16px;
+      border-top: 2px dashed $color-text-primary;
+    }
+  }
+
+  .records-link {
+    align-self: flex-start;
+    margin: -4px 0 -8px -8px;
+    color: $color-text-link;
+  }
+}
+
+@mixin share-bar($height) {
+  position: relative;
+  height: $height;
+  border-radius: $height * 0.5;
+  background-color: $color-border;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--share);
+    border-radius: $height * 0.5;
+    background-color: var(--category-color);
+  }
+}

@@ -49,4 +49,32 @@
     font-size: 1.05rem;
     transition: background-color $transition-fast;
   }
+
+  .home-action {
+    .nav-icon {
+      width: 52px;
+      height: 52px;
+      margin-top: -26px;
+      border: 1px solid $color-border-control;
+      border-radius: 50%;
+      background: $color-background-lighter;
+      box-shadow: 0 0 0 4px $color-background-darker;
+      color: $color-text-primary;
+      font-size: 1.35rem;
+    }
+
+    &.Mui-selected .nav-icon {
+      border-color: transparent;
+      background: $gradient-button border-box;
+    }
+
+    &.Mui-focusVisible {
+      outline: none;
+
+      .nav-icon {
+        outline: 2px solid $color-text-primary;
+        outline-offset: 2px;
+      }
+    }
+  }
 }

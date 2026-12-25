@@ -69,10 +69,11 @@ func ensureNotReferenced(tx *gorm.DB, label string, columns referenceColumns, id
 	)
 }
 
-// ensureNotNeededAsExpense returns ErrInUse while a budget, a recurring expense or a shared group's sync relies on the category being an expense.
+// ensureNotNeededAsExpense returns ErrInUse while a budget, a challenge, a recurring expense or a shared group's sync relies on the category being an expense.
 func ensureNotNeededAsExpense(tx *gorm.DB, categoryID uint) error {
 	return refuseWhileUsed("change the type of a category",
 		reference{tx.Model(&models.BudgetCategory{}).Where("category_id = ?", categoryID), "is used by a budget"},
+		reference{tx.Model(&models.Challenge{}).Where("category_id = ?", categoryID), "is used by a challenge"},
 		recurringReference(tx, categoryReferences, categoryID),
 		groupSyncReference(tx, categoryReferences, categoryID),
 	)
