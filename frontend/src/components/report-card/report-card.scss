@@ -5,11 +5,12 @@
   border-color: $color-border;
   background-color: $color-background-lighter;
   border-radius: $border-radius-md;
-  transition: all $transition-normal;
+  transition: border-color $transition-fast;
 
-  &:hover {
-    border-color: $color-border-hover;
-    box-shadow: 0 4px 12px $shadow-dark;
+  @media (hover: hover) {
+    &:has(.report-card-header:hover) {
+      border-color: $color-border-hover;
+    }
   }
 
   .report-card-content {

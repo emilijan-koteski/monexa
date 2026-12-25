@@ -108,6 +108,8 @@
       background-color: $color-warning-alpha-10;
       border: 1px solid $color-warning-alpha-30;
 
+      @include hover-border($color-pending);
+
       svg {
         color: $color-pending;
         margin-left: 10px;
@@ -325,6 +327,8 @@
     border: 1px solid $color-border;
     background-color: $color-background-lighter;
 
+    @include hover-border;
+
     @include sm-down {
       min-height: 52px;
       padding: $phone-card-padding;
@@ -509,7 +513,6 @@
     right: 24px;
     width: 60px;
     height: 60px;
-    box-shadow: 0 10px 24px $shadow-dark;
     z-index: 10;
 
     @include sm-down {

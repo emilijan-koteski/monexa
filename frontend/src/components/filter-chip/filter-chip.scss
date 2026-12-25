@@ -1,6 +1,13 @@
+@use '../../styles/colors' as *;
 @use '../../styles/variables' as *;
 
 .filter-chip.MuiChip-root {
   @include filter-chip-size;
   flex-shrink: 0;
+
+  &.MuiChip-outlined {
+    border-color: $color-border-control;
+
+    @include hover-control;
+  }
 }

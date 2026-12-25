@@ -27,8 +27,6 @@ $popup-background: color.mix(#ffffff, $color-background-lighter, 10%);
 
 .help-hint-popup.MuiTooltip-tooltip {
   background-color: $popup-background;
-  border-color: $color-border-hover;
-  box-shadow: 0 4px 16px $shadow-dark;
   line-height: 1.5;
 
   p + p {

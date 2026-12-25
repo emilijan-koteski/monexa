@@ -10,13 +10,10 @@
     gap: 0.5rem;
     border-radius: $border-radius-xl;
 
-    &:hover .avatar {
-      box-shadow: 0 0 0 2px $color-primary;
-      font-size: 1.125rem;
-    }
-
-     &:hover .user-name {
-      font-weight: 600;
+    @include hover {
+      .avatar {
+        box-shadow: 0 0 0 2px $color-border-hover;
+      }
     }
   }
 

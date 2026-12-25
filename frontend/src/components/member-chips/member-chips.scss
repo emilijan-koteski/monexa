@@ -12,7 +12,9 @@
     font-size: 0.9rem;
     color: $color-text-soft;
     background-color: transparent;
-    border: 1px solid $color-border-hover;
+    border: 1px solid $color-border-control;
+
+    @include hover-control;
 
     @include sm-down {
       height: $phone-button-height;

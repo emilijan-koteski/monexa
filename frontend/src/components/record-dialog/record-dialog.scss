@@ -60,9 +60,11 @@
 
         .suggestion-chip {
           background-color: $color-input-background;
-          border-color: $color-border;
+          border-color: $color-border-control;
           color: $color-text-secondary;
           cursor: pointer;
+
+          @include hover-border;
 
           @include touch {
             height: 32px;

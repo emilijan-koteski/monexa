@@ -111,7 +111,9 @@
       @include filter-chip-size;
       color: $color-text-soft;
       background-color: transparent;
-      border: 1px solid $color-border-hover;
+      border: 1px solid $color-border-control;
+
+      @include hover-control;
 
       svg {
         margin-left: 10px;
@@ -135,7 +137,9 @@
       border-radius: 22px;
       color: $color-text-soft;
       background-color: transparent;
-      border: 1px solid $color-border-hover;
+      border: 1px solid $color-border-control;
+
+      @include hover-control;
 
       @include sm-down {
         height: $phone-button-height;
@@ -166,6 +170,7 @@
     &.Mui-selected {
       color: $color-text-primary;
       background-color: $color-secondary-dark;
+      border-color: $color-secondary-dark;
     }
   }
 

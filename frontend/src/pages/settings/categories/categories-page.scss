@@ -19,10 +19,6 @@
     .back-button {
       background-color: transparent;
 
-      &:hover {
-        transform: translateX(-2px);
-      }
-
       svg {
         font-size: 1.25rem;
       }
@@ -152,17 +148,5 @@
         }
       }
     }
-  }
-
-  .empty-state {
-    text-align: center;
-    padding: 60px 20px;
-
-    @include sm-down {
-      padding: 24px $phone-gutter;
-    }
-    background-color: $color-background-lighter;
-    border-radius: $border-radius-lg;
-    border: 2px dashed $color-border;
   }
 }

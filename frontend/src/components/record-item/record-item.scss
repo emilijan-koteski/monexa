@@ -5,14 +5,8 @@
   background-color: $color-background-lighter;
   border: 1px solid $color-border;
   border-radius: $border-radius-md;
-  transition: all $transition-normal;
   position: relative;
   overflow: hidden;
-
-  &:hover {
-    border-color: $color-border-hover;
-    box-shadow: 0 4px 12px $shadow-dark;
-  }
 
   .category-indicator {
     position: absolute;
@@ -61,6 +55,8 @@
           @include tag-size;
           border-color: $color-primary-alpha-50;
           color: $color-primary-light;
+
+          @include hover-border($color-primary);
 
           svg {
             font-size: 0.65rem;

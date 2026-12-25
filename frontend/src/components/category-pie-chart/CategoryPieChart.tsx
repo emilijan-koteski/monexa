@@ -1,6 +1,6 @@
 import './category-pie-chart.scss';
 import { useMemo, useState, type CSSProperties } from 'react';
-import { Box, ButtonBase, Typography, Stack, ToggleButton, ToggleButtonGroup, useTheme } from '@mui/material';
+import { Box, ButtonBase, Typography, ToggleButton, ToggleButtonGroup, useTheme } from '@mui/material';
 import { Chart as ChartJS, ArcElement, Tooltip } from 'chart.js';
 import type { TooltipItem } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { CategoryType } from '../../enums/CategoryType';
 import { formatCurrencyAmount } from '../../utils/currency';
 import type { CategoryStatItem } from '../../types/responses.ts';
+import EmptyState from '../empty-state/EmptyState';
 
 ChartJS.register(ArcElement, Tooltip);
 
@@ -148,11 +149,7 @@ const CategoryPieChart = ({ categories, currency, isLoading }: CategoryPieChartP
           </Box>
         </Box>
       ) : (
-        <Stack className="empty-state" alignItems="center" justifyContent="center">
-          <Typography variant="body2" color="text.secondary">
-            {t('NO_CATEGORY_DATA')}
-          </Typography>
-        </Stack>
+        <EmptyState message={t('NO_CATEGORY_DATA')} />
       )}
     </Box>
   );

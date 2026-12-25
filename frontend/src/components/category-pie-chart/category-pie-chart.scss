@@ -31,7 +31,6 @@
 
       .MuiToggleButton-root {
         color: $color-text-secondary;
-        border-color: $color-border;
         font-size: 0.75rem;
         padding: 0.25rem 0.75rem;
         @include toggle-size;
@@ -45,10 +44,6 @@
           &:hover {
             background-color: $color-primary-alpha-30;
           }
-        }
-
-        &:hover {
-          background-color: rgba(255, 255, 255, 0.05);
         }
       }
     }
@@ -158,13 +153,5 @@
         text-decoration: line-through;
       }
     }
-  }
-
-  .empty-state {
-    text-align: center;
-    padding: 3rem 1rem;
-    background-color: $color-background-lighter;
-    border-radius: $border-radius-md;
-    border: 1px solid $color-border;
   }
 }

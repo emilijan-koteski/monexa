@@ -16,6 +16,7 @@ import { getYearOptions } from './utils/getYearOptions';
 import { useToday } from '../../hooks/useToday';
 import { fromApiDay } from '../../utils/date';
 import LoadError from '../../components/load-error/LoadError';
+import EmptyState from '../../components/empty-state/EmptyState';
 
 const TrendsPage = () => {
   const { t } = useTranslation();
@@ -149,14 +150,7 @@ const TrendsPage = () => {
             ))}
           </Stack>
         ) : (
-          <Stack gap={1} className="empty-state">
-            <Typography variant="h6" color="text.primary" fontWeight="bold">
-              {t('NO_TREND_REPORTS_TITLE')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t('NO_TREND_REPORTS_MESSAGE')}
-            </Typography>
-          </Stack>
+          <EmptyState title={t('NO_TREND_REPORTS_TITLE')} message={t('NO_TREND_REPORTS_MESSAGE')} />
         )}
       </Container>
 

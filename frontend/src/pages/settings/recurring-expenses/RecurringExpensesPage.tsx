@@ -20,6 +20,7 @@ import RecurringExpenseItem from '../../../components/recurring-expense-item/Rec
 import RecurringExpenseDialog, { type RecurringExpenseFormData } from '../../../components/recurring-expense-dialog/RecurringExpenseDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
 import LoadError from '../../../components/load-error/LoadError';
+import EmptyState from '../../../components/empty-state/EmptyState';
 import { toApiDateTime } from '../../../utils/date';
 import { combineLoads } from '../../../utils/queryLoads';
 
@@ -193,14 +194,7 @@ const RecurringExpensesPage = () => {
             })}
           </Stack>
         ) : (
-          <Stack gap={1} className="empty-state">
-            <Typography variant="h6" color="text.primary" fontWeight="bold">
-              {t('NO_RECURRING_EXPENSES_TITLE')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t('NO_RECURRING_EXPENSES_MESSAGE')}
-            </Typography>
-          </Stack>
+          <EmptyState title={t('NO_RECURRING_EXPENSES_TITLE')} message={t('NO_RECURRING_EXPENSES_MESSAGE')} />
         )}
       </Container>
 

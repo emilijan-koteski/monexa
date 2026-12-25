@@ -6,6 +6,8 @@
   border: 1px solid $color-border;
   border-radius: $border-radius-lg;
 
+  @include hover-border;
+
   .group-card-action {
     display: flex;
     flex-direction: column;

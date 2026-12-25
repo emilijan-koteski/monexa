@@ -12,16 +12,13 @@
   border: 1px solid $color-border;
   background-color: $color-background-lighter;
   text-align: left;
-  transition: border-color $transition-fast;
 
   @include sm-down {
     gap: 10px;
     padding: $phone-card-padding;
   }
 
-  &:hover {
-    border-color: $color-border-hover;
-  }
+  @include hover-border;
 
   .expense-icon {
     width: 40px;

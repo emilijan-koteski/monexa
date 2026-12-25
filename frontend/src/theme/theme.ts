@@ -102,6 +102,10 @@ const typedTextWithoutZoom = {
 const TOUCH_TARGET = 44;
 const GROUPED_BORDER_OVERLAP = 1;
 
+const onHover = <Styles extends object>(styles: Styles) => ({
+  '@media (hover: hover)': { '&:hover': styles },
+});
+
 const onTouch = <Styles extends object>(styles: Styles) => ({ '@media (pointer: coarse)': styles });
 
 const expandedTouchArea = {
@@ -130,9 +134,7 @@ const containedFill = (color: 'primary' | 'error', background: string, hover: st
   props: { variant: 'contained' as const, color },
   style: {
     backgroundColor: background,
-    '@media (hover: hover)': {
-      '&:hover': { backgroundColor: hover },
-    },
+    ...onHover({ backgroundColor: hover }),
   },
 });
 
@@ -148,13 +150,16 @@ const borderRadius = {
 };
 
 const borders = {
+  rest: alpha('#ffffff', 0.1),
   subtle: `1px solid ${alpha('#ffffff', 0.1)}`,
-  hover: alpha('#ffffff', 0.2),
-  focus: alpha('#ffffff', 0.3),
+  control: alpha('#ffffff', 0.2),
+  hover: alpha('#ffffff', 0.3),
 };
 
+const hoverFill = alpha('#ffffff', 0.05);
+
 const shadows = {
-  paper: '0 20px 40px rgba(0, 0, 0, 0.3)',
+  floating: '0 8px 24px rgba(0, 0, 0, 0.4)',
 };
 
 const transitions = {
@@ -209,6 +214,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           '&.Mui-focusVisible': insetFocusRing,
+          ...onHover({ '& .MuiCardActionArea-focusHighlight': { opacity: 0 } }),
         },
       },
     },
@@ -229,6 +235,8 @@ const theme = createTheme({
     MuiToggleButton: {
       styleOverrides: {
         root: {
+          borderColor: borders.control,
+          ...onHover({ borderColor: borders.hover, backgroundColor: hoverFill }),
           ...onTouch({ minWidth: TOUCH_TARGET + GROUPED_BORDER_OVERLAP }),
           '&.Mui-focusVisible': insetFocusRing,
           '&::after': onTouch(expandedTouchArea),
@@ -311,6 +319,7 @@ const theme = createTheme({
           variants: [
             { props: { color: 'primary' }, style: { backgroundColor: fills.primary } },
           ],
+          '&, &:hover, &:active, &.Mui-focusVisible': { boxShadow: shadows.floating },
         },
       },
     },
@@ -339,8 +348,13 @@ const theme = createTheme({
           backgroundColor: palette.background.paper,
           border: borders.subtle,
           borderRadius: borderRadius.lg,
-          boxShadow: shadows.paper,
+          boxShadow: 'none',
         },
+      },
+    },
+    MuiPopover: {
+      styleOverrides: {
+        paper: { boxShadow: shadows.floating },
       },
     },
     MuiDialog: {
@@ -350,6 +364,7 @@ const theme = createTheme({
           backgroundColor: palette.background.paper,
           border: borders.subtle,
           borderRadius: borderRadius.lg,
+          boxShadow: shadows.floating,
         },
         paperFullScreen: {
           border: 'none',
@@ -410,10 +425,11 @@ const theme = createTheme({
           color: palette.text.primary,
           ...onTouch({ minHeight: TOUCH_TARGET }),
           '& .MuiOutlinedInput-notchedOutline': {
-            borderColor: borders.hover,
+            borderColor: borders.control,
           },
-          '&:hover .MuiOutlinedInput-notchedOutline': {
-            borderColor: borders.focus,
+          ...onHover({ '& .MuiOutlinedInput-notchedOutline': { borderColor: borders.hover } }),
+          '&.Mui-disabled .MuiOutlinedInput-notchedOutline': {
+            borderColor: borders.rest,
           },
           '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
             borderColor: palette.secondary.main,
@@ -513,6 +529,7 @@ const theme = createTheme({
         },
         paper: {
           borderRadius: borderRadius.sm,
+          boxShadow: shadows.floating,
         },
         option: {
           [PHONE]: { '&.MuiAutocomplete-option': { minHeight: TOUCH_TARGET, paddingLeft: 14 } },
@@ -547,6 +564,7 @@ const theme = createTheme({
       },
     },
     MuiButton: {
+      defaultProps: { disableElevation: true },
       styleOverrides: {
         root: {
           ...onTouch({ minHeight: TOUCH_TARGET }),
@@ -580,15 +598,12 @@ const theme = createTheme({
         },
         outlined: {
           color: palette.text.secondary,
-          borderColor: alpha('#ffffff', 0.1),
+          borderColor: borders.control,
           textTransform: 'none',
           padding: '0.5rem 1rem',
           [PHONE]: { padding: '4px 12px' },
           borderRadius: borderRadius.sm,
-          '&:hover': {
-            borderColor: borders.focus,
-            backgroundColor: alpha('#ffffff', 0.05),
-          },
+          ...onHover({ borderColor: borders.hover, backgroundColor: hoverFill }),
         },
         contained: {
           textTransform: 'none',
@@ -604,6 +619,7 @@ const theme = createTheme({
         tooltip: {
           backgroundColor: palette.background.paper,
           border: borders.subtle,
+          boxShadow: shadows.floating,
           color: palette.text.primary,
           fontSize: '0.875rem',
           borderRadius: borderRadius.sm,
@@ -712,10 +728,15 @@ const theme = createTheme({
             '& .clearButton': { marginRight: 12 },
           }),
           '& .MuiPickersOutlinedInput-notchedOutline': {
-            borderColor: borders.hover,
+            borderColor: borders.control,
           },
-          '&:hover:not(.Mui-focused) .MuiPickersOutlinedInput-notchedOutline': {
-            borderColor: borders.focus,
+          ...onHover({
+            '&:not(.Mui-focused, .Mui-error, .Mui-disabled) .MuiPickersOutlinedInput-notchedOutline': {
+              borderColor: borders.hover,
+            },
+          }),
+          '&.Mui-disabled .MuiPickersOutlinedInput-notchedOutline': {
+            borderColor: borders.rest,
           },
           '&.Mui-focused .MuiPickersOutlinedInput-notchedOutline': {
             borderColor: `${palette.secondary.main} !important`,
@@ -739,6 +760,7 @@ const theme = createTheme({
     MuiPickerPopper: {
       styleOverrides: {
         paper: {
+          boxShadow: shadows.floating,
           backgroundColor: palette.background.paper,
           border: borders.subtle,
           borderRadius: borderRadius.md,

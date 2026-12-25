@@ -1,6 +1,6 @@
 import './categories-page.scss';
 import { useState } from 'react';
-import { Box, Button, Chip, CircularProgress, Container, IconButton, List, ListItem, ListItemText, Stack, Typography } from '@mui/material';
+import { Box, Button, Chip, CircularProgress, Container, IconButton, List, ListItem, ListItemText, Typography } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faEdit, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import { toast } from 'react-toastify';
 import CategoryDialog, { type CategoryFormData } from '../../../components/category-dialog/CategoryDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
 import LoadError from '../../../components/load-error/LoadError';
+import EmptyState from '../../../components/empty-state/EmptyState';
 
 const CategoriesPage = () => {
   const { t } = useTranslation();
@@ -199,14 +200,7 @@ const CategoriesPage = () => {
             ))}
           </List>
         ) : (
-          <Stack gap={1} className="empty-state">
-            <Typography variant="h6" color="text.primary" fontWeight="bold">
-              {t('NO_CATEGORIES_TITLE')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t('NO_CATEGORIES_MESSAGE')}
-            </Typography>
-          </Stack>
+          <EmptyState title={t('NO_CATEGORIES_TITLE')} message={t('NO_CATEGORIES_MESSAGE')} />
         )}
       </Container>
 

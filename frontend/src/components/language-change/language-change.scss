@@ -5,7 +5,7 @@
   .language-button {
     min-height: 46px;
     color: $color-text-primary;
-    border: 1px solid $color-border;
+    border: 1px solid $color-border-control;
     border-radius: $border-radius-sm;
     padding: 8px 12px;
 
@@ -14,10 +14,7 @@
       padding: 4px 10px;
     }
 
-    &:hover {
-      background-color: $color-input-background;
-      border-color: $color-border-hover;
-    }
+    @include hover-control;
 
     .button-content {
       display: flex;

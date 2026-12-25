@@ -21,10 +21,6 @@
     .back-button {
       background-color: transparent;
 
-      &:hover {
-        transform: translateX(-2px);
-      }
-
       svg {
         font-size: 1.25rem;
       }

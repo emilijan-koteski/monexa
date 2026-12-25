@@ -21,10 +21,6 @@
     .back-button {
       background-color: transparent;
 
-      &:hover {
-        transform: translateX(-2px);
-      }
-
       svg {
         font-size: 1.25rem;
       }
@@ -79,28 +75,10 @@
     min-height: 120px;
   }
 
-  .empty-state {
-    text-align: center;
-    padding: 40px 20px;
-    background-color: $color-background-lighter;
-    border-radius: $border-radius-lg;
-    border: 2px dashed $color-border;
-
-    @include sm-down {
-      padding: 24px $phone-gutter;
-    }
-  }
-
   .connection-item {
     background-color: $color-background-lighter;
     border: 1px solid $color-border;
     border-radius: $border-radius-md;
-    transition: all $transition-normal;
-
-    &:hover {
-      border-color: $color-border-hover;
-      box-shadow: 0 4px 12px $shadow-dark;
-    }
 
     .connection-content {
       display: flex;
@@ -171,8 +149,9 @@
       color: $color-text-error;
       border-color: $color-error-alpha-30;
 
-      &:hover {
-        border-color: $color-error;
+      @include hover-border($color-error);
+
+      @include hover {
         background-color: $color-error-alpha-10;
       }
 
