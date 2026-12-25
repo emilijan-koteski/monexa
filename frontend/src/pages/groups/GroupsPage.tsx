@@ -66,7 +66,7 @@ function GroupsPage() {
           actions={<Button variant="outlined" onClick={() => refetch()}>{t('GROUP_RETRY')}</Button>}
         />
       ) : visible.length > 0 ? (
-        <Stack gap={1.5}>
+        <Stack gap={{ xs: 1, sm: 1.5 }}>
           {visible.map((group) => (
             <GroupCard key={group.id} group={group} onOpen={openGroup} />
           ))}

@@ -33,7 +33,8 @@ $side-by-side-min-width: 300px;
     gap: 12px;
 
     @include sm-down {
-      padding: 14px 12px 14px 18px;
+      padding: $phone-card-padding;
+      padding-left: calc(4px + #{$phone-card-inset});
     }
 
     .recurring-info {
@@ -42,6 +43,14 @@ $side-by-side-min-width: 300px;
 
       @container (min-width: #{$side-by-side-min-width}) {
         flex-basis: min-content;
+      }
+
+      .recurring-header,
+      .recurring-tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 8px;
       }
 
       .recurring-header {

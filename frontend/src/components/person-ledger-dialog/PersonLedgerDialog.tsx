@@ -1,6 +1,8 @@
 import './person-ledger-dialog.scss';
-import { Box, Button, Checkbox, DialogActions, DialogContent, DialogTitle, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { Box, Button, Checkbox, DialogActions, DialogContent, Stack, Typography, useMediaQuery, useTheme } from '@mui/material';
 import AppDialog from '../app-dialog/AppDialog';
+import HelpDialogTitle from '../help-hint/HelpDialogTitle';
+import HelpHint from '../help-hint/HelpHint';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
 import { format } from 'date-fns';
@@ -137,18 +139,20 @@ function PersonLedgerDialog({
 
   return (
     <AppDialog open={open} onClose={onClose} maxWidth="sm" fullWidth fullScreen={isMobile} id="person-ledger-dialog">
-      <DialogTitle className="ledger-title-bar">
-        <Box className="ledger-avatars">
-          <MemberAvatar member={me} size={30} />
-          <MemberAvatar member={member} size={30} />
-        </Box>
-        {t('GROUP_LEDGER_TITLE', { name })}
-      </DialogTitle>
+      <HelpDialogTitle
+        title={t('GROUP_LEDGER_TITLE', { name })}
+        help={t('GROUP_LEDGER_HINT')}
+        startAdornment={
+          <Box className="ledger-avatars">
+            <MemberAvatar member={me} size={30} />
+            <MemberAvatar member={member} size={30} />
+          </Box>
+        }
+      />
       <DialogContent>
         <Stack gap={2.5}>
           <Box className="ledger-net">
             <Typography className={`ledger-net-amount ${netClass}`}>{netText}</Typography>
-            <Typography variant="caption" className="ledger-muted">{t('GROUP_LEDGER_HINT')}</Typography>
           </Box>
           <Stack gap={1}>
             <Typography variant="overline" className="ledger-muted">{t('GROUP_LEDGER_THEY_OWE', { name })}</Typography>
@@ -180,13 +184,15 @@ function PersonLedgerDialog({
           )}
           {evenedOut !== 0 && (
             <Stack gap={1}>
-              <Typography variant="overline" className="ledger-muted">{t('GROUP_LEDGER_EVENED_OUT_TITLE')}</Typography>
+              <Box className="with-help">
+                <Typography variant="overline" className="ledger-muted">{t('GROUP_LEDGER_EVENED_OUT_TITLE')}</Typography>
+                <HelpHint about={t('GROUP_LEDGER_EVENED_OUT_TITLE')}>{t('GROUP_LEDGER_EVENED_OUT_HINT')}</HelpHint>
+              </Box>
               <Box className="ledger-payment">
                 <Box className="ledger-text">
                   <Typography>
                     {t('GROUP_LEDGER_EVENED_OUT', { amount: formatCurrencyAmount(Math.abs(evenedOut), currency), names: evenedNames })}
                   </Typography>
-                  <Typography className="ledger-date">{t('GROUP_LEDGER_EVENED_OUT_HINT')}</Typography>
                 </Box>
               </Box>
             </Stack>

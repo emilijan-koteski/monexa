@@ -11,6 +11,10 @@
   transition: transform $transition-normal, box-shadow $transition-normal;
   box-shadow: 0 4px 16px $shadow-primary;
 
+  @include sm-down {
+    padding: $phone-card-padding;
+  }
+
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 20px $shadow-primary-hover;

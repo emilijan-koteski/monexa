@@ -20,6 +20,10 @@
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
+
+    @include sm-down {
+      gap: 10px;
+    }
   }
 
   .section-label {
@@ -36,6 +40,10 @@
 
       input {
         font-size: 1.6rem;
+
+        @include sm-down {
+          padding-block: calc((48px - 1.4375em) / 2);
+        }
       }
     }
 
@@ -197,10 +205,6 @@
     &.muted {
       color: $color-text-muted;
     }
-  }
-
-  .split-hint {
-    color: $color-text-muted;
   }
 
   .date-note {

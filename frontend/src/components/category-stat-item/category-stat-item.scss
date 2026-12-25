@@ -28,7 +28,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding: 0.875rem 1rem;
+    padding: $phone-card-padding;
 
     .top-row {
       display: flex;

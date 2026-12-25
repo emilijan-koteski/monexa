@@ -7,14 +7,14 @@
   gap: 1.5rem;
 
   @include sm-down {
-    padding: 0;
+    gap: $phone-gutter;
+    padding-inline: 0;
   }
 
   .categories-header {
     .categories-title {
       @include sm-down {
         font-size: 1.5rem;
-        padding: 0 1rem;
       }
     }
   }

@@ -2,25 +2,7 @@
 @use '../../styles/variables' as *;
 
 #record-dialog {
-  .MuiDialog-paper {
-    @include sm-down {
-      border-radius: 0;
-      border: none;
-    }
-  }
-
-  .MuiDialogTitle-root {
-    @include sm-down {
-      font-size: 1.25rem;
-      padding: 16px 20px 12px;
-    }
-  }
-
   .MuiDialogContent-root {
-    @include sm-down {
-      padding: 12px 20px;
-    }
-
     .loading-container {
       display: flex;
       justify-content: center;
@@ -105,10 +87,6 @@
   }
 
   .dialog-actions {
-    @include sm-down {
-      padding: 12px 20px 16px;
-    }
-
     .cancel-button {
       padding: 10px 24px;
       border-radius: $border-radius-sm;

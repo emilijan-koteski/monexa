@@ -14,6 +14,10 @@
   text-align: left;
   transition: border-color $transition-fast;
 
+  @include sm-down {
+    padding: $phone-card-padding;
+  }
+
   &:hover {
     border-color: $color-border-hover;
   }

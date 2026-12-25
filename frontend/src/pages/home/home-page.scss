@@ -9,8 +9,8 @@
   padding-bottom: $fab-clearance;
 
   @include sm-down {
-    padding-left: 0;
-    padding-right: 0;
+    gap: $phone-gutter;
+    padding-inline: 0;
   }
 
   .page-title {
@@ -29,6 +29,10 @@
     .empty-state {
       text-align: center;
       padding: 60px 20px;
+
+      @include sm-down {
+        padding: 32px $phone-gutter;
+      }
       background-color: $color-background-lighter;
       border-radius: $border-radius-lg;
       border: 2px dashed $color-border;
@@ -45,7 +49,7 @@
 
     @include sm-down {
       bottom: calc(16px + #{$bottom-nav-height});
-      right: 24px;
+      right: $phone-gutter;
       width: 56px;
       height: 56px;
     }

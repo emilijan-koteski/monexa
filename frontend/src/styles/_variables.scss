@@ -15,6 +15,13 @@ $header-height: 64px;
 $bottom-nav-height: 56px;
 $fab-clearance: 96px;
 
+// Phone spacing
+$phone-gutter: 16px;
+$phone-card-inset: 14px;
+$phone-card-padding: 12px $phone-card-inset;
+$phone-dialog-title-padding: 14px $phone-gutter 10px;
+$phone-dialog-content-padding: 8px $phone-gutter 12px;
+
 // Touch
 $touch-target: 44px;
 
@@ -128,5 +135,9 @@ $border-radius-xl: 20px;
     background: $gradient-disabled;
     box-shadow: none;
     transform: none;
+  }
+
+  @include sm-down {
+    height: 48px;
   }
 }

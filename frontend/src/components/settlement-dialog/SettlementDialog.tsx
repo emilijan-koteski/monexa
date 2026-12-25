@@ -5,7 +5,6 @@ import {
   CircularProgress,
   DialogActions,
   DialogContent,
-  DialogTitle,
   MenuItem,
   Stack,
   TextField,
@@ -14,6 +13,7 @@ import {
   useTheme,
 } from '@mui/material';
 import AppDialog from '../app-dialog/AppDialog';
+import HelpDialogTitle from '../help-hint/HelpDialogTitle';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
@@ -105,7 +105,7 @@ function SettlementDialog({ open, onClose, group, preset }: SettlementDialogProp
 
   return (
     <AppDialog open={open} onClose={() => !createSettlement.isPending && onClose()} maxWidth="sm" fullWidth fullScreen={isMobile} id="settlement-dialog">
-      <DialogTitle>{t('GROUP_RECORD_PAYMENT')}</DialogTitle>
+      <HelpDialogTitle title={t('GROUP_RECORD_PAYMENT')} help={t('GROUP_PAYMENT_HINT')} />
       <DialogContent>
         <Stack gap={2} sx={{ pt: 1 }}>
           <Box>
@@ -126,7 +126,6 @@ function SettlementDialog({ open, onClose, group, preset }: SettlementDialogProp
           </Box>
           <DatePicker label={t('DATE')} value={date} onChange={(value) => value && setDate(value)} slotProps={{ textField: { fullWidth: true } }} />
           <TextField value={note} onChange={(event) => setNote(event.target.value)} label={t('GROUP_NOTE')} fullWidth />
-          <Typography variant="body2" color="text.secondary">{t('GROUP_PAYMENT_HINT')}</Typography>
         </Stack>
       </DialogContent>
       <DialogActions className="dialog-actions" sx={{ flexDirection: 'column', alignItems: 'stretch', gap: 1 }}>

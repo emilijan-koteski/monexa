@@ -24,6 +24,7 @@ import {
   useTheme,
 } from '@mui/material';
 import AppDialog from '../app-dialog/AppDialog';
+import HelpHint from '../help-hint/HelpHint';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCopy } from '@fortawesome/free-solid-svg-icons';
 import { Controller, useForm } from 'react-hook-form';
@@ -259,15 +260,18 @@ function AccessTokenDialog({ open, onClose }: AccessTokenDialogProps) {
               name="name"
               control={control}
               render={({ field }) => (
-                <TextField
-                  {...field}
-                  label={t('NAME')}
-                  placeholder={t('ACCESS_TOKEN_NAME_PLACEHOLDER')}
-                  fullWidth
-                  autoFocus
-                  error={!!errors.name}
-                  helperText={errors.name ? t(errors.name.message || '') : t('ACCESS_TOKEN_NAME_HELPER')}
-                />
+                <Box className="with-help">
+                  <TextField
+                    {...field}
+                    label={t('NAME')}
+                    placeholder={t('ACCESS_TOKEN_NAME_PLACEHOLDER')}
+                    fullWidth
+                    autoFocus
+                    error={!!errors.name}
+                    helperText={errors.name ? t(errors.name.message || '') : ''}
+                  />
+                  <HelpHint about={t('NAME')}>{t('ACCESS_TOKEN_NAME_HELPER')}</HelpHint>
+                </Box>
               )}
             />
 
@@ -279,20 +283,10 @@ function AccessTokenDialog({ open, onClose }: AccessTokenDialogProps) {
                   <FormLabel id="access-token-permission-label">{t('ACCESS_TOKEN_PERMISSION_LABEL')}</FormLabel>
                   <RadioGroup {...field} aria-labelledby="access-token-permission-label">
                     {PERMISSION_OPTIONS.map((option) => (
-                      <FormControlLabel
-                        key={option.value}
-                        value={option.value}
-                        control={<Radio />}
-                        className="permission-option"
-                        label={
-                          <Box>
-                            <Typography variant="body1">{t(option.labelKey)}</Typography>
-                            <Typography variant="caption" color="text.secondary">
-                              {t(option.hintKey)}
-                            </Typography>
-                          </Box>
-                        }
-                      />
+                      <Box key={option.value} className="with-help permission-option">
+                        <FormControlLabel value={option.value} control={<Radio />} label={t(option.labelKey)} />
+                        <HelpHint about={t(option.labelKey)}>{t(option.hintKey)}</HelpHint>
+                      </Box>
                     ))}
                   </RadioGroup>
                 </FormControl>

@@ -77,6 +77,11 @@ const PHONE_ROOT_SIZE = '81.25%';
 const IPHONE_FOCUS_ZOOM_LIMIT = '16px';
 const fieldText = { fontSize: `max(1rem, ${IPHONE_FOCUS_ZOOM_LIMIT})` };
 
+const PHONE_CARD_PADDING = '12px 14px';
+const PHONE_FIELD_PADDING = 12.5;
+const AUTOCOMPLETE_INPUT_PADDING = 7.5;
+const phoneFieldPadding = { [PHONE]: { paddingTop: PHONE_FIELD_PADDING, paddingBottom: PHONE_FIELD_PADDING } };
+
 const TOUCH_TARGET = 44;
 const GROUPED_BORDER_OVERLAP = 1;
 
@@ -170,6 +175,7 @@ const theme = createTheme({
     MuiListItemButton: {
       styleOverrides: {
         root: {
+          ...onTouch({ minHeight: TOUCH_TARGET }),
           '&.Mui-focusVisible': insetFocusRing,
         },
       },
@@ -314,6 +320,10 @@ const theme = createTheme({
           border: borders.subtle,
           borderRadius: borderRadius.lg,
         },
+        paperFullScreen: {
+          border: 'none',
+          borderRadius: 0,
+        },
       },
     },
     MuiDialogTitle: {
@@ -321,9 +331,9 @@ const theme = createTheme({
         root: {
           color: palette.text.primary,
           fontSize: '1.5rem',
-          [PHONE]: { fontSize: '1.25rem' },
           fontWeight: 600,
           padding: '20px 24px 16px',
+          [PHONE]: { fontSize: '1.25rem', padding: '14px 16px 10px' },
         },
       },
     },
@@ -331,6 +341,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           padding: '16px 24px',
+          [PHONE]: { padding: '8px 16px 12px' },
         },
       },
     },
@@ -339,6 +350,7 @@ const theme = createTheme({
         root: {
           padding: '16px 24px 20px',
           gap: '0.5rem',
+          [PHONE]: { padding: '10px 16px 14px' },
         },
       },
     },
@@ -349,6 +361,14 @@ const theme = createTheme({
     },
     MuiOutlinedInput: {
       styleOverrides: {
+        input: {
+          variants: [
+            {
+              props: ({ ownerState }) => ownerState.size !== 'small' && !ownerState.multiline,
+              style: phoneFieldPadding,
+            },
+          ],
+        },
         root: {
           backgroundColor: alpha('#ffffff', 0.05),
           borderRadius: borderRadius.md,
@@ -371,6 +391,12 @@ const theme = createTheme({
             borderColor: palette.error.main,
             borderWidth: '2px',
           },
+          variants: [
+            {
+              props: ({ ownerState }) => ownerState.size !== 'small' && !!ownerState.multiline,
+              style: phoneFieldPadding,
+            },
+          ],
         },
       },
     },
@@ -389,6 +415,11 @@ const theme = createTheme({
             {
               props: { variant: 'outlined', size: 'small', shrink: false },
               style: onTouch({ transform: 'translate(14px, 11px) scale(1)' }),
+            },
+            {
+              props: ({ ownerState }) =>
+                ownerState.variant === 'outlined' && ownerState.size !== 'small' && !ownerState.shrink,
+              style: { [PHONE]: { transform: `translate(14px, ${PHONE_FIELD_PADDING}px) scale(1)` } },
             },
           ],
         },
@@ -421,6 +452,14 @@ const theme = createTheme({
     },
     MuiAutocomplete: {
       styleOverrides: {
+        inputRoot: {
+          '&.MuiOutlinedInput-root:not(.MuiInputBase-sizeSmall)': {
+            [PHONE]: {
+              paddingTop: PHONE_FIELD_PADDING - AUTOCOMPLETE_INPUT_PADDING,
+              paddingBottom: PHONE_FIELD_PADDING - AUTOCOMPLETE_INPUT_PADDING,
+            },
+          },
+        },
         popupIndicator: {
           color: palette.text.secondary,
         },
@@ -515,6 +554,7 @@ const theme = createTheme({
           '&:last-child': {
             paddingBottom: 16,
           },
+          [PHONE]: { '&, &:last-child': { padding: PHONE_CARD_PADDING } },
         },
       },
     },
@@ -603,6 +643,7 @@ const theme = createTheme({
           ...fieldText,
           backgroundColor: alpha('#ffffff', 0.05),
           borderRadius: borderRadius.md,
+          '&:not(.MuiPickersInputBase-inputSizeSmall) .MuiPickersInputBase-sectionsContainer': phoneFieldPadding,
         },
       },
     },

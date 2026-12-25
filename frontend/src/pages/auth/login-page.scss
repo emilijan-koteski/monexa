@@ -27,7 +27,7 @@
     backdrop-filter: blur(10px);
 
     @include sm-down {
-      padding: 2rem;
+      padding: 20px;
     }
   }
 
@@ -66,6 +66,10 @@
   .forgot-password-container {
     text-align: right;
     margin-top: -0.75rem;
+
+    @include sm-down {
+      margin-top: -4px;
+    }
 
     a {
       @include touch-area;

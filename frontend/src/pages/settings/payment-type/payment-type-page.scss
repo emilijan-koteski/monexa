@@ -7,17 +7,14 @@
   gap: 1.5rem;
 
   @include sm-down {
-    padding: 0;
+    gap: $phone-gutter;
+    padding-inline: 0;
   }
 
   .page-header {
     display: flex;
     align-items: center;
     gap: 1rem;
-
-    @include sm-down {
-      padding: 0 0.5rem;
-    }
 
     .back-button {
       background-color: transparent;
@@ -84,7 +81,7 @@
         width: 100%;
 
         @include sm-down {
-          padding: 1rem;
+          padding: $phone-card-padding;
         }
 
         .payment-type-text {
@@ -114,6 +111,10 @@
   .empty-state {
     text-align: center;
     padding: 60px 20px;
+
+    @include sm-down {
+      padding: 32px $phone-gutter;
+    }
     background-color: $color-background-lighter;
     border-radius: $border-radius-lg;
     border: 2px dashed $color-border;

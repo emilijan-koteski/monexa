@@ -30,12 +30,21 @@
     gap: 12px;
 
     @include sm-down {
-      padding: 14px 12px 14px 18px;
+      padding: $phone-card-padding;
+      padding-left: calc(4px + #{$phone-card-inset});
     }
 
     .record-info {
       flex: 1 1 min-content;
       min-width: 0;
+
+      .record-header,
+      .record-tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 8px;
+      }
 
       .record-header {
         width: 0;

@@ -234,7 +234,7 @@ const CategoryDetailsPage = () => {
                     <Typography variant="overline" component="h2" className="date-header">
                       {group.formattedDate}
                     </Typography>
-                    <Stack gap={1.5}>
+                    <Stack gap={{ xs: 1, sm: 1.5 }}>
                       {group.records.map(record => (
                         <RecordItem
                           key={record.id}
@@ -252,7 +252,7 @@ const CategoryDetailsPage = () => {
                 ))}
               </Stack>
             ) : (
-              <Stack gap={1.5}>
+              <Stack gap={{ xs: 1, sm: 1.5 }}>
                 {records.map(record => (
                   <RecordItem
                     key={record.id}

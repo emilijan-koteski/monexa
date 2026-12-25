@@ -22,6 +22,7 @@ import {
   useTheme,
 } from '@mui/material';
 import AppDialog from '../app-dialog/AppDialog';
+import HelpHint from '../help-hint/HelpHint';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faTrash, faTriangleExclamation, faUsers } from '@fortawesome/free-solid-svg-icons';
@@ -474,7 +475,10 @@ function GroupExpenseDialog({ open, onClose, group, expenses, expense, fillAmoun
           </Box>
 
           <Box className="section">
-            <Typography variant="overline" className="section-label">{t('GROUP_HOW_TO_SPLIT')}</Typography>
+            <Box className="with-help">
+              <Typography variant="overline" className="section-label">{t('GROUP_HOW_TO_SPLIT')}</Typography>
+              {exactMode && <HelpHint about={t('GROUP_SPLIT_EXACT')}>{t('GROUP_SPLIT_EXACT_HINT')}</HelpHint>}
+            </Box>
             <ToggleButtonGroup
               exclusive
               fullWidth
@@ -515,7 +519,6 @@ function GroupExpenseDialog({ open, onClose, group, expenses, expense, fillAmoun
               {split.tone === 'good' && <FontAwesomeIcon icon={faCheck} />}
               {split.text}
             </Typography>
-            {exactMode && <Typography variant="caption" className="split-hint">{t('GROUP_SPLIT_EXACT_HINT')}</Typography>}
           </Box>
 
           <Box className="section date-note">

@@ -50,7 +50,7 @@ function StatsTab({ group, members }: StatsTabProps) {
   };
 
   return (
-    <Stack gap={3} className="stats-tab">
+    <Stack gap={{ xs: 2, sm: 3 }} className="stats-tab">
       <Box className="kpi-grid">
         {kpis.map((kpi) => (
           <Paper key={kpi.label} className="kpi">

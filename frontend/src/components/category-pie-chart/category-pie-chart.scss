@@ -60,7 +60,7 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    padding: 1rem;
+    padding: $phone-card-padding;
     background-color: $color-background-lighter;
     border-radius: $border-radius-md;
     border: 1px solid $color-border;

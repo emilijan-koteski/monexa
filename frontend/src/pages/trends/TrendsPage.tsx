@@ -143,7 +143,7 @@ const TrendsPage = () => {
         ) : isLoadingError ? (
           <LoadError onRetry={refetch} />
         ) : sortedReports.length > 0 ? (
-          <Stack gap={2} className="reports-list">
+          <Stack gap={{ xs: 1, sm: 2 }} className="reports-list">
             {sortedReports.map((report) => (
               <ReportCard key={report.id} report={report} year={activeYear} yearPreset={yearPreset} />
             ))}

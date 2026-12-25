@@ -1,0 +1,67 @@
+@use 'sass:color';
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+$popup-background: color.mix(#ffffff, $color-background-lighter, 10%);
+
+.help-hint {
+  display: inline-flex;
+  flex-shrink: 0;
+
+  .help-hint-button {
+    padding: 4px;
+    font-size: 16px;
+    color: $color-text-secondary;
+
+    &:hover,
+    &[aria-expanded='true'] {
+      color: $color-text-primary;
+    }
+  }
+}
+
+.help-hint-popup.MuiTooltip-tooltip {
+  background-color: $popup-background;
+  border-color: $color-border-hover;
+  box-shadow: 0 4px 16px $shadow-dark;
+  line-height: 1.5;
+
+  p + p {
+    margin-top: 8px;
+  }
+}
+
+.help-hint-arrow.MuiTooltip-arrow {
+  color: $popup-background;
+}
+
+.with-help {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+
+  .MuiTypography-overline {
+    line-height: 1.5;
+  }
+}
+
+.help-dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 20px 24px 16px;
+
+  @include sm-down {
+    padding: $phone-dialog-title-padding;
+  }
+
+  .MuiDialogTitle-root {
+    min-width: 0;
+    padding: 0;
+  }
+
+  + .MuiDialogContent-root {
+    padding-top: 0;
+  }
+}

@@ -173,7 +173,7 @@ const RecurringExpensesPage = () => {
         ) : load.failed ? (
           <LoadError onRetry={load.retry} />
         ) : recurringExpenses && recurringExpenses.length > 0 ? (
-          <Stack gap={1.5} className="recurring-list">
+          <Stack gap={{ xs: 1, sm: 1.5 }} className="recurring-list">
             {recurringExpenses.map((recurringExpense) => {
               const categoryDetails = getCategoryDetails(recurringExpense.categoryId);
               return (

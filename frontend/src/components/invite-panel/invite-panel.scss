@@ -5,6 +5,10 @@
   padding: 1rem 1.25rem;
   border-radius: $border-radius-lg;
 
+  @include sm-down {
+    padding: $phone-card-padding;
+  }
+
   .invite-panel-label {
     color: $color-text-muted;
   }
@@ -13,11 +17,6 @@
     font-size: 2rem;
     font-weight: 600;
     letter-spacing: 0.25em;
-    text-align: center;
-  }
-
-  .invite-hint {
-    color: $color-text-soft;
     text-align: center;
   }
 

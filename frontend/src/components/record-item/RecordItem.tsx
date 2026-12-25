@@ -1,5 +1,5 @@
 import './record-item.scss';
-import { Card, CardContent, Typography, IconButton, Box, Chip, Stack } from '@mui/material';
+import { Card, CardContent, Typography, IconButton, Box, Chip } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEdit, faPeopleGroup, faRepeat, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate } from 'react-router';
@@ -43,38 +43,40 @@ function RecordItem({
       />
       <CardContent className="record-content">
         <Box className="record-info">
-          <Stack flexDirection='row' gap={1} alignItems='center' className="record-header">
+          <Box className="record-header">
             <Typography variant="h6" className="record-name">
               {displayName}
             </Typography>
-            {paymentMethodName && (
-              <Chip
-                label={paymentMethodName}
-                size="small"
-                variant="outlined"
-                className="payment-method-chip"
-              />
-            )}
-            {record.groupId && (
-              <Chip
-                icon={<FontAwesomeIcon icon={faPeopleGroup} />}
-                label={groupName ?? t('GROUP_SHARED')}
-                size="small"
-                variant="outlined"
-                className="group-chip"
-                onClick={() => navigate(`/groups/${record.groupId}`)}
-              />
-            )}
-            {record.recurringExpenseId && (
-              <Chip
-                icon={<FontAwesomeIcon icon={faRepeat} />}
-                label={t('RECURRING_EXPENSE')}
-                size="small"
-                variant="outlined"
-                className="recurring-chip"
-              />
-            )}
-          </Stack>
+            <Box className="record-tags">
+              {paymentMethodName && (
+                <Chip
+                  label={paymentMethodName}
+                  size="small"
+                  variant="outlined"
+                  className="payment-method-chip"
+                />
+              )}
+              {record.groupId && (
+                <Chip
+                  icon={<FontAwesomeIcon icon={faPeopleGroup} />}
+                  label={groupName ?? t('GROUP_SHARED')}
+                  size="small"
+                  variant="outlined"
+                  className="group-chip"
+                  onClick={() => navigate(`/groups/${record.groupId}`)}
+                />
+              )}
+              {record.recurringExpenseId && (
+                <Chip
+                  icon={<FontAwesomeIcon icon={faRepeat} />}
+                  label={t('RECURRING_EXPENSE')}
+                  size="small"
+                  variant="outlined"
+                  className="recurring-chip"
+                />
+              )}
+            </Box>
+          </Box>
           <Typography
             variant="h5"
             className={`record-amount ${isExpense ? 'expense' : 'income'}`}

@@ -195,7 +195,7 @@ function HomePage() {
               onRetry={() => combineLoads(recordsQuery, categoriesQuery, paymentMethodsQuery, summaryQuery).retry()}
             />
           ) : records && records.length > 0 ? (
-            <Stack gap={1.5}>
+            <Stack gap={{ xs: 1, sm: 1.5 }}>
               {records.map((record) => {
                 const categoryDetails = getCategoryDetails(record.categoryId);
                 return (

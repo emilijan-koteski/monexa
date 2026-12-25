@@ -29,6 +29,7 @@ import { format } from 'date-fns';
 import type { Locale } from 'date-fns';
 import { enGB, mk } from 'date-fns/locale';
 import { toast } from 'react-toastify';
+import HelpHint from '../../../components/help-hint/HelpHint';
 import AccessTokenDialog from '../../../components/access-token-dialog/AccessTokenDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
 import LoadError from '../../../components/load-error/LoadError';
@@ -301,9 +302,14 @@ const ConnectedAppsPage = () => {
         ) : (
           <>
             <Box component="section" className="page-section">
-              <Typography variant="h6" component="h2" color="text.primary" fontWeight="600" className="section-title">
-                {t('AI_APPS')}
-              </Typography>
+              <Box className="with-help">
+                <Typography variant="h6" component="h2" color="text.primary" fontWeight="600" className="section-title">
+                  {t('AI_APPS')}
+                </Typography>
+                <HelpHint about={t('AI_APPS')}>
+                  {t('CONNECTED_APPS_SIGN_OUT_NOTE')} {t('CONNECTED_APPS_ACCOUNT_CHANGES_NOTE')}
+                </HelpHint>
+              </Box>
               <ListContent
                 items={grantsQuery.data}
                 isLoading={grantsQuery.isLoading}
@@ -315,9 +321,6 @@ const ConnectedAppsPage = () => {
                   <ConnectedAppItem grant={grant} disabled={isAnyRevokeLoading} onDisconnect={handleDisconnectClick} />
                 )}
               />
-              <Typography variant="caption" color="text.secondary" className="section-note">
-                {t('CONNECTED_APPS_SIGN_OUT_NOTE')} {t('CONNECTED_APPS_ACCOUNT_CHANGES_NOTE')}
-              </Typography>
             </Box>
 
             <Box component="section" className="page-section">

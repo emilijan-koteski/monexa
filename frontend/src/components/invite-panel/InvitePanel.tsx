@@ -4,6 +4,7 @@ import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowsRotate, faCopy, faQrcode, faShareNodes } from '@fortawesome/free-solid-svg-icons';
 import { QRCodeSVG } from 'qrcode.react';
+import HelpHint from '../help-hint/HelpHint';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import type { Group } from '../../types/groups';
@@ -65,11 +66,13 @@ function InvitePanel({ group, canManage }: InvitePanelProps) {
 
   return (
     <Paper className="invite-panel">
-      <Typography variant="overline" component="h2" className="invite-panel-label">{t('GROUP_INVITE_CODE')}</Typography>
+      <Box className="with-help">
+        <Typography variant="overline" component="h2" className="invite-panel-label">{t('GROUP_INVITE_CODE')}</Typography>
+        {code && <HelpHint about={t('GROUP_INVITE_CODE')}>{t('GROUP_INVITE_HINT')}</HelpHint>}
+      </Box>
       {code ? (
         <Stack gap={1.5}>
           <Typography className="invite-code" aria-label={t('GROUP_INVITE_CODE')}>{code}</Typography>
-          <Typography variant="body2" className="invite-hint">{t('GROUP_INVITE_HINT')}</Typography>
           <Box className="invite-actions">
             <Button variant="outlined" onClick={copyLink} startIcon={<FontAwesomeIcon icon={faCopy} />}>{t('GROUP_INVITE_COPY')}</Button>
             <Button variant="outlined" onClick={shareLink} startIcon={<FontAwesomeIcon icon={faShareNodes} />}>{t('GROUP_INVITE_SHARE')}</Button>

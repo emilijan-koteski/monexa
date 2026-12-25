@@ -12,6 +12,10 @@
     align-items: stretch;
     gap: 12px;
     padding: 16px;
+
+    @include sm-down {
+      padding: $phone-card-padding;
+    }
   }
 
   .group-card-top {

@@ -67,7 +67,7 @@ function PeopleTab({ group, onOpenSync, onRemoveGuest, onLeave }: PeopleTabProps
   const closeMenu = () => setMenu(null);
 
   return (
-    <Stack gap={2.5} className="people-tab">
+    <Stack gap={{ xs: 2, sm: 2.5 }} className="people-tab">
       <Paper className="people-card">
         {group.members.map((member) => (
           <Box key={member.id} className="person-row">

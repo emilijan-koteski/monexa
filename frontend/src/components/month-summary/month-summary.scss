@@ -10,6 +10,10 @@
   border-radius: $border-radius-md;
   border: 1px solid $color-border;
 
+  @include sm-down {
+    padding: $phone-card-padding;
+  }
+
   .month-summary__row {
     display: flex;
     justify-content: space-between;

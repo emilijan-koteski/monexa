@@ -27,7 +27,8 @@ html {
     overflow-x: auto;
 
     @include sm-down {
-      padding-bottom: calc(24px + #{$bottom-nav-height});
+      padding: $phone-gutter;
+      padding-bottom: calc(#{$phone-gutter} + #{$bottom-nav-height});
     }
   }
 }
