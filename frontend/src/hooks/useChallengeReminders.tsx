@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Stack } from '@mui/material';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'react-toastify';
+import { toast, type Id } from 'react-toastify';
 import { ChallengeStatus } from '../enums/ChallengeStatus';
 import { useCategories } from '../services/categoryService';
 import { useChallenges } from '../services/challengeService';
@@ -11,6 +11,11 @@ import type { Category } from '../types/models';
 import { getChallengeTitle } from '../utils/challenges';
 
 const REMINDER_DURATION_MS = 6000;
+
+interface Reminder {
+  toastId: Id;
+  challengeIds: number[];
+}
 
 const hasRisen = (before: Challenge, now: Challenge): boolean =>
   before.current.periodStart === now.current.periodStart && now.current.count > before.current.count;
@@ -32,6 +37,7 @@ export function useChallengeReminders(): void {
   const { data: challenges } = useChallenges();
   const { data: categories } = useCategories();
   const lastSeen = useRef<Challenge[]>([]);
+  const lastReminder = useRef<Reminder>(null);
 
   useEffect(() => {
     if (!challenges || !categories) {
@@ -47,8 +53,12 @@ export function useChallengeReminders(): void {
     if (risen.length === 0) {
       return;
     }
+    const challengeIds = risen.map(({ id }) => id);
+    if (lastReminder.current?.challengeIds.every((id) => challengeIds.includes(id))) {
+      toast.dismiss(lastReminder.current.toastId);
+    }
     const show = risen.every(({ current }) => current.status === ChallengeStatus.OK) ? toast.info : toast.warning;
-    show(
+    const toastId = show(
       () => (
         <Stack gap={0.5}>
           {risen.map((challenge) => <span key={challenge.id}>{reminderText(challenge, categories, t)}</span>)}
@@ -56,5 +66,6 @@ export function useChallengeReminders(): void {
       ),
       { autoClose: REMINDER_DURATION_MS },
     );
+    lastReminder.current = { toastId, challengeIds };
   }, [challenges, categories, t]);
 }

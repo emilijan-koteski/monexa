@@ -1,6 +1,6 @@
 import './challenge-chart.scss';
 import { useMemo } from 'react';
-import { Box, alpha, useTheme } from '@mui/material';
+import { Box, alpha, useMediaQuery, useTheme } from '@mui/material';
 import {
   BarController,
   BarElement,
@@ -42,6 +42,7 @@ const UNLIMITED_BAR_OPACITY = 0.35;
 const LIMIT_LINE_WIDTH = 2;
 const LIMIT_LINE_DASH = [5, 5];
 const LIMIT_DATASET = 1;
+const MAX_LABELS_WHEN_NARROW = 6;
 const LABEL_PATTERNS: Record<ChallengeRepeat, string> = {
   [BudgetPeriod.WEEKLY]: 'd MMM',
   [BudgetPeriod.MONTHLY]: 'LLL',
@@ -80,10 +81,19 @@ const ChallengeChart = ({ repeat, history }: ChallengeChartProps) => {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const today = useToday();
+  const isNarrow = useMediaQuery(theme.breakpoints.down('md'));
   const { tooltip, labelAxis, valueAxis } = useChartStyle();
   const { language } = i18n;
   const periods = useMemo(() => [...history].reverse(), [history]);
   const names = useMemo(() => periods.map((period) => formatPeriodName(repeat, period, today, language)), [language, periods, repeat, today]);
+
+  const labels = useMemo(() => {
+    const step = isNarrow ? Math.ceil(periods.length / MAX_LABELS_WHEN_NARROW) : 1;
+    return periods.map(({ periodStart }, index) => {
+      const isCurrentOrStepBefore = (periods.length - 1 - index) % step === 0;
+      return isCurrentOrStepBefore ? format(fromApiDay(periodStart), LABEL_PATTERNS[repeat], { locale: dateLocale(language) }) : '';
+    });
+  }, [isNarrow, language, periods, repeat]);
 
   const data = useMemo((): ChartData<ChartKind, ChartValue[], string> => {
     const barColors = periods.map(({ status }) => {
@@ -92,7 +102,7 @@ const ChallengeChart = ({ repeat, history }: ChallengeChartProps) => {
     });
 
     return {
-      labels: periods.map(({ periodStart }) => format(fromApiDay(periodStart), LABEL_PATTERNS[repeat], { locale: dateLocale(language) })),
+      labels,
       datasets: [
         {
           type: 'bar',
@@ -115,7 +125,7 @@ const ChallengeChart = ({ repeat, history }: ChallengeChartProps) => {
         },
       ],
     };
-  }, [language, periods, repeat, t, theme]);
+  }, [labels, periods, t, theme]);
 
   const options = useMemo((): ChartOptions<ChartKind> => ({
     responsive: true,
@@ -126,7 +136,7 @@ const ChallengeChart = ({ repeat, history }: ChallengeChartProps) => {
       tooltip: { ...tooltip, callbacks: { title: ([item]) => names[item.dataIndex] } },
     },
     scales: {
-      x: labelAxis,
+      x: { ...labelAxis, ticks: { ...labelAxis.ticks, autoSkip: false } },
       y: { ...valueAxis, beginAtZero: true, ticks: { ...valueAxis.ticks, precision: 0 } },
     },
   }), [labelAxis, names, tooltip, valueAxis]);

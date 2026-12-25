@@ -50,9 +50,7 @@ export const useCreateChallenge = () => {
 
   return useMutation({
     mutationFn: (data: CreateChallengeRequest) => challengeApi.create(data, today),
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: challengeQueryKeys.all });
-    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: challengeQueryKeys.all }),
   });
 };
 
@@ -62,9 +60,7 @@ export const useUpdateChallenge = () => {
 
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: UpdateChallengeRequest }) => challengeApi.update(id, data, today),
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: challengeQueryKeys.all });
-    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: challengeQueryKeys.all }),
   });
 };
 
@@ -73,8 +69,6 @@ export const useDeleteChallenge = () => {
 
   return useMutation({
     mutationFn: challengeApi.delete,
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: challengeQueryKeys.lists() });
-    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: challengeQueryKeys.lists() }),
   });
 };

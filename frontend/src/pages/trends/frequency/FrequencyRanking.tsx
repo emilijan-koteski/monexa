@@ -94,16 +94,18 @@ const FrequencyRanking = () => {
   const currentStart = periodAround(period, today).periodStart;
   const comparisonQuery = usePeriodComparison(period, days.periodStart);
   const load = combineLoads(comparisonQuery);
-  const { data: comparison, isPlaceholderData } = comparisonQuery;
+  const { data: comparison, isPlaceholderData, fetchStatus } = comparisonQuery;
+  const isOffline = isPlaceholderData && fetchStatus === 'paused';
 
-  const show = (shownPeriod: BudgetPeriod, start: string | null) => {
-    setHeldHeight(resultRef.current?.offsetHeight ?? 0);
-    mergeSearchParams({ period: shownPeriod === DEFAULT_PERIOD ? null : shownPeriod, start });
+  const changePeriod = (changed: BudgetPeriod) => {
+    setHeldHeight(0);
+    mergeSearchParams({ period: changed === DEFAULT_PERIOD ? null : changed, start: null });
   };
 
   const step = (steps: number) => {
     const { periodStart } = shiftPeriod(period, days.periodStart, steps);
-    show(period, periodStart === currentStart ? null : periodStart);
+    setHeldHeight(resultRef.current?.offsetHeight ?? 0);
+    mergeSearchParams({ start: periodStart === currentStart ? null : periodStart });
   };
 
   return (
@@ -116,7 +118,7 @@ const FrequencyRanking = () => {
       <Box className="frequency-controls">
         <Box className="frequency-chips">
           {PERIODS.map((option) => (
-            <FilterChip key={option} label={t(`FREQUENCY_PERIOD_${option}`)} selected={option === period} onClick={() => show(option, null)} />
+            <FilterChip key={option} label={t(`FREQUENCY_PERIOD_${option}`)} selected={option === period} onClick={() => changePeriod(option)} />
           ))}
         </Box>
         <Box className="frequency-stepper">
@@ -134,12 +136,12 @@ const FrequencyRanking = () => {
 
       <Box
         ref={resultRef}
-        className={`frequency-result ${isPlaceholderData ? 'updating' : ''}`}
-        aria-busy={isPlaceholderData}
+        className={`frequency-result ${isPlaceholderData && !isOffline ? 'updating' : ''}`}
+        aria-busy={isPlaceholderData && !isOffline}
         style={{ minHeight: heldHeight }}
       >
-        {load.failed ? (
-          <LoadError onRetry={load.retry} />
+        {load.failed || isOffline ? (
+          <LoadError onRetry={isOffline ? comparisonQuery.refetch : load.retry} />
         ) : comparison ? (
           <FrequencyRows comparison={comparison} />
         ) : (

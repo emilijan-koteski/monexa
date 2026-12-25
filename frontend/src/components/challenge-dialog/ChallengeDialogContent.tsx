@@ -1,4 +1,3 @@
-import { Box, CircularProgress, DialogContent } from '@mui/material';
 import { BudgetPeriod } from '../../enums/BudgetPeriod';
 import { useToday } from '../../hooks/useToday';
 import { useCategories } from '../../services/categoryService';
@@ -7,7 +6,7 @@ import { useChallenges } from '../../services/challengeService';
 import type { Challenge, ChallengeRepeat, CreateChallengeRequest } from '../../types/challenges';
 import { periodAround } from '../../utils/periods';
 import { combineLoads } from '../../utils/queryLoads';
-import LoadError from '../load-error/LoadError';
+import DialogLoading from '../dialog-loading/DialogLoading';
 import ChallengeForm from './ChallengeForm';
 
 interface ChallengeDialogContentProps {
@@ -41,9 +40,7 @@ function ChallengeDialogContent({ challenge, ...formProps }: ChallengeDialogCont
       comparisons={{ [BudgetPeriod.WEEKLY]: weekQuery.data, [BudgetPeriod.MONTHLY]: monthQuery.data }}
     />
   ) : (
-    <DialogContent>
-      {load.failed ? <LoadError onRetry={load.retry} /> : <Box className="loading-container"><CircularProgress /></Box>}
-    </DialogContent>
+    <DialogLoading load={load} onCancel={formProps.onCancel} />
   );
 }
 

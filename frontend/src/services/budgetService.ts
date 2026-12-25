@@ -85,9 +85,7 @@ export const useCreateBudget = () => {
 
   return useMutation({
     mutationFn: (data: CreateBudgetRequest) => budgetApi.create(data, today),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
-    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all }),
   });
 };
 
@@ -97,9 +95,7 @@ export const useUpdateBudget = () => {
 
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: UpdateBudgetRequest }) => budgetApi.update(id, data, today),
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
-    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all }),
   });
 };
 
@@ -108,8 +104,6 @@ export const useDeleteBudget = () => {
 
   return useMutation({
     mutationFn: budgetApi.delete,
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: budgetQueryKeys.lists() });
-    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: budgetQueryKeys.lists() }),
   });
 };

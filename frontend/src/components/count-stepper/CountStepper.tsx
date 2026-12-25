@@ -1,10 +1,11 @@
 import './count-stepper.scss';
-import { type KeyboardEvent, useId } from 'react';
+import { type KeyboardEvent, type Ref, useId } from 'react';
 import { Box, FormHelperText, IconButton, InputBase, Typography } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMinus, faPlus } from '@fortawesome/free-solid-svg-icons';
 
 interface CountStepperProps {
+  inputRef?: Ref<HTMLInputElement>;
   label: string;
   unit: string;
   value: string;
@@ -22,7 +23,7 @@ const toDigits = (text: string, max: number): string =>
   text.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, String(max).length);
 
 /** Whole number that can be typed or changed one at a time. */
-const CountStepper = ({ label, unit, value, onChange, min, max, decreaseLabel, increaseLabel, errorText }: CountStepperProps) => {
+const CountStepper = ({ inputRef, label, unit, value, onChange, min, max, decreaseLabel, increaseLabel, errorText }: CountStepperProps) => {
   const id = useId();
   const count = Number(value);
 
@@ -46,6 +47,7 @@ const CountStepper = ({ label, unit, value, onChange, min, max, decreaseLabel, i
         <Box className="count-stepper-value">
           <InputBase
             id={id}
+            inputRef={inputRef}
             value={value}
             onChange={(event) => onChange(toDigits(event.target.value, max))}
             onKeyDown={handleKeyDown}

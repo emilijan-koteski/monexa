@@ -28,7 +28,7 @@ import HelpHint from '../help-hint/HelpHint';
 import PeriodToggle from '../period-toggle/PeriodToggle';
 
 const PERIODS = [BudgetPeriod.WEEKLY, BudgetPeriod.MONTHLY] as const;
-const DEFAULT_PERIOD = BudgetPeriod.MONTHLY;
+const PREFERRED_PERIODS = [BudgetPeriod.MONTHLY, BudgetPeriod.WEEKLY] as const;
 const NO_CATEGORY = 0;
 const REMINDERS_LABEL_ID = 'challenge-reminders-label';
 
@@ -66,10 +66,11 @@ function ChallengeForm({ challenge, categories, challenges, comparisons, isSavin
   };
 
   const newChallenge = (): ChallengeFormInput => {
-    const [mostFrequent] = optionsFor(DEFAULT_PERIOD);
+    const availablePeriod = PREFERRED_PERIODS.find((repeat) => optionsFor(repeat).length > 0) ?? PREFERRED_PERIODS[0];
+    const [mostFrequent] = optionsFor(availablePeriod);
     return {
       categoryId: mostFrequent?.category.id ?? NO_CATEGORY,
-      period: DEFAULT_PERIOD,
+      period: availablePeriod,
       limit: mostFrequent ? String(suggestChallengeLimit(mostFrequent)) : '',
       reminders: true,
     };
@@ -148,7 +149,7 @@ function ChallengeForm({ challenge, categories, challenges, comparisons, isSavin
             <Alert severity="info">{t(hasExpenseCategories ? `CHALLENGE_ALL_TAKEN_${period}` : 'CHALLENGE_NO_EXPENSE_CATEGORIES')}</Alert>
           )}
 
-          <PeriodToggle options={PERIODS} value={period} onChange={changePeriod} disabled={!!openedChallenge} />
+          {hasExpenseCategories && <PeriodToggle options={PERIODS} value={period} onChange={changePeriod} disabled={!!openedChallenge} />}
 
           {canChallenge && (
             <>
@@ -158,6 +159,7 @@ function ChallengeForm({ challenge, categories, challenges, comparisons, isSavin
                   control={control}
                   render={({ field }) => (
                     <CountStepper
+                      inputRef={field.ref}
                       label={t('CHALLENGE_AT_MOST')}
                       unit={t(`CHALLENGE_TIMES_PER_${period}`, { count: Number(limit) })}
                       value={field.value}

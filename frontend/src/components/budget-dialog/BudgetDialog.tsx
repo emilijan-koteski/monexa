@@ -1,5 +1,5 @@
 import './budget-dialog.scss';
-import { Box, CircularProgress, DialogContent, DialogTitle, useMediaQuery, useTheme } from '@mui/material';
+import { DialogTitle, useMediaQuery, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { useCreateBudget, useUpdateBudget } from '../../services/budgetService';
@@ -8,8 +8,8 @@ import { useSettings } from '../../services/settingService';
 import type { Budget, UpdateBudgetRequest } from '../../types/budgets';
 import { combineLoads } from '../../utils/queryLoads';
 import AppDialog from '../app-dialog/AppDialog';
+import DialogLoading from '../dialog-loading/DialogLoading';
 import HelpDialogTitle from '../help-hint/HelpDialogTitle';
-import LoadError from '../load-error/LoadError';
 import BudgetForm, { type BudgetFormData } from './BudgetForm';
 
 interface BudgetDialogProps {
@@ -75,9 +75,7 @@ function BudgetDialog({ open, onClose, budgets, budget }: BudgetDialogProps) {
           onCancel={handleClose}
         />
       ) : (
-        <DialogContent>
-          {load.failed ? <LoadError onRetry={load.retry} /> : <Box className="loading-container"><CircularProgress /></Box>}
-        </DialogContent>
+        <DialogLoading load={load} onCancel={handleClose} />
       )}
     </AppDialog>
   );
