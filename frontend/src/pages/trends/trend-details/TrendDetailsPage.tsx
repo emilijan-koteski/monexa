@@ -188,7 +188,7 @@ const TrendDetailsPage = () => {
       <Container maxWidth="md" id="trend-details-page">
         <Box className="page-header">
           {backButton}
-          <Typography variant="h5" color="text.primary" fontWeight="600" className="page-title">
+          <Typography variant="h5" component="h1" color="text.primary" fontWeight="600" className="page-title">
             {t('TRENDS')}
           </Typography>
         </Box>
@@ -217,7 +217,7 @@ const TrendDetailsPage = () => {
       <Container maxWidth="md" id="trend-details-page">
         <Box className="page-header">
           {backButton}
-          <Typography variant="h5" color="text.primary" fontWeight="600" className="page-title">
+          <Typography variant="h5" component="h1" color="text.primary" fontWeight="600" className="page-title">
             {displayName}
           </Typography>
 

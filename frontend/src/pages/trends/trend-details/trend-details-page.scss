@@ -7,7 +7,8 @@
   gap: 1.5rem;
 
   @include sm-down {
-    padding: 0;
+    gap: $phone-gutter;
+    padding-inline: 0;
   }
 
   .page-header {
@@ -16,7 +17,6 @@
     gap: 1rem;
 
     @include sm-down {
-      padding: 0 0.5rem;
       gap: 0.5rem;
     }
 
@@ -56,7 +56,7 @@
 
         &.Mui-selected {
           background-color: $color-primary-alpha-20;
-          color: $color-primary;
+          color: $color-text-primary;
           border-color: $color-primary;
 
           &:hover {
@@ -78,9 +78,6 @@
   }
 
   .report-description {
-    @include sm-down {
-      padding: 0 0.5rem;
-    }
   }
 
   .loading-container {

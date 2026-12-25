@@ -1,45 +1,37 @@
 import { Drawer, List, Box } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import { navigationItems } from '../config/navigation';
 import NavItem from './NavItem';
 import './app-drawer.scss';
 
 interface AppDrawerProps {
   isExpanded: boolean;
-  isMobile: boolean;
-  drawerWidth: number;
-  open: boolean;
-  onClose: () => void;
+  width: number;
 }
 
-const AppDrawer = ({ isExpanded, isMobile, drawerWidth, open, onClose }: AppDrawerProps) => {
+const AppDrawer = ({ isExpanded, width }: AppDrawerProps) => {
+  const { t } = useTranslation();
 
-  const drawerContent = (
-    <Box className='drawer-content'>
-      <List>
-        {navigationItems.map((item) => (
-          <NavItem key={item.id} item={item} isExpanded={isExpanded} />
-        ))}
-      </List>
-    </Box>
-  );
-
-  return  (
+  return (
     <Drawer
       id='app-drawer'
-      variant={isMobile ? 'temporary' : 'permanent'}
-      open={isMobile ? open : true}
-      keepMounted={isMobile}
-      onClose={isMobile ? onClose : undefined}
+      variant='permanent'
       slotProps={{
         paper: {
           className: 'drawer-paper',
-          style: { width: drawerWidth },
+          style: { width },
         },
       }}
     >
-      {drawerContent}
+      <Box component='nav' className='drawer-content' aria-label={t('MAIN_NAVIGATION')}>
+        <List component='div'>
+          {navigationItems.map((item) => (
+            <NavItem key={item.id} item={item} isExpanded={isExpanded} />
+          ))}
+        </List>
+      </Box>
     </Drawer>
-  )
+  );
 };
 
 export default AppDrawer;

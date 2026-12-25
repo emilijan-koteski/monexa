@@ -10,6 +10,8 @@ export interface CurrencyConfig {
   decimals?: number;
 }
 
+const NON_BREAKING_SPACE = '\u00A0';
+
 const CURRENCY_CONFIGS: Record<string, CurrencyConfig> = {
   [Currency.USD]: { symbol: '$', position: 'before' },
   [Currency.EUR]: { symbol: '€', position: 'after' },
@@ -30,7 +32,7 @@ export function getCurrencySymbol(currency: string): string {
   return CURRENCY_CONFIGS[currency]?.symbol || currency;
 }
 
-/** Format an amount with its currency symbol in the correct position and thousand separators. */
+/** Format an amount with thousand separators and its currency symbol, which never wraps onto a line of its own. */
 export function formatCurrencyAmount(
   amount: number | string,
   currency: string,
@@ -42,13 +44,13 @@ export function formatCurrencyAmount(
   const formattedAmount = formatAmount(fixedAmount);
 
   if (!config) {
-    return `${formattedAmount} ${currency}`;
+    return `${formattedAmount}${NON_BREAKING_SPACE}${currency}`;
   }
 
   if (config.position === 'before') {
     return `${config.symbol}${formattedAmount}`;
   } else {
-    return `${formattedAmount} ${config.symbol}`;
+    return `${formattedAmount}${NON_BREAKING_SPACE}${config.symbol}`;
   }
 }
 

@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   REDIRECT_AFTER_LEGAL: 'redirectAfterLegal',
   RETURN_TO: 'returnTo',
   RELOADED_FOR_MISSING_PAGE: 'reloadedForMissingPage',
+  SCROLL_POSITIONS: 'scrollPositions',
 } as const;
 
 export const localStorageUtils = {
@@ -65,5 +66,12 @@ export const sessionStorageUtils = {
   },
   clearReloadedForMissingPage: (): void => {
     sessionStorage.removeItem(STORAGE_KEYS.RELOADED_FOR_MISSING_PAGE);
+  },
+
+  setScrollPositions: (positions: (number | null)[]): void => {
+    sessionStorage.setItem(STORAGE_KEYS.SCROLL_POSITIONS, JSON.stringify(positions));
+  },
+  getScrollPositions: (): (number | null)[] => {
+    return JSON.parse(sessionStorage.getItem(STORAGE_KEYS.SCROLL_POSITIONS) ?? '[]');
   },
 };

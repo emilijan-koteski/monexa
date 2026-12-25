@@ -147,6 +147,7 @@ function GroupDetailsPage() {
       <Container maxWidth="md" id="group-details-page">
         <EmptyState
           title={isGroupError(error, NOT_FOUND) ? t('GROUP_NOT_FOUND') : t('GROUPS_LOAD_ERROR')}
+          titleComponent="h1"
           actions={<Button variant="outlined" onClick={() => navigate('/groups')}>{t('GROUP_GO_TO_GROUPS')}</Button>}
         />
       </Container>
@@ -299,7 +300,7 @@ function GroupDetailsPage() {
           <FontAwesomeIcon icon={groupIcon(group.icon)} />
         </Box>
         <Box className="group-heading">
-          <Typography variant="h5" className="page-title">{group.name}</Typography>
+          <Typography variant="h5" component="h1" className="page-title">{group.name}</Typography>
           <Typography variant="body2" className="muted">
             {[dates, t('GROUP_PEOPLE_COUNT', { count: group.members.length }), currency].filter(Boolean).join(' · ')}
           </Typography>
@@ -343,7 +344,7 @@ function GroupDetailsPage() {
             />
           )}
           <Box className="hero-actions">
-            <Button variant="contained" onClick={() => setParams({ tab: 'balances' })} className="accessible-primary">{t('GROUP_SETTLE_UP')}</Button>
+            <Button variant="contained" onClick={() => setParams({ tab: 'balances' })}>{t('GROUP_SETTLE_UP')}</Button>
             <Button variant="outlined" onClick={() => setSyncOpen(true)} startIcon={<FontAwesomeIcon icon={faSliders} />}>
               {group.me.syncEnabled ? t('GROUP_MY_RECORDS_ON') : t('GROUP_MY_RECORDS_OFF')}
             </Button>

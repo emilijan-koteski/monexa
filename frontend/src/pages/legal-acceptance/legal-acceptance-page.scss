@@ -150,12 +150,12 @@
     }
 
     a {
-      color: $color-secondary;
+      color: $color-text-link;
       text-decoration: none;
       transition: color $transition-normal;
 
       &:hover {
-        color: $color-secondary-hover;
+        color: $color-text-primary;
         text-decoration: underline;
       }
     }

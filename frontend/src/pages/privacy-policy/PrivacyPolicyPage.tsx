@@ -37,7 +37,7 @@ const PrivacyPolicyPage = () => {
         <Paper className="document-paper">
           <Stack className="document-header">
             <Stack className="header-text">
-              <Typography variant="h4" fontWeight={600} className="document-title">
+              <Typography variant="h4" component="h1" fontWeight={600} className="document-title">
                 {getLocalizedTitle(document, i18n.language)}
               </Typography>
               <Typography variant="body2" color="text.secondary">

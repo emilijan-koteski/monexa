@@ -9,6 +9,10 @@ export type NavigationItem = {
   children?: NavigationItem[];
 };
 
+/** Tells whether a path is the given section or a screen inside it. */
+export const isWithinSection = (pathname: string, section?: string): boolean =>
+  section !== undefined && (pathname === section || pathname.startsWith(`${section}/`));
+
 export const navigationItems: NavigationItem[] = [
   {
     id: 'home',

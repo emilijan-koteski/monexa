@@ -1,9 +1,10 @@
-import { Chip, Stack, Typography } from '@mui/material';
+import { Stack, Typography } from '@mui/material';
 import { format } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import type { Group, GroupExpense, GroupMember } from '../../../types/groups';
 import { fromApiDay } from '../../../utils/date';
 import { dateLocale } from '../../../utils/groups';
+import FilterChip from '../../../components/filter-chip/FilterChip';
 import GroupExpenseItem from '../../../components/group-expense-item/GroupExpenseItem';
 import EmptyState from '../../../components/empty-state/EmptyState';
 
@@ -43,13 +44,11 @@ function ExpensesTab({ group, expenses, members, filter, onFilterChange, onOpen 
     <Stack gap={2} className="expenses-tab">
       <Stack direction="row" gap={1} className="filter-row">
         {filters.map((item) => (
-          <Chip
+          <FilterChip
             key={item.key}
             label={item.label}
+            selected={filter === item.key}
             onClick={() => onFilterChange(item.key)}
-            color={filter === item.key ? 'secondary' : 'default'}
-            variant={filter === item.key ? 'filled' : 'outlined'}
-            aria-pressed={filter === item.key}
           />
         ))}
       </Stack>
@@ -60,7 +59,7 @@ function ExpensesTab({ group, expenses, members, filter, onFilterChange, onOpen 
       ) : (
         Array.from(days.entries()).map(([day, items]) => (
           <Stack key={day} gap={1}>
-            <Typography variant="overline" className="day-label">{format(fromApiDay(day), 'EEE, d MMM', { locale })}</Typography>
+            <Typography variant="overline" component="h2" className="day-label">{format(fromApiDay(day), 'EEE, d MMM', { locale })}</Typography>
             {items.map((expense) => (
               <GroupExpenseItem key={expense.id} expense={expense} members={members} meId={meId} baseCurrency={group.baseCurrency} onOpen={onOpen} />
             ))}

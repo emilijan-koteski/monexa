@@ -77,6 +77,16 @@ Strict one-directional layering: **handler → service → GORM model**. Do not 
 - **The current day** in a component comes from `useToday`, not from a `new Date()` that is only read once: the installed app stays open for days.
 - **Content-Security-Policy** is set in [frontend/nginx.conf](frontend/nginx.conf) and is not active in `npm run dev`. Loading anything from another origin needs a change there.
 - **Icon-only buttons** need an `aria-label` from the locale files.
+- **Headings** are declared, not implied: a `Typography` variant only sets the size and renders a `<p>`. Give each page one `component="h1"` and its sections `component="h2"`; dialog titles are already `h2`.
+- **Tap targets** are at least 44px on touch devices. The theme does this for MUI controls; for a small custom control use the `touch-area` mixin ([frontend/src/styles/_variables.scss](frontend/src/styles/_variables.scss)), which enlarges the tappable area without changing the look.
+- **Landmarks** come from the layout: put a page's route under `AppLayout`, or under `StandaloneLayout` when it has no app header, so its content sits in `<main>`.
+- **Filters** that people tap to select use `FilterChip`, which sets the colour, the size and `aria-pressed`.
+- **Text on phones** is smaller through the root font size in `src/theme/theme.ts` (13px below 600px), so write font sizes in `rem`, and no smaller than `0.7rem`, which is 9px there. Form fields stay at 16px, because Safari on iPhone zooms the page for anything smaller. Give gaps that keep tap targets apart in `px`.
+- **Spacing on phones** comes from `$phone-gutter` (16px, page and dialog edges and the gap between sections) and `$phone-card-padding` in [frontend/src/styles/_variables.scss](frontend/src/styles/_variables.scss); `theme.ts` sets the same for MUI cards, dialogs and 48px form fields. Pages set `padding-inline: 0` below 600px, because MUI's `Container` adds its own gutter.
+- **Help texts** that explain a title, an option or a field go in a `HelpHint` beside it (`HelpDialogTitle` for a dialog title), not in a line below. Keep on screen what people need before they act: warnings, errors, results and what they consent to.
+- **Amounts** come from `formatCurrencyAmount` / `formatRecordAmount`, which join the currency with a non-breaking space. In a tight row, let what is beside the amount wrap to its own line (`flex-wrap: wrap` with `flex: 1 1 min-content` on the text).
+- **Scroll positions** belong to `src/navigation/scrollMemory.ts`: a new screen starts at the top and Back returns to where it was left. Do not add `window.scrollTo` for navigation.
+- **Main sections** are listed in `src/config/navigation.ts` and shown as a bottom bar below 600px and as the drawer above. Open them with `openSection` from `useAppNavigation`, so history does not stack.
 - Conventions: one folder per component/page with a co-located `.scss`; forms use `react-hook-form` + `zod`; i18n via `i18next` with `src/locales/{en,mk}.json`; shared enums in `src/enums/`, types in `src/types/`.
 
 ## MCP server architecture

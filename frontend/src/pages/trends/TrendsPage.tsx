@@ -1,12 +1,13 @@
 import './trends-page.scss';
 import { useState } from 'react';
-import { Box, Button, Chip, CircularProgress, Container, MenuItem, Select, Stack, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, Container, MenuItem, Select, Stack, Typography } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { toast } from 'react-toastify';
 import { useTrendReports, useCreateTrendReport } from '../../services/trendReportService';
+import FilterChip from '../../components/filter-chip/FilterChip';
 import TrendReportDialog, { type TrendReportFormData } from '../../components/trend-report-dialog/TrendReportDialog';
 import ReportCard from '../../components/report-card/ReportCard';
 import { getReportDisplayName } from './utils/getReportDisplayName';
@@ -88,7 +89,7 @@ const TrendsPage = () => {
     <>
       <Container maxWidth="md" id="trends-page">
         <Box className="page-header">
-          <Typography variant="h5" color="text.primary" fontWeight="600" className="page-title">
+          <Typography variant="h5" component="h1" color="text.primary" fontWeight="600" className="page-title">
             {t('TRENDS')}
           </Typography>
           <Button
@@ -103,19 +104,19 @@ const TrendsPage = () => {
         </Box>
 
         <Box className="year-filter">
-          <Chip
+          <FilterChip
             label={t('THIS_YEAR')}
-            color={yearPreset === YearPreset.THIS_YEAR ? 'primary' : 'default'}
+            selected={yearPreset === YearPreset.THIS_YEAR}
             onClick={() => handlePresetChange(YearPreset.THIS_YEAR)}
           />
-          <Chip
+          <FilterChip
             label={t('LAST_YEAR')}
-            color={yearPreset === YearPreset.LAST_YEAR ? 'primary' : 'default'}
+            selected={yearPreset === YearPreset.LAST_YEAR}
             onClick={() => handlePresetChange(YearPreset.LAST_YEAR)}
           />
-          <Chip
+          <FilterChip
             label={t('CUSTOM')}
-            color={yearPreset === YearPreset.CUSTOM ? 'primary' : 'default'}
+            selected={yearPreset === YearPreset.CUSTOM}
             onClick={() => handlePresetChange(YearPreset.CUSTOM)}
           />
           {yearPreset === YearPreset.CUSTOM && (
@@ -124,6 +125,7 @@ const TrendsPage = () => {
               onChange={(e) => handleCustomYearChange(Number(e.target.value))}
               size="small"
               className="year-select"
+              inputProps={{ 'aria-label': t('YEAR') }}
             >
               {getYearOptions(currentYear).map((y) => (
                 <MenuItem key={y} value={y}>
@@ -141,7 +143,7 @@ const TrendsPage = () => {
         ) : isLoadingError ? (
           <LoadError onRetry={refetch} />
         ) : sortedReports.length > 0 ? (
-          <Stack gap={2} className="reports-list">
+          <Stack gap={{ xs: 1, sm: 2 }} className="reports-list">
             {sortedReports.map((report) => (
               <ReportCard key={report.id} report={report} year={activeYear} yearPreset={yearPreset} />
             ))}

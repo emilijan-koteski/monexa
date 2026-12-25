@@ -152,7 +152,7 @@ const RecurringExpensesPage = () => {
           <IconButton color="primary" onClick={handleBack} className="back-button" aria-label={t('BACK')}>
             <FontAwesomeIcon icon={faArrowLeft} />
           </IconButton>
-          <Typography variant="h5" color="text.primary" fontWeight="600" className="page-title">
+          <Typography variant="h5" component="h1" color="text.primary" fontWeight="600" className="page-title">
             {t('RECURRING_EXPENSES')}
           </Typography>
           <Button
@@ -173,7 +173,7 @@ const RecurringExpensesPage = () => {
         ) : load.failed ? (
           <LoadError onRetry={load.retry} />
         ) : recurringExpenses && recurringExpenses.length > 0 ? (
-          <Stack gap={1.5} className="recurring-list">
+          <Stack gap={{ xs: 1, sm: 1.5 }} className="recurring-list">
             {recurringExpenses.map((recurringExpense) => {
               const categoryDetails = getCategoryDetails(recurringExpense.categoryId);
               return (

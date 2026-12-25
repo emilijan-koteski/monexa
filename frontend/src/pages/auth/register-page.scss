@@ -27,7 +27,7 @@
     backdrop-filter: blur(10px);
 
     @include sm-down {
-      padding: 2rem;
+      padding: 20px;
     }
   }
 
@@ -55,8 +55,8 @@
 
   .register-button {
     @include gradient-button(
-      $gradient-primary,
-      $gradient-primary-hover,
+      $gradient-button,
+      $gradient-button-hover,
       $shadow-primary,
       $shadow-primary-hover,
       $gradient-disabled
@@ -67,13 +67,15 @@
     text-align: center;
 
     a {
-      color: $color-secondary;
+      @include touch-area;
+
+      color: $color-text-link;
       text-decoration: none;
       font-weight: 600;
       transition: color $transition-normal;
 
       &:hover {
-        color: $color-secondary-hover;
+        color: $color-text-primary;
         text-decoration: underline;
       }
     }

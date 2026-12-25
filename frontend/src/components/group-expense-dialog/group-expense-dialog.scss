@@ -20,6 +20,10 @@
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
+
+    @include sm-down {
+      gap: 10px;
+    }
   }
 
   .section-label {
@@ -36,6 +40,10 @@
 
       input {
         font-size: 1.6rem;
+
+        @include sm-down {
+          padding-block: calc((48px - 1.4375em) / 2);
+        }
       }
     }
 
@@ -81,7 +89,8 @@
     display: flex;
     gap: 8px;
     overflow-x: auto;
-    padding-bottom: 4px;
+    margin-top: -2px;
+    padding: 2px 0 4px;
 
     .category-chip {
       flex-shrink: 0;
@@ -198,10 +207,6 @@
     }
   }
 
-  .split-hint {
-    color: $color-text-muted;
-  }
-
   .date-note {
     gap: 1rem;
   }
@@ -220,10 +225,6 @@
       display: flex;
       justify-content: flex-end;
       gap: 8px;
-    }
-
-    .submit-button {
-      background-color: $color-primary-accessible;
     }
   }
 }

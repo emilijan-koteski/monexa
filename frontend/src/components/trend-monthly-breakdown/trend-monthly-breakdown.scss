@@ -56,7 +56,7 @@
     }
 
     @include sm-down {
-      padding: 0.625rem 0.75rem;
+      padding: 8px $phone-card-inset;
     }
 
     .detail-item-left {
@@ -89,7 +89,7 @@
         }
 
         &.bad {
-          color: $color-error;
+          color: $color-text-error;
         }
 
         &.neutral {

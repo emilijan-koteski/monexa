@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Button, DialogActions, DialogContent, DialogTitle, TextField, Typography } from '@mui/material';
+import { Button, DialogActions, DialogContent, TextField } from '@mui/material';
 import AppDialog from '../app-dialog/AppDialog';
+import HelpDialogTitle from '../help-hint/HelpDialogTitle';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { formatInviteInput } from '../../utils/groups';
@@ -32,10 +33,9 @@ function JoinCodeDialog({ open, onClose }: JoinCodeDialogProps) {
 
   return (
     <AppDialog open={open} onClose={onClose} maxWidth="xs" fullWidth id="join-code-dialog">
-      <DialogTitle>{t('GROUP_JOIN_WITH_CODE')}</DialogTitle>
+      <HelpDialogTitle title={t('GROUP_JOIN_WITH_CODE')} help={t('GROUP_JOIN_CODE_HINT')} />
       <DialogContent>
         <form id="join-code-form" onSubmit={submit}>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>{t('GROUP_JOIN_CODE_HINT')}</Typography>
           <TextField
             value={code}
             onChange={(event) => setCode(formatInviteInput(event.target.value))}

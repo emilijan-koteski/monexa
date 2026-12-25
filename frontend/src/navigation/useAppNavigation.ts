@@ -1,8 +1,9 @@
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router';
+import { isWithinSection } from '../config/navigation';
 import { HOME_PATH, currentIndex, findEntryBelow, markTraversal } from './appHistory';
 
-/** Back navigation that matches the phone's back gesture: one screen back while there is one, else the given parent. */
+/** App navigation that keeps the phone's back gesture predictable: screens are popped rather than stacked twice. */
 export function useAppNavigation() {
   const navigate = useNavigate();
 
@@ -27,5 +28,18 @@ export function useAppNavigation() {
 
   const goHome = useCallback(() => goBackTo(HOME_PATH), [goBackTo]);
 
-  return { goBack, goBackTo, goHome };
+  const openSection = useCallback((path: string) => {
+    const { pathname } = window.location;
+    if (path === HOME_PATH) {
+      goHome();
+    } else if (pathname === path) {
+      navigate(path, { replace: true });
+    } else if (isWithinSection(pathname, path)) {
+      goBackTo(path);
+    } else {
+      navigate(path);
+    }
+  }, [navigate, goBackTo, goHome]);
+
+  return { goBack, goBackTo, goHome, openSection };
 }

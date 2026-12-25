@@ -14,11 +14,11 @@
     }
 
     &.active {
-      background-color: $color-primary;
+      background-color: $color-primary-accessible;
       color: $color-text-primary;
 
       &:hover {
-        background-color: $color-primary-hover;
+        background-color: $color-primary-dark;
       }
 
       .nav-item-icon {
@@ -101,7 +101,7 @@
     }
 
     &.active {
-      background-color: $color-primary;
+      background-color: $color-primary-accessible;
       color: $color-text-primary;
 
       .menu-item-icon {

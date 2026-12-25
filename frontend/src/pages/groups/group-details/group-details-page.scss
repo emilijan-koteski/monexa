@@ -5,11 +5,11 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  padding-bottom: 6rem;
+  padding-bottom: $fab-clearance;
 
   @include sm-down {
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
+    gap: $phone-gutter;
+    padding-inline: 0;
   }
 
   .loading-container {
@@ -81,14 +81,19 @@
     flex-direction: column;
     gap: 0.6rem;
 
+    @include sm-down {
+      padding: $phone-card-padding;
+    }
+
     .hero-top {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
+      column-gap: 8px;
     }
 
     .hero-amount {
+      margin-left: auto;
       font-size: 1.7rem;
       font-weight: 700;
     }
@@ -116,10 +121,6 @@
     }
   }
 
-  .accessible-primary {
-    background-color: $color-primary-accessible;
-  }
-
   .group-tabs {
     border-bottom: 1px solid $color-border;
 
@@ -130,6 +131,7 @@
       text-transform: none;
       font-size: 0.95rem;
       color: $color-text-muted;
+      opacity: 1;
 
       &.Mui-selected {
         color: $color-text-primary;
@@ -138,13 +140,9 @@
   }
 
   .filter-row {
+    margin: -2px 0;
+    padding: 2px 0;
     overflow-x: auto;
-
-    .MuiChip-root {
-      height: 40px;
-      border-radius: 20px;
-      flex-shrink: 0;
-    }
   }
 
   .day-label {
@@ -160,19 +158,25 @@
 
   .transfer-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     padding: 10px 12px;
     border-radius: $border-radius-md;
 
+    @include sm-down {
+      padding: $phone-card-padding;
+    }
+
     .transfer-text {
-      flex: 1;
+      flex: 1 1 min-content;
       min-width: 0;
       padding-left: 4px;
     }
 
     .MuiButton-root {
-      min-height: 40px;
+      min-height: $touch-target;
+      margin-left: auto;
     }
   }
 
@@ -213,6 +217,10 @@
     text-align: center;
     color: $color-owed;
     border-radius: $border-radius-md;
+
+    @include sm-down {
+      padding: $phone-card-padding;
+    }
   }
 
   .pending-note {
@@ -237,13 +245,14 @@
   .everyone-line,
   .stat-line {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
   }
 
   .everyone-name,
   .stat-name {
-    flex: 1;
+    flex: 1 1 min-content;
   }
 
   .everyone-amount {
@@ -283,6 +292,10 @@
     border: 1px solid $color-border;
     background-color: $color-background-lighter;
 
+    @include sm-down {
+      padding: $phone-card-padding;
+    }
+
     .between-text {
       flex: 1;
     }
@@ -293,11 +306,15 @@
   }
 
   .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    $gap: 10px;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: $gap;
 
     .kpi {
+      flex: 1 1 calc((100% - #{$gap}) / 2);
+      min-width: min-content;
       padding: 14px;
       border-radius: $border-radius-md;
       display: flex;
@@ -436,12 +453,11 @@
     right: 24px;
     width: 60px;
     height: 60px;
-    background-color: $color-primary-accessible;
     box-shadow: 0 10px 24px $shadow-dark;
     z-index: 10;
 
     @include sm-down {
-      bottom: 16px;
+      bottom: calc(16px + #{$bottom-nav-height});
       right: 16px;
     }
   }

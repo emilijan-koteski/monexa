@@ -7,17 +7,14 @@
   gap: 1.5rem;
 
   @include sm-down {
-    padding: 0;
+    gap: $phone-gutter;
+    padding-inline: 0;
   }
 
   .page-header {
     display: flex;
     align-items: center;
     gap: 1rem;
-
-    @include sm-down {
-      padding: 0 0.5rem;
-    }
 
     .back-button {
       background-color: transparent;
@@ -63,7 +60,7 @@
         }
 
         @include sm-down {
-          padding: 1rem;
+          padding: $phone-card-padding;
         }
 
         .settings-icon {
@@ -102,11 +99,11 @@
 
           &.danger {
             .MuiListItemText-primary {
-              color: $color-error;
+              color: $color-text-error;
             }
 
             .MuiListItemText-secondary {
-              color: $color-error-alpha-50;
+              color: $color-text-error;
             }
           }
         }

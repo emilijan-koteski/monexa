@@ -13,11 +13,12 @@
 
   .summary-content {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1rem;
+    gap: 0.25rem 1rem;
 
     .summary-label {
+      flex: 1 1 min-content;
       font-weight: 500;
       color: $color-text-secondary;
       text-transform: uppercase;
@@ -25,11 +26,12 @@
     }
 
     .summary-amount {
+      margin-left: auto;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
 
       &.expense {
-        color: $color-error;
+        color: $color-text-error;
       }
 
       &.income {

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { Group, GroupBalances, GroupMember, GroupTransfer } from '../../../types/groups';
 import { formatCurrencyAmount } from '../../../utils/currency';
 import { explainSimplified, simplifyChangesPayments } from '../../../utils/groups';
+import HelpHint from '../../../components/help-hint/HelpHint';
 import MemberAvatar from '../../../components/member-avatar/MemberAvatar';
 import type { SettlementPreset } from '../../../components/settlement-dialog/SettlementDialog';
 
@@ -55,17 +56,21 @@ function BalancesTab({ group, balances, members, onMarkPaid, onOpenLedger, onRec
     : null;
 
   return (
-    <Stack gap={3} className="balances-tab">
+    <Stack gap={{ xs: 2, sm: 3 }} className="balances-tab">
       <Stack gap={1}>
         <Box className="section-header">
-          <Typography variant="overline" className="muted">{t('GROUP_SUGGESTED_PAYMENTS')}</Typography>
+          <Box className="with-help">
+            <Typography variant="overline" component="h2" className="muted">{t('GROUP_SUGGESTED_PAYMENTS')}</Typography>
+            <HelpHint about={t('GROUP_SUGGESTED_PAYMENTS')}>
+              {group.simplifyDebts ? t('GROUP_SIMPLIFY_ON_HINT') : t('GROUP_SIMPLIFY_OFF_HINT')}
+            </HelpHint>
+          </Box>
           <FormControlLabel
             control={<Switch checked={group.simplifyDebts} onChange={(event) => onToggleSimplify(event.target.checked)} color="secondary" />}
             label={t('GROUP_SIMPLIFY')}
             labelPlacement="start"
           />
         </Box>
-        <Typography variant="caption" className="muted">{group.simplifyDebts ? t('GROUP_SIMPLIFY_ON_HINT') : t('GROUP_SIMPLIFY_OFF_HINT')}</Typography>
         {balances.suggested.length === 0 ? (
           <Paper className="settled-card"><Typography>{t('GROUP_EVERYONE_SETTLED')}</Typography></Paper>
         ) : (
@@ -137,7 +142,7 @@ function BalancesTab({ group, balances, members, onMarkPaid, onOpenLedger, onRec
       </Stack>
 
       <Stack gap={1}>
-        <Typography variant="overline" className="muted">{t('GROUP_EVERYONE')}</Typography>
+        <Typography variant="overline" component="h2" className="muted">{t('GROUP_EVERYONE')}</Typography>
         <Paper className="everyone-card">
           {balances.members.map((entry) => {
             const member = members.get(entry.memberId);
@@ -163,7 +168,7 @@ function BalancesTab({ group, balances, members, onMarkPaid, onOpenLedger, onRec
       </Stack>
 
       <Stack gap={1}>
-        <Typography variant="overline" className="muted">{t('GROUP_BETWEEN_YOU_AND')}</Typography>
+        <Typography variant="overline" component="h2" className="muted">{t('GROUP_BETWEEN_YOU_AND')}</Typography>
         {balances.withMe.map((pair) => {
           const member = members.get(pair.memberId);
           return (

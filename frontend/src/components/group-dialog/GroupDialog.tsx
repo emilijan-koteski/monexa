@@ -17,6 +17,7 @@ import {
   useTheme,
 } from '@mui/material';
 import AppDialog from '../app-dialog/AppDialog';
+import HelpHint from '../help-hint/HelpHint';
 import { alpha } from '@mui/material/styles';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -76,6 +77,7 @@ function GroupDialog({ open, onClose, group, onCreated }: GroupDialogProps) {
   const [guestDraft, setGuestDraft] = useState('');
   const [created, setCreated] = useState<Group | null>(null);
   const isEdit = !!group;
+  const isCurrencyLocked = isEdit && !!group?.hasActivity;
   const isSaving = createGroup.isPending || updateGroup.isPending;
 
   const { control, handleSubmit, reset, formState: { errors } } = useForm<GroupFormInput>({
@@ -245,19 +247,22 @@ function GroupDialog({ open, onClose, group, onCreated }: GroupDialogProps) {
             name="baseCurrency"
             control={control}
             render={({ field }) => (
-              <TextField
-                {...field}
-                select
-                label={t('GROUP_CURRENCY')}
-                fullWidth
-                disabled={isEdit && group?.hasActivity}
-                helperText={isEdit && group?.hasActivity ? t('GROUP_ERROR_CURRENCY_LOCKED') : t('GROUP_CURRENCY_HINT')}
-                className="form-field"
-              >
-                {Object.values(Currency).map((currency) => (
-                  <MenuItem key={currency} value={currency}>{currency} · {t(`CURRENCY_${currency}`)}</MenuItem>
-                ))}
-              </TextField>
+              <Box className="with-help">
+                <TextField
+                  {...field}
+                  select
+                  label={t('GROUP_CURRENCY')}
+                  fullWidth
+                  disabled={isCurrencyLocked}
+                  helperText={isCurrencyLocked ? t('GROUP_ERROR_CURRENCY_LOCKED') : ''}
+                  className="form-field"
+                >
+                  {Object.values(Currency).map((currency) => (
+                    <MenuItem key={currency} value={currency}>{currency} · {t(`CURRENCY_${currency}`)}</MenuItem>
+                  ))}
+                </TextField>
+                {!isCurrencyLocked && <HelpHint about={t('GROUP_CURRENCY')}>{t('GROUP_CURRENCY_HINT')}</HelpHint>}
+              </Box>
             )}
           />
 
@@ -298,7 +303,10 @@ function GroupDialog({ open, onClose, group, onCreated }: GroupDialogProps) {
 
           {!isEdit && (
             <>
-              <Typography variant="overline" className="field-label">{t('GROUP_PEOPLE')}</Typography>
+              <Box className="with-help">
+                <Typography variant="overline" className="field-label">{t('GROUP_PEOPLE')}</Typography>
+                <HelpHint about={t('GROUP_PEOPLE')}>{t('GROUP_PEOPLE_HINT')}</HelpHint>
+              </Box>
               <Box className="guest-chips">
                 <Chip label={t('GROUP_YOU')} className="guest-chip me" />
                 {guestNames.map((name) => (
@@ -323,7 +331,6 @@ function GroupDialog({ open, onClose, group, onCreated }: GroupDialogProps) {
                   {t('GROUP_ADD')}
                 </Button>
               </Box>
-              <Typography variant="caption" className="guest-hint">{t('GROUP_PEOPLE_HINT')}</Typography>
             </>
           )}
         </form>

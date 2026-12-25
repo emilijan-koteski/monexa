@@ -1,7 +1,10 @@
 @use '../../styles/colors' as *;
 @use '../../styles/variables' as *;
 
+$side-by-side-min-width: 300px;
+
 #recurring-expense-item {
+  container-type: inline-size;
   background-color: $color-background-lighter;
   border: 1px solid $color-border;
   border-radius: $border-radius-md;
@@ -14,10 +17,6 @@
     box-shadow: 0 4px 12px $shadow-dark;
   }
 
-  &.inactive {
-    opacity: 0.6;
-  }
-
   .category-indicator {
     position: absolute;
     left: 0;
@@ -28,20 +27,35 @@
 
   .recurring-content {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
     padding: 16px 16px 16px 20px;
     gap: 12px;
 
     @include sm-down {
-      padding: 14px 12px 14px 18px;
+      padding: $phone-card-padding;
+      padding-left: calc(4px + #{$phone-card-inset});
     }
 
     .recurring-info {
-      flex: 1;
+      flex: 1 1 100%;
       min-width: 0;
 
+      @container (min-width: #{$side-by-side-min-width}) {
+        flex-basis: min-content;
+      }
+
+      .recurring-header,
+      .recurring-tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 8px;
+      }
+
       .recurring-header {
+        width: 0;
+        min-width: 100%;
         margin-bottom: 4px;
 
         .frequency-chip {
@@ -82,7 +96,7 @@
         }
 
         &.expense {
-          color: $color-error;
+          color: $color-text-error;
         }
 
         &.income {
@@ -102,9 +116,24 @@
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
+      margin-left: auto;
 
       @include sm-down {
-        gap: 4px;
+        gap: 6px;
+      }
+    }
+  }
+
+  &.inactive {
+    .category-indicator {
+      opacity: 0.4;
+    }
+
+    .recurring-content .recurring-info {
+      .recurring-name,
+      .recurring-amount,
+      .frequency-chip {
+        color: $color-text-secondary;
       }
     }
   }

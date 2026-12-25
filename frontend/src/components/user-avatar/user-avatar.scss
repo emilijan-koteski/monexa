@@ -3,10 +3,12 @@
 
 #user-avatar {
   .avatar-container {
+    @include touch-area;
+
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    cursor: pointer;
+    border-radius: $border-radius-xl;
 
     &:hover .avatar {
       box-shadow: 0 0 0 2px $color-primary;
@@ -22,7 +24,7 @@
     width: 36px;
     height: 36px;
     font-size: 1rem;
-    background: $color-secondary;
+    background: $color-secondary-accessible;
     transition: box-shadow $transition-fast;
     color: $color-text-primary;
   }
@@ -51,7 +53,7 @@
     }
 
     &.active {
-      background-color: $color-secondary;
+      background-color: $color-secondary-accessible;
       color: $color-text-primary;
 
       &:hover {

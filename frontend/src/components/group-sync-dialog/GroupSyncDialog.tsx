@@ -6,7 +6,6 @@ import {
   CircularProgress,
   DialogActions,
   DialogContent,
-  DialogTitle,
   FormControlLabel,
   MenuItem,
   Radio,
@@ -19,6 +18,8 @@ import {
   useTheme,
 } from '@mui/material';
 import AppDialog from '../app-dialog/AppDialog';
+import HelpDialogTitle from '../help-hint/HelpDialogTitle';
+import HelpHint from '../help-hint/HelpHint';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import type { Group } from '../../types/groups';
@@ -96,7 +97,16 @@ function GroupSyncDialog({ open, onClose, group }: GroupSyncDialogProps) {
 
   return (
     <AppDialog open={open} onClose={() => !updateMe.isPending && onClose()} maxWidth="sm" fullWidth fullScreen={isMobile} id="group-sync-dialog">
-      <DialogTitle>{t('GROUP_SYNC_TITLE')}</DialogTitle>
+      <HelpDialogTitle
+        title={t('GROUP_SYNC_TITLE')}
+        help={
+          <>
+            <p>{t('GROUP_SYNC_EXAMPLE', example)}</p>
+            <p>{t('GROUP_SYNC_NOT_SPENDING')}</p>
+            <p>{t('GROUP_SYNC_LOCKED_FIELDS')}</p>
+          </>
+        }
+      />
       <DialogContent>
         <Stack gap={2} sx={{ pt: 1 }}>
           <FormControlLabel
@@ -112,18 +122,23 @@ function GroupSyncDialog({ open, onClose, group }: GroupSyncDialogProps) {
           {enabled && load.failed && <LoadError onRetry={load.retry} />}
           {enabled && !load.failed && (
             <>
-              <TextField
-                select
-                label={t('GROUP_SYNC_CATEGORY')}
-                value={categoryId}
-                onChange={(event) => setCategoryId(Number(event.target.value))}
-                helperText={expenseCategories.length === 0 ? t('GROUP_SYNC_NO_CATEGORY') : t('GROUP_SYNC_CATEGORY_HINT')}
-                fullWidth
-              >
-                {expenseCategories.map((category) => (
-                  <MenuItem key={category.id} value={category.id}>{category.name}</MenuItem>
-                ))}
-              </TextField>
+              <Box className="with-help">
+                <TextField
+                  select
+                  label={t('GROUP_SYNC_CATEGORY')}
+                  value={categoryId}
+                  onChange={(event) => setCategoryId(Number(event.target.value))}
+                  helperText={expenseCategories.length === 0 ? t('GROUP_SYNC_NO_CATEGORY') : ''}
+                  fullWidth
+                >
+                  {expenseCategories.map((category) => (
+                    <MenuItem key={category.id} value={category.id}>{category.name}</MenuItem>
+                  ))}
+                </TextField>
+                {expenseCategories.length > 0 && (
+                  <HelpHint about={t('GROUP_SYNC_CATEGORY')}>{t('GROUP_SYNC_CATEGORY_HINT')}</HelpHint>
+                )}
+              </Box>
               <TextField
                 select
                 label={t('PAYMENT_METHOD')}
@@ -146,12 +161,6 @@ function GroupSyncDialog({ open, onClose, group }: GroupSyncDialogProps) {
               </RadioGroup>
             </Alert>
           )}
-          <Box sx={{ p: 2, borderRadius: 2, bgcolor: 'background.default' }}>
-            <Typography variant="overline" color="text.secondary">{t('GROUP_SYNC_HOW')}</Typography>
-            <Typography variant="body2" sx={{ mb: 1 }}>{t('GROUP_SYNC_EXAMPLE', example)}</Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{t('GROUP_SYNC_NOT_SPENDING')}</Typography>
-            <Typography variant="body2" color="text.secondary">{t('GROUP_SYNC_LOCKED_FIELDS')}</Typography>
-          </Box>
         </Stack>
       </DialogContent>
       <DialogActions className="dialog-actions">

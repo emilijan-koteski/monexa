@@ -7,7 +7,8 @@
   gap: 1.5rem;
 
   @include sm-down {
-    padding: 0;
+    gap: $phone-gutter;
+    padding-inline: 0;
   }
 
   .settings-header {
@@ -15,8 +16,7 @@
     .settings-title {
 
       @include sm-down {
-        font-size: 1.75rem;
-        padding: 0 1rem;
+        font-size: 1.5rem;
       }
     }
   }
@@ -31,7 +31,7 @@
       padding: 0 0.5rem;
 
       @include sm-down {
-        padding: 0 1rem;
+        padding: 0;
       }
     }
 
@@ -60,7 +60,7 @@
           }
 
           @include sm-down {
-            padding: 1rem;
+            padding: $phone-card-padding;
           }
 
           .settings-icon {

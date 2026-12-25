@@ -2,12 +2,18 @@
 @use '../../styles/variables' as *;
 
 #date-selector {
-  background: $gradient-primary;
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: $gradient-button;
   border-radius: $border-radius-lg;
   padding: 20px;
-  cursor: pointer;
   transition: transform $transition-normal, box-shadow $transition-normal;
   box-shadow: 0 4px 16px $shadow-primary;
+
+  @include sm-down {
+    padding: $phone-card-padding;
+  }
 
   &:hover {
     transform: translateY(-2px);
@@ -37,14 +43,15 @@
       flex: 1;
 
       .date-label {
+        display: block;
         font-size: 0.75rem;
-        opacity: 0.85;
         text-transform: uppercase;
         font-weight: 500;
         margin-bottom: 2px;
       }
 
       .date-value {
+        display: block;
         font-size: 1.15rem;
         font-weight: 600;
         line-height: 1.3;

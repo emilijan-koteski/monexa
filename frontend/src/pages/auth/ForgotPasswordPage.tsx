@@ -54,12 +54,12 @@ const ForgotPasswordPage = () => {
           </Box>
 
           <Paper className="forgot-password-paper">
-            <Stack gap={4}>
+            <Stack gap={{ xs: 2.5, sm: 4 }}>
               <Box className="forgot-password-header">
-                <Typography variant="h3" className="app-title">
+                <Typography variant="h3" component="h1" className="app-title">
                   {t('APP_TITLE')}
                 </Typography>
-                <Typography variant="h5" className="forgot-password-title">
+                <Typography variant="h5" component="h2" className="forgot-password-title">
                   {t('FORGOT_PASSWORD_TITLE')}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" textAlign="center">
@@ -80,7 +80,7 @@ const ForgotPasswordPage = () => {
               )}
 
               <form onSubmit={handleSubmit(onSubmit)}>
-                <Stack gap={3}>
+                <Stack gap={{ xs: 2, sm: 3 }}>
                   <Controller
                     name="email"
                     control={control}

@@ -6,10 +6,16 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  padding-bottom: $fab-clearance;
 
   @include sm-down {
-      padding: 0;
-    }
+    gap: $phone-gutter;
+    padding-inline: 0;
+  }
+
+  .page-title {
+    @include visually-hidden;
+  }
 
   .records-section {
 
@@ -23,6 +29,10 @@
     .empty-state {
       text-align: center;
       padding: 60px 20px;
+
+      @include sm-down {
+        padding: 32px $phone-gutter;
+      }
       background-color: $color-background-lighter;
       border-radius: $border-radius-lg;
       border: 2px dashed $color-border;
@@ -38,8 +48,8 @@
     box-shadow: 0 6px 20px $shadow-primary;
 
     @include sm-down {
-      bottom: 24px;
-      right: 24px;
+      bottom: calc(16px + #{$bottom-nav-height});
+      right: $phone-gutter;
       width: 56px;
       height: 56px;
     }

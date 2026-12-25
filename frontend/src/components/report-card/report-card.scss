@@ -18,12 +18,18 @@
     gap: 0.75rem;
     padding: 1.25rem;
 
+    @include sm-down {
+      padding: $phone-card-padding;
+    }
+
     .report-card-header {
+      @include touch-area;
+
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      cursor: pointer;
+      border-radius: $border-radius-xs;
 
       .report-title {
         flex: 1;

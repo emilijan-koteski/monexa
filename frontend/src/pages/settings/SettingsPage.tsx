@@ -27,14 +27,14 @@ const SettingsPage = () => {
   return (
     <Container maxWidth="md" id="settings-page">
       <Box className="settings-header">
-        <Typography variant="h4" color='text.primary' fontWeight='600' className="settings-title">
+        <Typography variant="h4" component="h1" color='text.primary' fontWeight='600' className="settings-title">
           {t('SETTINGS')}
         </Typography>
       </Box>
 
       {groups.map((group) => (
         <Box key={group.categoryKey} className="settings-group">
-          <Typography variant="overline" color='text.secondary' className="group-header">
+          <Typography variant="overline" component="h2" color='text.secondary' className="group-header">
             {t(group.categoryKey)}
           </Typography>
 

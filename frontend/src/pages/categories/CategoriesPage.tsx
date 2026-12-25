@@ -148,7 +148,7 @@ const CategoriesPage = () => {
   return (
     <Container maxWidth="md" id="categories-page">
       <Box className="categories-header">
-        <Typography variant="h4" color="text.primary" fontWeight="600" className="categories-title">
+        <Typography variant="h4" component="h1" color="text.primary" fontWeight="600" className="categories-title">
           {t('CATEGORIES')}
         </Typography>
       </Box>
@@ -218,7 +218,7 @@ const CategoriesPage = () => {
           />
 
           <Box className="categories-content">
-            <Typography variant="overline" color="text.secondary" className="section-title">
+            <Typography variant="overline" component="h2" color="text.secondary" className="section-title">
               {t('TOTAL_SUMMARY')}
             </Typography>
             <BalanceSummary
@@ -231,7 +231,7 @@ const CategoriesPage = () => {
           </Box>
 
           <Box className="categories-content">
-            <Typography variant="overline" color="text.secondary" className="section-title">
+            <Typography variant="overline" component="h2" color="text.secondary" className="section-title">
               {t('CATEGORY_DETAILS')}
             </Typography>
 

@@ -7,6 +7,7 @@ $color-primary: #e63573;
 $color-primary-light: color.adjust($color-primary, $lightness: 10%);
 $color-primary-dark: color.adjust($color-primary, $lightness: -10%);
 $color-primary-hover: color.adjust($color-primary, $lightness: -5%);
+$color-primary-accessible: #d0275f;
 
 // Primary alpha variants
 $color-primary-alpha-10: rgba(230, 53, 115, 0.1);
@@ -21,6 +22,7 @@ $color-secondary: #6669ff;
 $color-secondary-light: color.adjust($color-secondary, $lightness: 10%);
 $color-secondary-dark: color.adjust($color-secondary, $lightness: -10%);
 $color-secondary-hover: color.adjust($color-secondary, $lightness: -5%);
+$color-secondary-accessible: #5558ff;
 
 // Secondary alpha variants
 $color-secondary-alpha-10: rgba(102, 105, 255, 0.1);
@@ -101,7 +103,9 @@ $color-background-alpha-90: rgba(27, 20, 61, 0.9);
 // TEXT COLORS
 // ========================================
 $color-text-primary: #ffffff;
-$color-text-secondary: #777ab6;
+$color-text-secondary: #a8abdc;
+$color-text-error: #ff6b67;
+$color-text-link: $color-secondary-light;
 
 // ========================================
 // BORDER COLORS
@@ -120,7 +124,8 @@ $color-input-background: rgba(255, 255, 255, 0.05);
 // GRADIENTS
 // ========================================
 $gradient-primary: linear-gradient(45deg, $color-primary, $color-secondary);
-$gradient-primary-hover: linear-gradient(45deg, $color-primary-hover, $color-secondary-hover);
+$gradient-button: linear-gradient(45deg, $color-primary-accessible, $color-secondary-hover);
+$gradient-button-hover: linear-gradient(45deg, $color-primary-dark, $color-secondary-dark);
 $gradient-background: linear-gradient(135deg, $color-background-default 0%, $color-background-lighter 100%);
 $gradient-disabled: linear-gradient(45deg, #666, #888);
 
@@ -139,9 +144,8 @@ $shadow-dark: rgba(0, 0, 0, 0.3);
 // ========================================
 // SHARED GROUPS (accessible on the dark backgrounds)
 // ========================================
-$color-text-muted: #a8abdc;
+$color-text-muted: $color-text-secondary;
 $color-text-soft: #c9cbee;
-$color-primary-accessible: #d0275f;
 $color-owed: $color-success;
-$color-owe: #ff6b67;
+$color-owe: $color-text-error;
 $color-pending: $color-warning;

@@ -7,7 +7,8 @@
   gap: 1.25rem;
 
   @include sm-down {
-    padding: 0 0.5rem;
+    gap: $phone-gutter;
+    padding-inline: 0;
   }
 
   .page-header {
@@ -31,19 +32,9 @@
     }
   }
 
-  .groups-tabs .MuiChip-root {
-    height: 40px;
-    border-radius: 20px;
-    padding: 0 6px;
-  }
-
   .loading-container {
     display: flex;
     justify-content: center;
     padding: 3rem 0;
-  }
-
-  .accessible-primary {
-    background-color: $color-primary-accessible;
   }
 }

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import './app-header.scss';
 
 interface AppHeaderProps {
-  onMenuClick: () => void;
+  onMenuClick?: () => void;
 }
 
 const AppHeader = ({ onMenuClick }: AppHeaderProps) => {
@@ -16,13 +16,15 @@ const AppHeader = ({ onMenuClick }: AppHeaderProps) => {
     <AppBar id="app-header" elevation={0}>
       <Toolbar className="header-toolbar">
         <Box className="header-lhs">
-          <IconButton
-            className="menu-button"
-            onClick={onMenuClick}
-            aria-label={t('OPEN_MENU')}
-          >
-            <FontAwesomeIcon icon={faBars} />
-          </IconButton>
+          {onMenuClick && (
+            <IconButton
+              className="menu-button"
+              onClick={onMenuClick}
+              aria-label={t('OPEN_MENU')}
+            >
+              <FontAwesomeIcon icon={faBars} />
+            </IconButton>
+          )}
 
           <Typography variant="h5" noWrap component="div" className="app-title">
             {t('APP_TITLE')}

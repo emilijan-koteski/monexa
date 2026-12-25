@@ -3,10 +3,6 @@
 
 #confirmation-dialog {
   .dialog-actions {
-    @include sm-down {
-      padding: 12px 20px 16px;
-    }
-
     .cancel-button {
       padding: 10px 24px;
       border-radius: $border-radius-sm;

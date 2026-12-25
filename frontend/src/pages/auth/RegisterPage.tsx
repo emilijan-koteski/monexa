@@ -121,7 +121,7 @@ const RegisterPage = () => {
           </Box>
 
           <Paper className="register-paper">
-            <Stack gap={4}>
+            <Stack gap={{ xs: 2.5, sm: 4 }}>
               <Box className="register-header">
                 <Typography variant="h3" component="h1" className="app-title">
                   {t('APP_TITLE')}
@@ -138,7 +138,7 @@ const RegisterPage = () => {
               )}
 
               <form onSubmit={handleSubmit(onSubmit)}>
-                <Stack gap={3}>
+                <Stack gap={{ xs: 2, sm: 3 }}>
                   <Controller
                     name="name"
                     control={control}

@@ -1,12 +1,13 @@
 import './groups-page.scss';
 import { useState } from 'react';
-import { Box, Button, Chip, CircularProgress, Container, Stack, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, Container, Stack, Typography } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLink, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useGroups } from '../../services/groupService';
 import type { Group, GroupSummary } from '../../types/groups';
+import FilterChip from '../../components/filter-chip/FilterChip';
 import GroupCard from '../../components/group-card/GroupCard';
 import GroupDialog from '../../components/group-dialog/GroupDialog';
 import JoinCodeDialog from '../../components/join-code-dialog/JoinCodeDialog';
@@ -36,32 +37,24 @@ function GroupsPage() {
   return (
     <Container maxWidth="md" id="groups-page">
       <Box className="page-header">
-        <Typography variant="h5" className="page-title">{t('GROUPS_TITLE')}</Typography>
+        <Typography variant="h5" component="h1" className="page-title">{t('GROUPS_TITLE')}</Typography>
       </Box>
 
       <Box className="groups-actions">
         <Button variant="outlined" onClick={() => setJoinOpen(true)} startIcon={<FontAwesomeIcon icon={faLink} />}>
           {t('GROUP_JOIN_WITH_CODE')}
         </Button>
-        <Button variant="contained" onClick={() => setCreateOpen(true)} startIcon={<FontAwesomeIcon icon={faPlus} />} className="accessible-primary">
+        <Button variant="contained" onClick={() => setCreateOpen(true)} startIcon={<FontAwesomeIcon icon={faPlus} />}>
           {t('GROUP_NEW')}
         </Button>
       </Box>
 
       <Stack direction="row" gap={1} className="groups-tabs">
-        <Chip
-          label={t('GROUPS_ACTIVE')}
-          onClick={() => setTab('active')}
-          color={tab === 'active' ? 'secondary' : 'default'}
-          variant={tab === 'active' ? 'filled' : 'outlined'}
-          aria-pressed={tab === 'active'}
-        />
-        <Chip
+        <FilterChip label={t('GROUPS_ACTIVE')} selected={tab === 'active'} onClick={() => setTab('active')} />
+        <FilterChip
           label={`${t('GROUPS_ARCHIVED')}${archivedCount ? ` · ${archivedCount}` : ''}`}
+          selected={tab === 'archived'}
           onClick={() => setTab('archived')}
-          color={tab === 'archived' ? 'secondary' : 'default'}
-          variant={tab === 'archived' ? 'filled' : 'outlined'}
-          aria-pressed={tab === 'archived'}
         />
       </Stack>
 
@@ -73,7 +66,7 @@ function GroupsPage() {
           actions={<Button variant="outlined" onClick={() => refetch()}>{t('GROUP_RETRY')}</Button>}
         />
       ) : visible.length > 0 ? (
-        <Stack gap={1.5}>
+        <Stack gap={{ xs: 1, sm: 1.5 }}>
           {visible.map((group) => (
             <GroupCard key={group.id} group={group} onOpen={openGroup} />
           ))}
@@ -86,7 +79,7 @@ function GroupsPage() {
           message={t('GROUPS_EMPTY_MESSAGE')}
           actions={(
             <>
-              <Button variant="contained" onClick={() => setCreateOpen(true)} className="accessible-primary">{t('GROUP_NEW')}</Button>
+              <Button variant="contained" onClick={() => setCreateOpen(true)}>{t('GROUP_NEW')}</Button>
               <Button variant="outlined" onClick={() => setJoinOpen(true)}>{t('GROUP_JOIN_WITH_CODE')}</Button>
             </>
           )}

@@ -24,20 +24,31 @@
 
   .record-content {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
     padding: 16px 16px 16px 20px;
     gap: 12px;
 
     @include sm-down {
-      padding: 14px 12px 14px 18px;
+      padding: $phone-card-padding;
+      padding-left: calc(4px + #{$phone-card-inset});
     }
 
     .record-info {
-      flex: 1;
+      flex: 1 1 min-content;
       min-width: 0;
 
+      .record-header,
+      .record-tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 8px;
+      }
+
       .record-header {
+        width: 0;
+        min-width: 100%;
         margin-bottom: 4px;
 
         .payment-method-chip {
@@ -94,7 +105,7 @@
         }
 
         &.expense {
-          color: $color-error;
+          color: $color-text-error;
         }
 
         &.income {
@@ -107,6 +118,7 @@
       display: flex;
       gap: 8px;
       flex-shrink: 0;
+      margin-left: auto;
     }
   }
 }

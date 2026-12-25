@@ -14,8 +14,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronDown, faChevronUp, faCircle } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import type { NavigationItem } from '../config/navigation';
-import { HOME_PATH } from '../navigation/appHistory';
+import { isWithinSection, type NavigationItem } from '../config/navigation';
 import { useAppNavigation } from '../navigation/useAppNavigation';
 import './nav-item.scss';
 
@@ -28,17 +27,14 @@ interface NavItemProps {
 const NavItem = ({ item, isExpanded, depth = 0 }: NavItemProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { goHome } = useAppNavigation();
+  const { openSection } = useAppNavigation();
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const hasChildren = item.children && item.children.length > 0;
 
-  const isActive = item.path
-    ? (location.pathname === item.path ||
-       location.pathname.startsWith(item.path + '/'))
-    : false;
+  const isActive = isWithinSection(location.pathname, item.path);
 
   const menuOpen = Boolean(anchorEl);
 
@@ -47,11 +43,8 @@ const NavItem = ({ item, isExpanded, depth = 0 }: NavItemProps) => {
       setAnchorEl(event.currentTarget);
     } else if (hasChildren) {
       setOpen(!open);
-    } else if (item.path === HOME_PATH) {
-      goHome();
-      handleMenuClose();
     } else if (item.path) {
-      navigate(item.path);
+      openSection(item.path);
       handleMenuClose();
     }
   };
@@ -86,6 +79,7 @@ const NavItem = ({ item, isExpanded, depth = 0 }: NavItemProps) => {
       onClick={handleClick}
       className={buttonClasses}
       selected={isActive}
+      aria-current={isActive ? 'page' : undefined}
     >
       <ListItemIcon className={iconClasses}>
         <Box className="icon-wrapper">
@@ -114,10 +108,7 @@ const NavItem = ({ item, isExpanded, depth = 0 }: NavItemProps) => {
     const [nestedAnchorEl, setNestedAnchorEl] = useState<null | HTMLElement>(null);
     const childHasChildren = child.children && child.children.length > 0;
 
-    const isChildActive = child.path
-      ? (location.pathname === child.path ||
-         location.pathname.startsWith(child.path + '/'))
-      : false;
+    const isChildActive = isWithinSection(location.pathname, child.path);
 
     const handleNestedOpen = (event: React.MouseEvent<HTMLElement>) => {
       setNestedAnchorEl(event.currentTarget);

@@ -74,7 +74,7 @@ const ProfilePage = () => {
   return (
     <Container maxWidth="md" id="profile-page">
       <Box className="page-header">
-        <Typography variant="h4" color="text.primary" fontWeight="600" className="page-title">
+        <Typography variant="h4" component="h1" color="text.primary" fontWeight="600" className="page-title">
           {t('PROFILE')}
         </Typography>
       </Box>

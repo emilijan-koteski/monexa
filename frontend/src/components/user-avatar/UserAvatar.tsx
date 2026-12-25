@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Avatar, Box, Divider, Menu, MenuItem, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { Avatar, Box, ButtonBase, Divider, Menu, MenuItem, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUser, faCog, faSignOutAlt } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
@@ -59,18 +59,27 @@ const UserAvatar = () => {
 
   return (
     <div id="user-avatar">
-      <Box onClick={handleClick} className="avatar-container">
+      <ButtonBase
+        onClick={handleClick}
+        className="avatar-container"
+        aria-label={t('ACCOUNT_MENU', { name: user.name })}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? 'account-menu' : undefined}
+        disableRipple
+      >
         <Avatar className="avatar">
           {userInitial}
         </Avatar>
         {!isMobile && (
-          <Typography variant="body2" className="user-name">
+          <Typography variant="body2" component="span" className="user-name">
             {user.name}
           </Typography>
         )}
-      </Box>
+      </ButtonBase>
 
       <Menu
+        id="account-menu"
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}

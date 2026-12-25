@@ -1,6 +1,6 @@
 import './record-dialog.scss';
 import { useEffect, useState } from 'react';
-import { DialogTitle, DialogContent, DialogActions, Button, TextField, Autocomplete, MenuItem, Box, Chip, Skeleton, CircularProgress, Typography, useMediaQuery, useTheme } from '@mui/material';
+import { DialogTitle, DialogContent, DialogActions, Button, TextField, Autocomplete, MenuItem, Box, Chip, Skeleton, CircularProgress, Link, useMediaQuery, useTheme } from '@mui/material';
 import AppDialog from '../app-dialog/AppDialog';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
@@ -237,14 +237,17 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
                 />
               )}
             />
-            <Typography
+            <Link
+              component="button"
+              type="button"
               variant="caption"
+              underline="none"
               className="quick-create-link"
               onClick={() => setCategoryDialogOpen(true)}
             >
               <FontAwesomeIcon icon={faPlus} className="quick-create-icon" />
               {t('ADD_NEW_CATEGORY')}
-            </Typography>
+            </Link>
 
             <Controller
               name="paymentMethodId"
@@ -271,14 +274,17 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
                 </TextField>
               )}
             />
-            <Typography
+            <Link
+              component="button"
+              type="button"
               variant="caption"
+              underline="none"
               className="quick-create-link"
               onClick={() => setPaymentMethodDialogOpen(true)}
             >
               <FontAwesomeIcon icon={faPlus} className="quick-create-icon" />
               {t('ADD_NEW_PAYMENT_METHOD')}
-            </Typography>
+            </Link>
 
             <Box className="amount-currency-row">
               <Controller

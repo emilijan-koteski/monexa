@@ -1,14 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { NavigationType, useLocation, useNavigate, useNavigationType } from 'react-router';
 import { clearTraversal, currentIndex, isDialogOpen, markTraversal, recordEntry, type DialogHistoryState } from './appHistory';
+import { useScrollMemory } from './useScrollMemory';
 
-/** Keeps the app's history stack in step with the router and steps over entries left by dialogs that already closed. */
+/** Keeps the app's history stack and scroll positions in step with the router and steps over entries left by closed dialogs. */
 function AppHistoryTracker() {
   const location = useLocation();
   const navigationType = useNavigationType();
   const navigate = useNavigate();
   const handledKey = useRef<string | null>(null);
   const previousIndex = useRef<number | null>(null);
+
+  useScrollMemory();
 
   useEffect(() => {
     if (handledKey.current === location.key) {

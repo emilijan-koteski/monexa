@@ -71,7 +71,7 @@ function JoinGroupPage() {
       <JoinShell>
         <Stack gap={2} className="join-state">
           <FontAwesomeIcon icon={faTriangleExclamation} className="join-state-icon" />
-          <Typography variant="h6">{groupErrorMessage(error, t, 'GROUP_ERROR_INVITE_INVALID')}</Typography>
+          <Typography variant="h6" component="h2">{groupErrorMessage(error, t, 'GROUP_ERROR_INVITE_INVALID')}</Typography>
           <Typography variant="body2" className="join-muted">{t('GROUP_JOIN_INVALID_HINT')}</Typography>
           <Button variant="outlined" onClick={() => navigate('/groups')}>{t('GROUP_GO_TO_GROUPS')}</Button>
         </Stack>
@@ -100,7 +100,7 @@ function JoinGroupPage() {
         </Box>
         <Box>
           <Typography variant="body2" className="join-muted">{t('GROUP_INVITED_TO')}</Typography>
-          <Typography variant="h5" fontWeight={600}>{preview.name}</Typography>
+          <Typography variant="h5" component="h2" fontWeight={600}>{preview.name}</Typography>
           <Typography variant="body2" className="join-muted">
             {[dates, t('GROUP_PEOPLE_COUNT', { count: preview.memberCount }), preview.baseCurrency].filter(Boolean).join(' · ')}
           </Typography>
