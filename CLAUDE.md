@@ -74,6 +74,7 @@ Strict one-directional layering: **handler → service → GORM model**. Do not 
 - **Routing** ([frontend/src/routes/routes.tsx](frontend/src/routes/routes.tsx)) uses lazy-loaded pages with `ProtectedRoute` / `AuthRoute` wrappers; legal routes are conditional on the compliance flag. Declare pages with `lazyPage`, not `lazy`: it reloads the app once when a deploy has removed the page's chunk, and `RouteErrorBoundary` covers whatever still fails.
 - **Record and recurring-expense dates** are the user's own clock time marked as UTC, not real instants. Write them with `toApiDateTime` and read them with `fromApiDateTime` ([frontend/src/utils/date.ts](frontend/src/utils/date.ts)); `new Date(record.date)` shifts them by the user's UTC offset.
 - **Failed loads** must not look like empty lists. Pass the page's queries to `combineLoads` ([frontend/src/utils/queryLoads.ts](frontend/src/utils/queryLoads.ts)) and show `LoadError` when it reports `failed`.
+- **Empty lists** use the shared `EmptyState` component with a title, a message or both. Do not style another box for it.
 - **The current day** in a component comes from `useToday`, not from a `new Date()` that is only read once: the installed app stays open for days.
 - **Content-Security-Policy** is set in [frontend/nginx.conf](frontend/nginx.conf) and is not active in `npm run dev`. Loading anything from another origin needs a change there.
 - **Icon-only buttons** need an `aria-label` from the locale files.

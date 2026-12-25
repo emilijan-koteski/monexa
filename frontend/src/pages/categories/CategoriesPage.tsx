@@ -1,7 +1,7 @@
 import './categories-page.scss';
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Box, Container, Typography, TextField, InputAdornment, IconButton, List, ListItem, ListItemButton, Stack, CircularProgress } from '@mui/material';
+import { Box, Container, Typography, TextField, InputAdornment, IconButton, List, ListItem, ListItemButton, CircularProgress } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSearch, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,7 @@ import CategoryPieChart from '../../components/category-pie-chart/CategoryPieCha
 import BalanceSummary from '../../components/balance-summary/BalanceSummary';
 import CategoryStatItem from '../../components/category-stat-item/CategoryStatItem';
 import LoadError from '../../components/load-error/LoadError';
+import EmptyState from '../../components/empty-state/EmptyState';
 
 const CategoriesPage = () => {
   const { t } = useTranslation();
@@ -261,14 +262,7 @@ const CategoriesPage = () => {
                 ))}
               </List>
             ) : (
-              <Stack gap={1} className="empty-state">
-                <Typography variant="h6" color="text.primary" fontWeight="bold">
-                  {t('NO_STATISTICS_TITLE')}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {t('NO_STATISTICS_MESSAGE')}
-                </Typography>
-              </Stack>
+              <EmptyState title={t('NO_STATISTICS_TITLE')} message={t('NO_STATISTICS_MESSAGE')} />
             )}
           </Box>
         </>

@@ -75,18 +75,6 @@
     min-height: 120px;
   }
 
-  .empty-state {
-    text-align: center;
-    padding: 40px 20px;
-    background-color: $color-background-lighter;
-    border-radius: $border-radius-lg;
-    border: 2px dashed $color-border;
-
-    @include sm-down {
-      padding: 24px $phone-gutter;
-    }
-  }
-
   .connection-item {
     background-color: $color-background-lighter;
     border: 1px solid $color-border;

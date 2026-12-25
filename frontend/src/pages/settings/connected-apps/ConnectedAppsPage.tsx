@@ -33,6 +33,7 @@ import HelpHint from '../../../components/help-hint/HelpHint';
 import AccessTokenDialog from '../../../components/access-token-dialog/AccessTokenDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
 import LoadError from '../../../components/load-error/LoadError';
+import EmptyState from '../../../components/empty-state/EmptyState';
 import {
   isAccessTokenNotFoundError,
   useAccessTokens,
@@ -97,14 +98,7 @@ function ListContent<Item extends { id: number }>({
 
   if (!items || items.length === 0) {
     return (
-      <Stack gap={1} className="empty-state">
-        <Typography variant="h6" color="text.primary" fontWeight="bold">
-          {t(emptyTitleKey)}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {t(emptyMessageKey)}
-        </Typography>
-      </Stack>
+      <EmptyState title={t(emptyTitleKey)} message={t(emptyMessageKey)} />
     );
   }
 
@@ -294,11 +288,7 @@ const ConnectedAppsPage = () => {
         </Box>
 
         {isUnavailable ? (
-          <Box className="empty-state">
-            <Typography variant="body1" color="text.secondary">
-              {t('CONNECTED_APPS_UNAVAILABLE')}
-            </Typography>
-          </Box>
+          <EmptyState message={t('CONNECTED_APPS_UNAVAILABLE')} />
         ) : (
           <>
             <Box component="section" className="page-section">

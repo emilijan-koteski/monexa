@@ -1,6 +1,6 @@
 import './payment-type-page.scss';
 import { useState } from 'react';
-import { Box, Button, CircularProgress, Container, IconButton, List, ListItem, ListItemText, Stack, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, Container, IconButton, List, ListItem, ListItemText, Typography } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faEdit, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import { toast } from 'react-toastify';
 import PaymentTypeDialog, { type PaymentTypeFormData } from '../../../components/payment-type-dialog/PaymentTypeDialog.tsx';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
 import LoadError from '../../../components/load-error/LoadError';
+import EmptyState from '../../../components/empty-state/EmptyState';
 
 const PaymentTypePage = () => {
   const { t } = useTranslation();
@@ -169,14 +170,7 @@ const PaymentTypePage = () => {
             ))}
           </List>
         ) : (
-          <Stack gap={1} className="empty-state">
-            <Typography variant="h6" color="text.primary" fontWeight="bold">
-              {t('NO_PAYMENT_TYPES_TITLE')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {t('NO_PAYMENT_TYPES_MESSAGE')}
-            </Typography>
-          </Stack>
+          <EmptyState title={t('NO_PAYMENT_TYPES_TITLE')} message={t('NO_PAYMENT_TYPES_MESSAGE')} />
         )}
       </Container>
 

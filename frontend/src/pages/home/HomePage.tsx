@@ -5,7 +5,6 @@ import { useSearchParams } from 'react-router';
 import {
   Box,
   Fab,
-  Typography,
   CircularProgress,
   Container,
   Stack,
@@ -22,6 +21,7 @@ import RecordDialog, {
 } from '../../components/record-dialog/RecordDialog';
 import ConfirmationDialog from '../../components/confirmation-dialog/ConfirmationDialog';
 import LoadError from '../../components/load-error/LoadError';
+import EmptyState from '../../components/empty-state/EmptyState';
 import {
   useRecords,
   useRecordSummary,
@@ -213,14 +213,7 @@ function HomePage() {
               })}
             </Stack>
           ) : (
-            <Stack gap={1} className='empty-state'>
-              <Typography variant='h6' color='text.primary' fontWeight='bold'>
-                {t('NO_RECORDS_TITLE')}
-              </Typography>
-              <Typography variant='body2' color='text.secondary'>
-                {t('NO_RECORDS_MESSAGE')}
-              </Typography>
-            </Stack>
+            <EmptyState title={t('NO_RECORDS_TITLE')} message={t('NO_RECORDS_MESSAGE')} />
           )}
         </Box>
 

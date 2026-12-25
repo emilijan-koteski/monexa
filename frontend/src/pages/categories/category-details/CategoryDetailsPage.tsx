@@ -27,6 +27,7 @@ import RecordItem from '../../../components/record-item/RecordItem';
 import RecordDialog, { type RecordFormData } from '../../../components/record-dialog/RecordDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
 import LoadError from '../../../components/load-error/LoadError';
+import EmptyState from '../../../components/empty-state/EmptyState';
 import type { FinancialRecord } from '../../../types/models';
 import type { RecordFilter } from '../../../types/requests';
 import type { RecordGroup } from '../../../types/responses.ts';
@@ -268,14 +269,7 @@ const CategoryDetailsPage = () => {
               </Stack>
             )
           ) : (
-            <Stack gap={1} className="empty-state">
-              <Typography variant="h6" color="text.primary" fontWeight="bold">
-                {t('NO_RECORDS_TITLE')}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {t('NO_RECORDS_FOR_CATEGORY')}
-              </Typography>
-            </Stack>
+            <EmptyState title={t('NO_RECORDS_TITLE')} message={t('NO_RECORDS_FOR_CATEGORY')} />
           )}
         </Box>
       </Container>
