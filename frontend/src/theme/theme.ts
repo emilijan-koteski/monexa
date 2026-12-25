@@ -260,6 +260,7 @@ const theme = createTheme({
     },
     MuiSwitch: {
       styleOverrides: {
+        thumb: { boxShadow: 'none' },
         sizeMedium: onTouch({
           height: TOUCH_TARGET,
           padding: '15px 12px',
