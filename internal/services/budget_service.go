@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 	"time"
@@ -21,6 +22,7 @@ import (
 const (
 	maxBudgetNameLength = 60
 	maxBudgetAmount     = 999_999_999_999.99
+	maxBudgetCategories = 1000
 )
 
 var ErrBudgetExists = errors.New("a budget for the same categories and period already exists")
@@ -463,6 +465,9 @@ func newBudgetScope(allCategories bool, categoryIDs []uint) (budgetScope, error)
 	}
 	sorted := slices.Clone(categoryIDs)
 	slices.Sort(sorted)
+	if len(sorted) > maxBudgetCategories || len(sorted) > 0 && sorted[len(sorted)-1] > math.MaxInt64 {
+		return budgetScope{}, invalidInput("invalid categories")
+	}
 	return budgetScope{allCategories: allCategories, categoryIDs: slices.Compact(sorted)}, nil
 }
 
@@ -473,6 +478,9 @@ func cleanBudgetName(name *string) (*string, error) {
 	trimmed := strings.TrimSpace(*name)
 	if utf8.RuneCountInString(trimmed) > maxBudgetNameLength {
 		return nil, invalidInput(fmt.Sprintf("the name can be at most %d characters", maxBudgetNameLength))
+	}
+	if strings.ContainsRune(trimmed, 0) {
+		return nil, invalidInput("the name contains an invalid character")
 	}
 	return utils.NilIfEmpty(&trimmed), nil
 }

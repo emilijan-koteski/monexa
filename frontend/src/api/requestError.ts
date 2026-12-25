@@ -1,4 +1,5 @@
 const INVALID_REQUEST_STATUS = 400;
+const NOT_FOUND_STATUS = 404;
 const CONFLICT_STATUS = 409;
 
 export class RequestError extends Error {
@@ -20,5 +21,7 @@ export const toRequestError = async (response: Response, fallbackMessage: string
 const hasStatus = (error: unknown, status: number): boolean => error instanceof RequestError && error.status === status;
 
 export const isInvalidRequestError = (error: unknown): boolean => hasStatus(error, INVALID_REQUEST_STATUS);
+
+export const isNotFoundError = (error: unknown): boolean => hasStatus(error, NOT_FOUND_STATUS);
 
 export const isConflictError = (error: unknown): boolean => hasStatus(error, CONFLICT_STATUS);

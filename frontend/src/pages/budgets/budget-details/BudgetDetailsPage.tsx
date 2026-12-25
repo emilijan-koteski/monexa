@@ -3,10 +3,10 @@ import { useEffect, useState } from 'react';
 import { Box, Button, CircularProgress, Container, IconButton, Paper, Typography } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faEdit, faTrash } from '@fortawesome/free-solid-svg-icons';
-import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
+import { Link as RouterLink, Navigate, useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
-import { isInvalidRequestError } from '../../../api/requestError';
+import { isInvalidRequestError, isNotFoundError } from '../../../api/requestError';
 import BudgetBreakdown from '../../../components/budget-breakdown/BudgetBreakdown';
 import BudgetChart from '../../../components/budget-chart/BudgetChart';
 import BudgetDialog from '../../../components/budget-dialog/BudgetDialog';
@@ -45,6 +45,7 @@ const BudgetDetailsPage = () => {
   const { data: budgets = [] } = useBudgets();
   const deleteMutation = useDeleteBudget();
 
+  const budgetIsGone = !Number.isSafeInteger(id) || id <= 0 || isNotFoundError(budgetQuery.error);
   const periodIsGone = selectedStart !== undefined && isInvalidRequestError(budgetQuery.error);
 
   useEffect(() => {
@@ -73,6 +74,10 @@ const BudgetDetailsPage = () => {
       <FontAwesomeIcon icon={faArrowLeft} />
     </IconButton>
   );
+
+  if (budgetIsGone) {
+    return <Navigate to={BUDGETS_PATH} replace />;
+  }
 
   if (!budget || !categories) {
     return (

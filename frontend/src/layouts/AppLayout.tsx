@@ -1,6 +1,7 @@
 import { Box, useMediaQuery, useTheme } from '@mui/material';
 import { Outlet } from 'react-router';
 import { useBudgetAlerts } from '../hooks/useBudgetAlerts';
+import { useBudgetCategoryRefresh } from '../hooks/useBudgetCategoryRefresh';
 import { useDrawerState } from '../hooks/useDrawerState';
 import AppBottomNav from './AppBottomNav';
 import AppHeader from './AppHeader';
@@ -15,6 +16,7 @@ const AppLayout = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const { isExpanded, toggleDrawer } = useDrawerState();
   useBudgetAlerts();
+  useBudgetCategoryRefresh();
 
   const drawerWidth = isExpanded ? DRAWER_WIDTH_EXPANDED : DRAWER_WIDTH_COLLAPSED;
 
