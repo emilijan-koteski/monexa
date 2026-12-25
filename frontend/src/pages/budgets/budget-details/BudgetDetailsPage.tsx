@@ -1,8 +1,6 @@
 import './budget-details-page.scss';
 import { useEffect, useRef, useState } from 'react';
-import { Box, Button, CircularProgress, Container, IconButton, Paper, Typography, useMediaQuery } from '@mui/material';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faEdit, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { Box, Button, CircularProgress, Container, Paper, Typography, useMediaQuery } from '@mui/material';
 import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
@@ -11,6 +9,7 @@ import BudgetBreakdown from '../../../components/budget-breakdown/BudgetBreakdow
 import BudgetChart from '../../../components/budget-chart/BudgetChart';
 import BudgetDialog from '../../../components/budget-dialog/BudgetDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
+import DetailsHeader from '../../../components/details-header/DetailsHeader';
 import EmptyState from '../../../components/empty-state/EmptyState';
 import HelpHint from '../../../components/help-hint/HelpHint';
 import LoadError from '../../../components/load-error/LoadError';
@@ -18,8 +17,9 @@ import { BudgetPeriod } from '../../../enums/BudgetPeriod';
 import { useAppNavigation } from '../../../navigation/useAppNavigation';
 import { useBudget, useBudgets, useDeleteBudget } from '../../../services/budgetService';
 import { useCategories } from '../../../services/categoryService';
-import { categoryRecordsPath, getBudgetTitle } from '../../../utils/budgets';
+import { getBudgetTitle } from '../../../utils/budgets';
 import { isApiDay } from '../../../utils/date';
+import { categoryRecordsPath } from '../../../utils/periods';
 import { combineLoads } from '../../../utils/queryLoads';
 import BudgetHistory from './BudgetHistory';
 import BudgetOverview from './BudgetOverview';
@@ -76,11 +76,7 @@ const BudgetDetailsPage = () => {
     goBackTo(BUDGETS_PATH);
   };
 
-  const backButton = (
-    <IconButton color="primary" onClick={() => goBack(BUDGETS_PATH)} className="back-button" aria-label={t('BACK')}>
-      <FontAwesomeIcon icon={faArrowLeft} />
-    </IconButton>
-  );
+  const handleBack = () => goBack(BUDGETS_PATH);
 
   if (budgetIsMissing) {
     return (
@@ -97,12 +93,7 @@ const BudgetDetailsPage = () => {
   if (!budget || !categories) {
     return (
       <Container maxWidth="md" id="budget-details-page">
-        <Box className="page-header">
-          {backButton}
-          <Typography variant="h5" component="h1" color="text.primary" fontWeight="600" className="page-title">
-            {t('BUDGETS')}
-          </Typography>
-        </Box>
+        <DetailsHeader title={t('BUDGETS')} onBack={handleBack} />
         {load.failed && !periodIsGone ? (
           <LoadError onRetry={load.retry} />
         ) : (
@@ -120,20 +111,13 @@ const BudgetDetailsPage = () => {
   return (
     <>
       <Container maxWidth="md" id="budget-details-page" className={isPlaceholderData ? 'updating' : undefined} aria-busy={isPlaceholderData}>
-        <Box className="page-header" ref={headerRef}>
-          {backButton}
-          <Typography variant="h5" component="h1" color="text.primary" fontWeight="600" className="page-title">
-            {getBudgetTitle(budget, categories, t)}
-          </Typography>
-          <Box className="action-buttons">
-            <IconButton color="secondary" size="large" onClick={() => setEditDialogOpen(true)} aria-label={t('BUDGET_EDIT')}>
-              <FontAwesomeIcon icon={faEdit} fontSize="medium" />
-            </IconButton>
-            <IconButton color="error" size="large" onClick={() => setDeleteDialogOpen(true)} aria-label={t('BUDGET_DELETE')}>
-              <FontAwesomeIcon icon={faTrash} fontSize="medium" />
-            </IconButton>
-          </Box>
-        </Box>
+        <DetailsHeader
+          ref={headerRef}
+          title={getBudgetTitle(budget, categories, t)}
+          onBack={handleBack}
+          edit={{ label: t('BUDGET_EDIT'), onClick: () => setEditDialogOpen(true) }}
+          remove={{ label: t('BUDGET_DELETE'), onClick: () => setDeleteDialogOpen(true) }}
+        />
 
         <BudgetOverview budget={budget} />
 
@@ -143,14 +127,14 @@ const BudgetDetailsPage = () => {
               {t(period === BudgetPeriod.YEARLY ? 'BUDGET_LEFT_EACH_MONTH' : 'BUDGET_LEFT_EACH_DAY')}
             </Typography>
             <Box className="legend">
-              <span className="legend-left">{t('BUDGET_CHART_LEFT')}</span>
-              <span className="legend-pace">{t('BUDGET_CHART_PACE')}</span>
+              <span className="legend-bar">{t('BUDGET_CHART_LEFT')}</span>
+              <span className="legend-line">{t('BUDGET_CHART_PACE')}</span>
             </Box>
           </Box>
           <BudgetChart budgetPeriod={period} period={selected} currency={currency} />
           {isSingleCategory && (
             <Button component={RouterLink} to={categoryRecordsPath(budget.categoryIds[0], selected)} className="records-link">
-              {t('BUDGET_VIEW_RECORDS')}
+              {t('VIEW_RECORDS')}
             </Button>
           )}
         </Paper>

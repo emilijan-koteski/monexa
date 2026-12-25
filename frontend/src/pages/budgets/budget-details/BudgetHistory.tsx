@@ -6,7 +6,8 @@ import BudgetTile from '../../../components/budget-tile/BudgetTile';
 import { BudgetStatus } from '../../../enums/BudgetStatus';
 import { useToday } from '../../../hooks/useToday';
 import type { BudgetDetails } from '../../../types/budgets';
-import { formatBudgetPeriodName, formatRoundedAmount } from '../../../utils/budgets';
+import { formatRoundedAmount } from '../../../utils/budgets';
+import { formatPeriodName } from '../../../utils/periods';
 
 interface BudgetHistoryProps {
   budget: BudgetDetails;
@@ -38,7 +39,7 @@ const BudgetHistory = ({ budget, selectedStart, onSelect }: BudgetHistoryProps) 
           aria-pressed={period.periodStart === selectedStart}
           onClick={() => onSelect(period.periodStart)}
         >
-          <span>{formatBudgetPeriodName(budget.period, period, today, i18n.language)}</span>
+          <span>{formatPeriodName(budget.period, period, today, i18n.language)}</span>
           <BudgetTile period={period} />
           <span className={`history-amount ${period.status === BudgetStatus.OVER ? 'over' : ''}`}>
             {money(period.left)}

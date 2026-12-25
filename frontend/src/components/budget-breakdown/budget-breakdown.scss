@@ -1,4 +1,5 @@
 @use '../../styles/colors' as *;
+@use '../../styles/limits' as *;
 @use '../../styles/variables' as *;
 
 .budget-breakdown {
@@ -51,19 +52,6 @@
   }
 
   .budget-breakdown-bar {
-    position: relative;
-    height: 6px;
-    border-radius: 3px;
-    background-color: $color-border;
-    overflow: hidden;
-
-    &::before {
-      content: '';
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: var(--share);
-      border-radius: 3px;
-      background-color: var(--category-color);
-    }
+    @include share-bar(6px);
   }
 }

@@ -1,71 +1,9 @@
 @use '../../../styles/colors' as *;
+@use '../../../styles/limits' as *;
 @use '../../../styles/variables' as *;
 
 #budget-details-page {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-
-  @include sm-down {
-    gap: $phone-gutter;
-    padding-inline: 0;
-  }
-
-  .page-header {
-    display: flex;
-    scroll-margin-top: $phone-gutter;
-    align-items: center;
-    gap: 1rem;
-
-    @include sm-down {
-      gap: 0.5rem;
-    }
-
-    .back-button {
-      background-color: transparent;
-      flex-shrink: 0;
-
-      svg {
-        font-size: 1.25rem;
-      }
-    }
-
-    .page-title {
-      flex: 1;
-      min-width: 0;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-      overflow: hidden;
-      overflow-wrap: anywhere;
-    }
-
-    .action-buttons {
-      display: flex;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-  }
-
-  .loading-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 200px;
-  }
-
-  .panel {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    min-width: 0;
-    padding: 1.25rem;
-    border-radius: $border-radius-md;
-
-    @include sm-down {
-      padding: $phone-card-inset;
-    }
-  }
+  @include limit-details;
 
   &.updating .panel:not(.history-panel) {
     opacity: 0.5;
@@ -134,50 +72,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .panel-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px 12px;
-  }
-
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 14px;
-    font-size: 0.8125rem;
-    color: $color-text-secondary;
-
-    span {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-
-      &::before {
-        content: '';
-      }
-    }
-
-    .legend-left::before {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      background-color: $color-secondary;
-    }
-
-    .legend-pace::before {
-      width: 16px;
-      border-top: 2px dashed $color-text-primary;
-    }
-  }
-
-  .records-link {
-    align-self: flex-start;
-    margin: -4px 0 -8px -8px;
-    color: $color-text-link;
-  }
-
   .history {
     --history-inset: 1.25rem;
 
@@ -212,7 +106,7 @@
       background-color: $color-secondary-alpha-10;
     }
 
-    .budget-status-label {
+    .status-label {
       font-size: inherit;
     }
   }

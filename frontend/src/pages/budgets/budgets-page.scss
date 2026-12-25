@@ -1,4 +1,4 @@
-@use '../../styles/colors' as *;
+@use '../../styles/limits' as *;
 @use '../../styles/variables' as *;
 
 #budgets-page {
@@ -42,14 +42,7 @@
   }
 
   .budget-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-
-    @include sm-down {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
-    }
+    @include limit-grid;
 
     .full-width {
       grid-column: 1 / -1;

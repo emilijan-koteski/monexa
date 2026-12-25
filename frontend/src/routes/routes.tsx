@@ -22,6 +22,7 @@ const BudgetsPage = lazyPage(() => import('../pages/budgets/BudgetsPage.tsx'));
 const BudgetDetailsPage = lazyPage(() => import('../pages/budgets/budget-details/BudgetDetailsPage.tsx'));
 const TrendsPage = lazyPage(() => import('../pages/trends/TrendsPage.tsx'));
 const TrendDetailsPage = lazyPage(() => import('../pages/trends/trend-details/TrendDetailsPage.tsx'));
+const ChallengeDetailsPage = lazyPage(() => import('../pages/trends/challenge-details/ChallengeDetailsPage.tsx'));
 const SettingsPage = lazyPage(() => import('../pages/settings/SettingsPage.tsx'));
 const AccountPage = lazyPage(() => import('../pages/settings/account/AccountPage.tsx'));
 const ConnectedAppsPage = lazyPage(() => import('../pages/settings/connected-apps/ConnectedAppsPage.tsx'));
@@ -89,6 +90,7 @@ function AppRoutes() {
                 <Route path="/budgets/:budgetId" element={<BudgetDetailsPage/>}/>
                 <Route path="/trends" element={<TrendsPage/>}/>
                 <Route path="/trends/:reportId" element={<TrendDetailsPage/>}/>
+                <Route path="/trends/challenges/:challengeId?" element={<ChallengeDetailsPage/>}/>
                 <Route path="/profile" element={<ProfilePage/>}/>
                 <Route path="/settings" element={<SettingsPage/>}/>
                 <Route path="/settings/account" element={<AccountPage/>}/>

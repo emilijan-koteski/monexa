@@ -6,7 +6,8 @@ import { faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import { Link as RouterLink } from 'react-router';
 import type { SelectedBudgetPeriod } from '../../types/budgets';
 import type { Category } from '../../types/models';
-import { categoryRecordsPath, formatExactAmount } from '../../utils/budgets';
+import { formatExactAmount } from '../../utils/budgets';
+import { categoryRecordsPath } from '../../utils/periods';
 
 interface BudgetBreakdownProps {
   period: SelectedBudgetPeriod;

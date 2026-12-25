@@ -1,10 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ENV } from '../config/env';
-import { apiClient, createAuthHeaders } from '../api/apiClient';
-import { toRequestError } from '../api/requestError';
+import { liveQuery } from '../api/liveQuery';
+import { createResourceRequest } from '../api/resourceRequest';
 import { BudgetPeriod } from '../enums/BudgetPeriod';
 import { useToday } from '../hooks/useToday';
-import type { ApiResponse } from '../types/responses';
 import type { Budget, BudgetDetails, BudgetScope, BudgetSuggestion, CreateBudgetRequest, UpdateBudgetRequest } from '../types/budgets';
 
 interface SuggestionFilter extends BudgetScope {
@@ -12,20 +10,7 @@ interface SuggestionFilter extends BudgetScope {
   currency: string;
 }
 
-const budgetRequest = async <T>(path: string, method = 'GET', data?: unknown): Promise<T> => {
-  const response = await apiClient(`${ENV.API_BASE_URL}/budgets${path}`, {
-    method,
-    headers: createAuthHeaders(),
-    body: data === undefined ? undefined : JSON.stringify(data),
-  });
-
-  if (!response.ok) {
-    throw await toRequestError(response, 'Budget request failed');
-  }
-
-  const result: ApiResponse<T> = await response.json();
-  return result.data;
-};
+const budgetRequest = createResourceRequest('/budgets');
 
 export const budgetApi = {
   getAll: (today: string) => budgetRequest<Budget[]>(`?${new URLSearchParams({ today })}`),
@@ -59,8 +44,6 @@ export const budgetQueryKeys = {
     [...budgetQueryKeys.all, 'detail', id, { today, periodStart }] as const,
   suggestion: (filter: SuggestionFilter, today: string) => [...budgetQueryKeys.all, 'suggestion', filter, today] as const,
 };
-
-const liveQuery = { staleTime: 0, gcTime: 0, refetchOnWindowFocus: true } as const;
 
 export const useBudgets = () => {
   const today = useToday();

@@ -1,0 +1,64 @@
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+.count-stepper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  .count-stepper-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    border: 1px solid $color-border-control;
+    border-radius: $border-radius-md;
+
+    @include hover-border;
+
+    &:focus-within:has(input:focus) {
+      border-color: $color-secondary;
+    }
+
+    &.error {
+      border-color: $color-error;
+    }
+
+    .MuiIconButton-root {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      font-size: 1.25rem;
+      color: $color-text-primary;
+      background-color: $color-secondary-alpha-20;
+
+      @include hover {
+        background-color: $color-secondary-alpha-30;
+      }
+
+      &.Mui-disabled {
+        opacity: 0.4;
+      }
+    }
+  }
+
+  .count-stepper-value {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+
+    .MuiInputBase-input {
+      width: 100%;
+      height: auto;
+      padding: 0;
+      font-size: 2.5rem;
+      font-weight: 700;
+      line-height: 1.1;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}

@@ -1,7 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { ENV } from '../config/env';
+import type { BudgetPeriod } from '../enums/BudgetPeriod';
+import type { PeriodComparison } from '../types/periods';
 import type { ApiResponse, CategoryStatistics } from '../types/responses';
 import { apiClient, createAuthHeaders } from '../api/apiClient';
+import { liveQuery } from '../api/liveQuery';
+import { periodAround, shiftPeriod, toRecordRange } from '../utils/periods';
 
 const API_BASE_URL = ENV.API_BASE_URL;
 
@@ -41,6 +45,8 @@ export const categoryStatisticsQueryKeys = {
   all: ['categoryStatistics'] as const,
   statistics: (filter: CategoryStatisticsFilter) =>
     [...categoryStatisticsQueryKeys.all, filter] as const,
+  comparison: (period: BudgetPeriod, periodStart: string) =>
+    [...categoryStatisticsQueryKeys.all, 'comparison', period, periodStart] as const,
 };
 
 export const useCategoryStatistics = (filter: CategoryStatisticsFilter) => {
@@ -51,3 +57,23 @@ export const useCategoryStatistics = (filter: CategoryStatisticsFilter) => {
     gcTime: 0,
   });
 };
+
+const comparePeriods = async (period: BudgetPeriod, periodStart: string): Promise<PeriodComparison> => {
+  const days = periodAround(period, periodStart);
+  const previousDays = shiftPeriod(period, periodStart, -1);
+  const [statistics, previousStatistics] = await Promise.all([
+    categoryStatisticsApi.getStatistics(toRecordRange(days)),
+    categoryStatisticsApi.getStatistics(toRecordRange(previousDays)),
+  ]);
+  return { period, days, statistics, previousDays, previousStatistics };
+};
+
+/** Loads a period together with the one before it, and keeps showing the last result until a newly chosen period has arrived. */
+export const usePeriodComparison = (period: BudgetPeriod, periodStart: string, enabled = true) =>
+  useQuery({
+    queryKey: categoryStatisticsQueryKeys.comparison(period, periodStart),
+    queryFn: () => comparePeriods(period, periodStart),
+    enabled,
+    placeholderData: (previous) => previous,
+    ...liveQuery,
+  });

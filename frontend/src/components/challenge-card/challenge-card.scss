@@ -1,0 +1,12 @@
+@use '../../styles/limits' as *;
+
+.challenge-card {
+  @include limit-card;
+
+  .card-action {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+}

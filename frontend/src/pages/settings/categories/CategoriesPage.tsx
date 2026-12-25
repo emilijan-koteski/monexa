@@ -8,6 +8,7 @@ import { useAppNavigation } from '../../../navigation/useAppNavigation';
 import { isConflictError } from '../../../api/requestError';
 import { useBudgets } from '../../../services/budgetService';
 import { useCategories, useCreateCategory, useDeleteCategory, useUpdateCategory } from '../../../services/categoryService';
+import { useChallenges } from '../../../services/challengeService';
 import type { Category } from '../../../types/models';
 import { CategoryType } from '../../../enums/CategoryType';
 import { toast } from 'react-toastify';
@@ -16,11 +17,19 @@ import ConfirmationDialog from '../../../components/confirmation-dialog/Confirma
 import LoadError from '../../../components/load-error/LoadError';
 import EmptyState from '../../../components/empty-state/EmptyState';
 
+/** Says what else is deleted together with a category. */
+const deleteMessage = (endsBudget?: boolean, endsChallenge?: boolean): string => {
+  if (endsBudget && endsChallenge) return 'DELETE_CATEGORY_WITH_BUDGET_AND_CHALLENGE_MESSAGE';
+  if (endsChallenge) return 'DELETE_CATEGORY_WITH_CHALLENGE_MESSAGE';
+  return endsBudget ? 'DELETE_CATEGORY_WITH_BUDGET_MESSAGE' : 'DELETE_CATEGORY_MESSAGE';
+};
+
 const CategoriesPage = () => {
   const { t } = useTranslation();
   const { goBack } = useAppNavigation();
   const { data: categories, isLoading, isLoadingError, refetch } = useCategories();
   const { data: budgets } = useBudgets();
+  const { data: challenges } = useChallenges();
   const createMutation = useCreateCategory();
   const updateMutation = useUpdateCategory();
   const deleteMutation = useDeleteCategory();
@@ -110,6 +119,8 @@ const CategoriesPage = () => {
   const endsBudget = budgets?.some(
     ({ categoryIds }) => categoryIds.length === 1 && categoryIds[0] === categoryToDelete?.id,
   );
+
+  const endsChallenge = challenges?.some(({ categoryId }) => categoryId === categoryToDelete?.id);
 
   const isAnyMutationLoading =
     createMutation.isPending ||
@@ -227,7 +238,7 @@ const CategoriesPage = () => {
         onConfirm={handleDeleteConfirm}
         isLoading={deleteMutation.isPending}
         title="DELETE_CATEGORY_TITLE"
-        message={endsBudget ? 'DELETE_CATEGORY_WITH_BUDGET_MESSAGE' : 'DELETE_CATEGORY_MESSAGE'}
+        message={deleteMessage(endsBudget, endsChallenge)}
         confirmText="DELETE"
         confirmColor="error"
       />

@@ -13,6 +13,12 @@ export type NavigationItem = {
 export const isWithinSection = (pathname: string, section?: string): boolean =>
   section !== undefined && (pathname === section || pathname.startsWith(`${section}/`));
 
+/** Puts Home in the middle, where the bottom bar raises it. */
+const withHomeInMiddle = ([home, ...others]: NavigationItem[]): NavigationItem[] => {
+  const middle = Math.floor(others.length / 2);
+  return [...others.slice(0, middle), home, ...others.slice(middle)];
+};
+
 export const navigationItems: NavigationItem[] = [
   {
     id: 'home',
@@ -45,3 +51,5 @@ export const navigationItems: NavigationItem[] = [
     path: '/trends'
   },
 ];
+
+export const bottomNavigationItems = withHomeInMiddle(navigationItems);

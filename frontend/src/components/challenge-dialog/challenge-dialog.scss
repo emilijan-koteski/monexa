@@ -1,0 +1,70 @@
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+.challenge-option {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+
+  &.MuiMenuItem-root {
+    white-space: normal;
+  }
+
+  .challenge-option-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .challenge-option-count {
+    flex-shrink: 0;
+    font-size: 0.875rem;
+    color: $color-text-secondary;
+  }
+}
+
+#challenge-dialog {
+  .loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+  }
+
+  #challenge-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 0.5rem;
+
+    @include sm-down {
+      gap: $phone-field-gap;
+    }
+  }
+
+  .limit-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .usage-line {
+    min-height: 1.5em;
+  }
+
+  .reminders-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .reminders-switch {
+    margin-left: auto;
+  }
+
+  .dialog-actions {
+    .cancel-button,
+    .submit-button {
+      @include dialog-button;
+    }
+  }
+}

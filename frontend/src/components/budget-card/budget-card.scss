@@ -1,59 +1,22 @@
 @use '../../styles/colors' as *;
+@use '../../styles/limits' as *;
 @use '../../styles/variables' as *;
 
 .budget-card {
-  height: 100%;
-  background-color: $color-background-lighter;
-  border: 1px solid $color-border;
-  border-radius: $border-radius-md;
+  @include limit-card;
 
-  @include hover-border;
-
-  .budget-card-action {
-    display: flex;
+  .card-action {
     align-items: center;
     gap: 16px;
-    height: 100%;
-    padding: 16px 16px 16px 20px;
 
     @include sm-down {
       gap: 12px;
-      padding: $phone-card-inset $phone-card-inset $phone-card-inset $phone-gutter;
     }
-  }
-
-  .budget-card-stripe {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 4px;
   }
 
   .budget-card-info {
     flex: 1;
     min-width: 0;
-  }
-
-  .budget-card-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    .chevron-icon {
-      flex-shrink: 0;
-      font-size: 0.8rem;
-      color: $color-text-secondary;
-    }
-  }
-
-  .budget-card-title {
-    flex: 1;
-    min-width: 0;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-    line-height: 1.35;
   }
 
   .budget-card-left {

@@ -1,0 +1,37 @@
+@use '../../styles/variables' as *;
+
+.details-header {
+  display: flex;
+  scroll-margin-top: $phone-gutter;
+  align-items: center;
+  gap: 1rem;
+
+  @include sm-down {
+    gap: 0.5rem;
+  }
+
+  .back-button {
+    background-color: transparent;
+    flex-shrink: 0;
+
+    svg {
+      font-size: 1.25rem;
+    }
+  }
+
+  .page-title {
+    flex: 1;
+    min-width: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+}

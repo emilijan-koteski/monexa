@@ -28,6 +28,10 @@
     }
   }
 
+  .trends-tabs {
+    @include page-tabs;
+  }
+
   .year-filter {
     display: flex;
     align-items: center;
