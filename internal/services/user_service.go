@@ -503,7 +503,7 @@ func (s *UserService) SendDeletionReminderEmail(ctx context.Context, user models
 	s.sendAccountDeletionEmail(user.Email, user.Name, "reminder", language)
 }
 
-// FinalizeUserDeletion anonymizes a soft-deleted user and their data, and hard-deletes their sessions, reset tokens and OAuth grants.
+// FinalizeUserDeletion anonymizes a soft-deleted user and their data, and hard-deletes their budgets, sessions, reset tokens and OAuth grants.
 // The user is re-checked inside the transaction to guard against a concurrent reactivation.
 func (s *UserService) FinalizeUserDeletion(ctx context.Context, userID uint) error {
 	tx := s.db.WithContext(ctx).Begin()
@@ -590,6 +590,11 @@ func (s *UserService) FinalizeUserDeletion(ctx context.Context, userID uint) err
 	}).Error; err != nil {
 		tx.Rollback()
 		return fmt.Errorf("failed to anonymize legal acceptances: %w", err)
+	}
+
+	if err := tx.Where("user_id = ?", userID).Delete(&models.Budget{}).Error; err != nil {
+		tx.Rollback()
+		return fmt.Errorf("failed to delete budgets: %w", err)
 	}
 
 	if err := tx.Where("user_id = ?", userID).Delete(&models.Session{}).Error; err != nil {

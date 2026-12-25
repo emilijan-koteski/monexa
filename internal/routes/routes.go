@@ -22,6 +22,7 @@ type Deps struct {
 	CategoryService           *services.CategoryService
 	SettingService            *services.SettingService
 	TrendReportService        *services.TrendReportService
+	BudgetService             *services.BudgetService
 	CurrencyService           *services.CurrencyService
 	GroupService              *services.GroupService
 	GroupExpenseService       *services.GroupExpenseService
@@ -51,6 +52,7 @@ func Register(e *echo.Echo, deps Deps) {
 	handlers.RegisterCategoryHandler(e, deps.CategoryService, restrictedMiddlewares...)
 	handlers.RegisterSettingHandler(e, deps.SettingService, restrictedMiddlewares...)
 	handlers.RegisterTrendReportHandler(e, deps.TrendReportService, restrictedMiddlewares...)
+	handlers.RegisterBudgetHandler(e, deps.BudgetService, restrictedMiddlewares...)
 	handlers.RegisterExchangeRateHandler(e, deps.CurrencyService, restrictedMiddlewares...)
 	handlers.RegisterGroupHandler(e, deps.GroupService, restrictedMiddlewares...)
 	handlers.RegisterGroupExpenseHandler(e, deps.GroupService, deps.GroupExpenseService, restrictedMiddlewares...)

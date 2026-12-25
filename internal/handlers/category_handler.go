@@ -138,6 +138,9 @@ func (h *categoryHandler) Update(c echo.Context) error {
 		if errors.Is(err, services.ErrInvalidInput) {
 			return responses.BadRequestWithError(c, err)
 		}
+		if errors.Is(err, services.ErrInUse) {
+			return responses.ConflictWithMessage(c, err.Error())
+		}
 		return responses.FailureWithError(c, fmt.Errorf("error updating category: %w", err))
 	}
 
@@ -166,7 +169,7 @@ func (h *categoryHandler) Delete(c echo.Context) error {
 		return responses.Unauthorized(c)
 	}
 
-	err = h.categoryService.Delete(c.Request().Context(), id)
+	err = h.categoryService.Delete(c.Request().Context(), claims.UserID, id)
 	if err != nil {
 		if errors.Is(err, services.ErrInUse) {
 			return responses.ConflictWithMessage(c, err.Error())

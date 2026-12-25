@@ -94,11 +94,26 @@ func (s *CategoryService) Update(ctx context.Context, req requests.CategoryReque
 		return nil, errors.New("invalid user id")
 	}
 
-	category, err := s.GetByExample(ctx, models.Category{ID: *req.ID})
-	if err != nil {
+	var category models.Category
+	if err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&category, *req.ID).Error; err != nil {
+			return err
+		}
+		applyCategoryChanges(&category, req)
+		if category.Type != types.Expense {
+			if err := ensureNotBudgeted(tx, category.ID); err != nil {
+				return err
+			}
+		}
+		return tx.Save(&category).Error
+	}); err != nil {
 		return nil, err
 	}
 
+	return &category, nil
+}
+
+func applyCategoryChanges(category *models.Category, req requests.CategoryRequest) {
 	if req.Name != nil && *req.Name != "" {
 		category.Name = *req.Name
 	}
@@ -119,20 +134,20 @@ func (s *CategoryService) Update(ctx context.Context, req requests.CategoryReque
 			category.Color = req.Color
 		}
 	}
-
-	if err = s.db.WithContext(ctx).Save(&category).Error; err != nil {
-		return nil, err
-	}
-
-	return category, nil
 }
 
-func (s *CategoryService) Delete(ctx context.Context, categoryID uint) error {
+func (s *CategoryService) Delete(ctx context.Context, userID uint, categoryID uint) error {
 	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := lockBudgetOwner(tx, userID); err != nil {
+			return err
+		}
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Select("id").First(&models.Category{}, categoryID).Error; err != nil {
 			return err
 		}
 		if err := ensureNotReferenced(tx, "category", referenceColumns{owned: "category_id", groupSync: "sync_category_id"}, categoryID); err != nil {
+			return err
+		}
+		if err := removeCategoryFromBudgets(tx, userID, categoryID); err != nil {
 			return err
 		}
 		return tx.Delete(&models.Category{}, categoryID).Error
