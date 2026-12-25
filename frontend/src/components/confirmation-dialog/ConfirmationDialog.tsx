@@ -1,5 +1,4 @@
 import './confirmation-dialog.scss';
-import { useRef } from 'react';
 import {
   DialogTitle,
   DialogContent,
@@ -9,6 +8,7 @@ import {
 } from '@mui/material';
 import AppDialog from '../app-dialog/AppDialog';
 import { useTranslation } from 'react-i18next';
+import { useSingleRun } from '../../hooks/useSingleRun';
 
 interface ConfirmationDialogProps {
   open: boolean;
@@ -40,17 +40,7 @@ function ConfirmationDialog({
   confirmColor = 'primary',
 }: ConfirmationDialogProps) {
   const { t } = useTranslation();
-  const isConfirming = useRef(false);
-
-  const handleConfirm = async () => {
-    if (isConfirming.current) return;
-    isConfirming.current = true;
-    try {
-      await onConfirm();
-    } finally {
-      isConfirming.current = false;
-    }
-  };
+  const confirmOnce = useSingleRun(onConfirm);
 
   return (
     <AppDialog
@@ -73,7 +63,7 @@ function ConfirmationDialog({
           {t('CANCEL')}
         </Button>
         <Button
-          onClick={handleConfirm}
+          onClick={() => confirmOnce()}
           color={confirmColor}
           variant='contained'
           disabled={isLoading}
