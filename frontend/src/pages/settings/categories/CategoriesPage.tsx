@@ -80,7 +80,7 @@ const CategoriesPage = () => {
       handleDialogClose();
     } catch (error) {
       if (isConflictError(error)) {
-        toast.error(t('CATEGORY_TYPE_IN_BUDGET'));
+        toast.error(t('CATEGORY_TYPE_IN_USE'));
         return;
       }
       const errorMessage =

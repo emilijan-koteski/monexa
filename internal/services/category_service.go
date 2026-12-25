@@ -99,9 +99,10 @@ func (s *CategoryService) Update(ctx context.Context, req requests.CategoryReque
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&category, *req.ID).Error; err != nil {
 			return err
 		}
+		wasExpense := category.Type == types.Expense
 		applyCategoryChanges(&category, req)
-		if category.Type != types.Expense {
-			if err := ensureNotBudgeted(tx, category.ID); err != nil {
+		if wasExpense && category.Type != types.Expense {
+			if err := ensureNotNeededAsExpense(tx, category.ID); err != nil {
 				return err
 			}
 		}
@@ -144,7 +145,7 @@ func (s *CategoryService) Delete(ctx context.Context, userID uint, categoryID ui
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Select("id").First(&models.Category{}, categoryID).Error; err != nil {
 			return err
 		}
-		if err := ensureNotReferenced(tx, "category", referenceColumns{owned: "category_id", groupSync: "sync_category_id"}, categoryID); err != nil {
+		if err := ensureNotReferenced(tx, "category", categoryReferences, categoryID); err != nil {
 			return err
 		}
 		if err := removeCategoryFromBudgets(tx, userID, categoryID); err != nil {

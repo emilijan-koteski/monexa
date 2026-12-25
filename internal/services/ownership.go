@@ -11,6 +11,8 @@ import (
 
 var ErrReferenceNotFound = errors.New("referenced category or payment method not found")
 
+var categoryReferences = referenceColumns{owned: "category_id", groupSync: "sync_category_id"}
+
 var lockAgainstDeletion = clause.Locking{Strength: "KEY SHARE"}
 
 func ensureCategoryOwned(tx *gorm.DB, userID uint, categoryID uint) error {
@@ -41,24 +43,49 @@ type referenceColumns struct {
 	groupSync string
 }
 
+type reference struct {
+	query  *gorm.DB
+	reason string
+}
+
+func recurringReference(tx *gorm.DB, columns referenceColumns, id uint) reference {
+	return reference{tx.Model(&models.RecurringExpense{}).Where(columns.owned+" = ?", id), "is used by a recurring expense"}
+}
+
+// groupSyncReference leaves out deleted groups, whose members keep their sync settings.
+func groupSyncReference(tx *gorm.DB, columns referenceColumns, id uint) reference {
+	query := tx.Model(&models.GroupMember{}).
+		Where(columns.groupSync+" = ? AND sync_enabled = ?", id, true).
+		Where("group_id IN (?)", tx.Model(&models.Group{}).Select("id"))
+	return reference{query, "is used by a shared group for your synced records"}
+}
+
 // ensureNotReferenced returns ErrInUse while a record, a recurring expense or a shared group's sync still uses the row.
 func ensureNotReferenced(tx *gorm.DB, label string, columns referenceColumns, id uint) error {
-	references := []struct {
-		query  *gorm.DB
-		reason string
-	}{
-		{tx.Model(&models.Record{}).Where(columns.owned+" = ?", id), "is referenced by active records"},
-		{tx.Model(&models.RecurringExpense{}).Where(columns.owned+" = ?", id), "is used by a recurring expense"},
-		{tx.Model(&models.GroupMember{}).Where(columns.groupSync+" = ? AND sync_enabled = ?", id, true), "is used by a shared group for your synced records"},
-	}
+	return refuseWhileUsed("delete "+label,
+		reference{tx.Model(&models.Record{}).Where(columns.owned+" = ?", id), "is referenced by active records"},
+		recurringReference(tx, columns, id),
+		groupSyncReference(tx, columns, id),
+	)
+}
 
+// ensureNotNeededAsExpense returns ErrInUse while a budget, a recurring expense or a shared group's sync relies on the category being an expense.
+func ensureNotNeededAsExpense(tx *gorm.DB, categoryID uint) error {
+	return refuseWhileUsed("change the type of a category",
+		reference{tx.Model(&models.BudgetCategory{}).Where("category_id = ?", categoryID), "is used by a budget"},
+		recurringReference(tx, categoryReferences, categoryID),
+		groupSyncReference(tx, categoryReferences, categoryID),
+	)
+}
+
+func refuseWhileUsed(action string, references ...reference) error {
 	for _, reference := range references {
 		var count int64
 		if err := reference.query.Count(&count).Error; err != nil {
 			return err
 		}
 		if count > 0 {
-			return fmt.Errorf("%w: cannot delete %s that %s", ErrInUse, label, reference.reason)
+			return fmt.Errorf("%w: cannot %s that %s", ErrInUse, action, reference.reason)
 		}
 	}
 	return nil

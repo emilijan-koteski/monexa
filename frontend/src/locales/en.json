@@ -167,7 +167,7 @@
   "CATEGORY_SAVE_ERROR": "Failed to save category. Please try again.",
   "CATEGORY_DELETE_ERROR": "Failed to delete category. Please try again.",
   "CATEGORY_IN_USE": "This category is used by a record, a recurring expense or a shared group. Change or delete that first.",
-  "CATEGORY_TYPE_IN_BUDGET": "A budget uses this category. Change or delete the budget first.",
+  "CATEGORY_TYPE_IN_USE": "This category must stay an expense while a budget, a recurring expense or a shared group uses it. Change or delete that first.",
   "NO_CATEGORIES_TITLE": "No Categories Yet",
   "NO_CATEGORIES_MESSAGE": "Create your first category to organize your transactions!",
   "DELETE_CATEGORY_TITLE": "Delete Category?",

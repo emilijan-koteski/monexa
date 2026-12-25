@@ -448,17 +448,6 @@ func removeCategoryFromBudgets(tx *gorm.DB, userID uint, categoryID uint) error 
 	return nil
 }
 
-func ensureNotBudgeted(tx *gorm.DB, categoryID uint) error {
-	var count int64
-	if err := tx.Model(&models.BudgetCategory{}).Where("category_id = ?", categoryID).Count(&count).Error; err != nil {
-		return fmt.Errorf("failed to check budgets: %w", err)
-	}
-	if count > 0 {
-		return fmt.Errorf("%w: cannot change the type of a category that is used by a budget", ErrInUse)
-	}
-	return nil
-}
-
 func newBudgetScope(allCategories bool, categoryIDs []uint) (budgetScope, error) {
 	if allCategories == (len(categoryIDs) > 0) {
 		return budgetScope{}, invalidInput("choose either all categories or at least one category")
