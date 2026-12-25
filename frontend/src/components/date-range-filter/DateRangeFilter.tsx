@@ -1,8 +1,9 @@
 import './date-range-filter.scss';
-import { Box, Chip, Stack } from '@mui/material';
+import { Box, Stack } from '@mui/material';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useTranslation } from 'react-i18next';
 import { DateRangePreset } from '../../enums/DateRangePreset';
+import FilterChip from '../filter-chip/FilterChip';
 
 interface DateRangeFilterProps {
   preset: DateRangePreset;
@@ -34,14 +35,13 @@ function DateRangeFilter({
 
   return (
     <Box id="date-range-filter">
-      <Stack direction="row" columnGap={1} rowGap={1.5} flexWrap="wrap">
+      <Stack direction="row" gap={1} flexWrap="wrap">
         {presets.map((p) => (
-          <Chip
+          <FilterChip
             key={p.value}
             label={p.label}
+            selected={preset === p.value}
             onClick={() => onPresetChange(p.value)}
-            color={preset === p.value ? 'primary' : 'default'}
-            variant={preset === p.value ? 'filled' : 'outlined'}
           />
         ))}
       </Stack>

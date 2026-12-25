@@ -3,6 +3,7 @@ import AppHistoryTracker from '../navigation/AppHistoryTracker';
 import { Suspense } from 'react';
 import Loader from '../components/loader/Loader.tsx';
 import AppLayout from '../layouts/AppLayout.tsx';
+import StandaloneLayout from '../layouts/StandaloneLayout.tsx';
 import ProtectedRoute from '../components/protected-route/ProtectedRoute.tsx';
 import AuthRoute from '../components/auth-route/AuthRoute.tsx';
 import RouteErrorBoundary from '../components/route-error-boundary/RouteErrorBoundary.tsx';
@@ -48,29 +49,33 @@ function AppRoutes() {
           <Routes>
             <Route path="/" element={<Navigate to="/home" replace/>}/>
 
-            {ENV.LEGAL_COMPLIANCE_ENABLED && (
-              <>
-                <Route path="/privacy-policy" element={<PrivacyPolicyPage/>}/>
-                <Route path="/terms-of-service" element={<TermsOfServicePage/>}/>
-              </>
-            )}
+            <Route element={<StandaloneLayout/>}>
+              {ENV.LEGAL_COMPLIANCE_ENABLED && (
+                <>
+                  <Route path="/privacy-policy" element={<PrivacyPolicyPage/>}/>
+                  <Route path="/terms-of-service" element={<TermsOfServicePage/>}/>
+                </>
+              )}
 
-            <Route path="/oauth/error" element={<OAuthErrorPage/>}/>
+              <Route path="/oauth/error" element={<OAuthErrorPage/>}/>
 
-            <Route element={<AuthRoute/>}>
-              <Route path="/login" element={<LoginPage/>}/>
-              <Route path="/register" element={<RegisterPage/>}/>
-              <Route path="/forgot-password" element={<ForgotPasswordPage/>}/>
-              <Route path="/reset-password" element={<ResetPasswordPage/>}/>
+              <Route element={<AuthRoute/>}>
+                <Route path="/login" element={<LoginPage/>}/>
+                <Route path="/register" element={<RegisterPage/>}/>
+                <Route path="/forgot-password" element={<ForgotPasswordPage/>}/>
+                <Route path="/reset-password" element={<ResetPasswordPage/>}/>
+              </Route>
             </Route>
 
             <Route element={<ProtectedRoute/>}>
-              {ENV.LEGAL_COMPLIANCE_ENABLED && (
-                <Route path="/legal-acceptance" element={<LegalAcceptancePage/>}/>
-              )}
+              <Route element={<StandaloneLayout/>}>
+                {ENV.LEGAL_COMPLIANCE_ENABLED && (
+                  <Route path="/legal-acceptance" element={<LegalAcceptancePage/>}/>
+                )}
 
-              <Route path="/oauth/consent" element={<OAuthConsentPage/>}/>
-              <Route path="/join/:code" element={<JoinGroupPage/>}/>
+                <Route path="/oauth/consent" element={<OAuthConsentPage/>}/>
+                <Route path="/join/:code" element={<JoinGroupPage/>}/>
+              </Route>
 
               <Route element={<AppLayout/>}>
                 <Route path="/home" element={<HomePage/>}/>

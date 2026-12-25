@@ -79,6 +79,7 @@ const NavItem = ({ item, isExpanded, depth = 0 }: NavItemProps) => {
       onClick={handleClick}
       className={buttonClasses}
       selected={isActive}
+      aria-current={isActive ? 'page' : undefined}
     >
       <ListItemIcon className={iconClasses}>
         <Box className="icon-wrapper">

@@ -1,6 +1,7 @@
-import { Box, Chip, Stack, Skeleton } from '@mui/material';
+import { Box, Stack, Skeleton } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { usePaymentMethods } from '../../services/paymentMethodService';
+import FilterChip from '../filter-chip/FilterChip';
 
 interface PaymentMethodFilterProps {
   selectedIds: number[];
@@ -27,9 +28,9 @@ function PaymentMethodFilter({ selectedIds, onChange }: PaymentMethodFilterProps
     return (
       <Box>
         <Stack direction="row" gap={1}>
-          <Skeleton variant="rounded" width={120} height={32} />
-          <Skeleton variant="rounded" width={80} height={32} />
-          <Skeleton variant="rounded" width={100} height={32} />
+          <Skeleton variant="rounded" width={120} height={40} />
+          <Skeleton variant="rounded" width={80} height={40} />
+          <Skeleton variant="rounded" width={100} height={40} />
         </Stack>
       </Box>
     );
@@ -37,20 +38,18 @@ function PaymentMethodFilter({ selectedIds, onChange }: PaymentMethodFilterProps
 
   return (
     <Box>
-      <Stack direction="row" columnGap={1} rowGap={1.5} flexWrap="wrap">
-        <Chip
+      <Stack direction="row" gap={1} flexWrap="wrap">
+        <FilterChip
           label={t('ALL_PAYMENT_METHODS')}
+          selected={selectedIds.length === 0}
           onClick={handleSelectAll}
-          color={selectedIds.length === 0 ? 'primary' : 'default'}
-          variant={selectedIds.length === 0 ? 'filled' : 'outlined'}
         />
         {paymentMethods?.map((pm) => (
-          <Chip
+          <FilterChip
             key={pm.id}
             label={pm.name}
+            selected={selectedIds.includes(pm.id)}
             onClick={() => handleToggle(pm.id)}
-            color={selectedIds.includes(pm.id) ? 'primary' : 'default'}
-            variant={selectedIds.includes(pm.id) ? 'filled' : 'outlined'}
           />
         ))}
       </Stack>

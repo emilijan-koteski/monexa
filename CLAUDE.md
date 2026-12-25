@@ -79,6 +79,9 @@ Strict one-directional layering: **handler → service → GORM model**. Do not 
 - **Icon-only buttons** need an `aria-label` from the locale files.
 - **Headings** are declared, not implied: a `Typography` variant only sets the size and renders a `<p>`. Give each page one `component="h1"` and its sections `component="h2"`; dialog titles are already `h2`.
 - **Tap targets** are at least 44px on touch devices. The theme does this for MUI controls; for a small custom control use the `touch-area` mixin ([frontend/src/styles/_variables.scss](frontend/src/styles/_variables.scss)), which enlarges the tappable area without changing the look.
+- **Landmarks** come from the layout: put a page's route under `AppLayout`, or under `StandaloneLayout` when it has no app header, so its content sits in `<main>`.
+- **Filters** that people tap to select use `FilterChip`, which sets the colour, the size and `aria-pressed`.
+- **Scroll positions** belong to `src/navigation/scrollMemory.ts`: a new screen starts at the top and Back returns to where it was left. Do not add `window.scrollTo` for navigation.
 - **Main sections** are listed in `src/config/navigation.ts` and shown as a bottom bar below 600px and as the drawer above. Open them with `openSection` from `useAppNavigation`, so history does not stack.
 - Conventions: one folder per component/page with a co-located `.scss`; forms use `react-hook-form` + `zod`; i18n via `i18next` with `src/locales/{en,mk}.json`; shared enums in `src/enums/`, types in `src/types/`.
 

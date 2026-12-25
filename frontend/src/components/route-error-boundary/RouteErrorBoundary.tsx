@@ -19,18 +19,21 @@ function RouteErrorFallback() {
   const { t } = useTranslation();
 
   return (
-    <Container maxWidth="sm" id="route-error" role="alert">
-      <EmptyState
-        title={t('PAGE_ERROR_TITLE')}
-        message={t('PAGE_ERROR_MESSAGE')}
-        actions={
-          <>
-            <Button variant="contained" onClick={() => window.location.reload()}>{t('PAGE_ERROR_RELOAD')}</Button>
-            <Button variant="outlined" component={RouterLink} to={HOME_PATH}>{t('HOME')}</Button>
-          </>
-        }
-      />
-    </Container>
+    <main>
+      <Container maxWidth="sm" id="route-error" role="alert">
+        <EmptyState
+          title={t('PAGE_ERROR_TITLE')}
+          titleComponent="h1"
+          message={t('PAGE_ERROR_MESSAGE')}
+          actions={
+            <>
+              <Button variant="contained" onClick={() => window.location.reload()}>{t('PAGE_ERROR_RELOAD')}</Button>
+              <Button variant="outlined" component={RouterLink} to={HOME_PATH}>{t('HOME')}</Button>
+            </>
+          }
+        />
+      </Container>
+    </main>
   );
 }
 

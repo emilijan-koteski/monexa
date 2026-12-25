@@ -1,7 +1,6 @@
 import { Box, useMediaQuery, useTheme } from '@mui/material';
 import { Outlet } from 'react-router';
 import { useDrawerState } from '../hooks/useDrawerState';
-import { useScrollReset } from '../navigation/useScrollReset';
 import AppBottomNav from './AppBottomNav';
 import AppHeader from './AppHeader';
 import AppDrawer from './AppDrawer';
@@ -16,8 +15,6 @@ const AppLayout = () => {
   const { isExpanded, toggleDrawer } = useDrawerState();
 
   const drawerWidth = isExpanded ? DRAWER_WIDTH_EXPANDED : DRAWER_WIDTH_COLLAPSED;
-
-  useScrollReset();
 
   return (
     <Box id="app-layout">

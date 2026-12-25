@@ -1,4 +1,5 @@
 import './month-summary.scss';
+import { useId } from 'react';
 import { Box, IconButton, MenuItem, Select, Typography } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowDown, faArrowUp, faLock, faLockOpen, faMinus } from '@fortawesome/free-solid-svg-icons';
@@ -23,6 +24,8 @@ interface MonthSummaryProps {
 
 const MonthSummary = ({ monthLabel, amount, comparison, comparisonMonth, comparisonOptions, comparisonLocked, onComparisonChange, onLockToggle }: MonthSummaryProps) => {
   const { t } = useTranslation();
+  const selectId = useId();
+  const selectLabelId = `${selectId}-label`;
 
   return (
     <Box id="month-summary" data-sentiment={comparison?.sentiment}>
@@ -37,10 +40,12 @@ const MonthSummary = ({ monthLabel, amount, comparison, comparisonMonth, compari
       <Box className="month-summary__row">
         {comparisonOptions.length > 0 && (
           <Box className="month-summary__comparison-label">
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="caption" color="text.secondary" id={selectLabelId}>
               {t('COMPARED_TO')}
             </Typography>
             <Select
+              id={selectId}
+              labelId={selectLabelId}
               value={comparisonMonth ?? ''}
               onChange={e => onComparisonChange(Number(e.target.value))}
               size="small"
