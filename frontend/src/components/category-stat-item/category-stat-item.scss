@@ -66,8 +66,7 @@
   }
 
   .type-chip {
-    font-size: 0.7rem;
-    height: 22px;
+    @include tag-size;
     flex-shrink: 0;
   }
 

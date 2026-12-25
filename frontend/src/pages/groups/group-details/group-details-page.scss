@@ -43,6 +43,8 @@
     align-items: center;
     gap: 10px;
 
+    @include page-title-row;
+
     .back-button svg {
       font-size: 1.2rem;
     }
@@ -55,6 +57,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
+
+      @include sm-down {
+        width: 36px;
+        height: 36px;
+      }
     }
 
     .group-heading {
@@ -67,10 +74,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-
-      @include sm-down {
-        font-size: 1.2rem;
-      }
     }
   }
 
@@ -82,6 +85,7 @@
     gap: 0.6rem;
 
     @include sm-down {
+      gap: 10px;
       padding: $phone-card-padding;
     }
 
@@ -115,14 +119,20 @@
       flex-wrap: wrap;
       gap: 8px;
 
-      .MuiButton-root {
-        min-height: 44px;
+      @include sm-up {
+        .MuiButton-root {
+          min-height: $touch-target;
+        }
       }
     }
   }
 
   .group-tabs {
     border-bottom: 1px solid $color-border;
+
+    @include sm-down {
+      min-height: $phone-tab-height;
+    }
 
     .MuiTab-root {
       min-width: 0;
@@ -132,6 +142,10 @@
       font-size: 0.95rem;
       color: $color-text-muted;
       opacity: 1;
+
+      @include sm-down {
+        min-height: $phone-tab-height;
+      }
 
       &.Mui-selected {
         color: $color-text-primary;
@@ -143,6 +157,10 @@
     margin: -2px 0;
     padding: 2px 0;
     overflow-x: auto;
+
+    @include sm-down {
+      @include chip-scroller;
+    }
   }
 
   .day-label {
@@ -175,8 +193,11 @@
     }
 
     .MuiButton-root {
-      min-height: $touch-target;
       margin-left: auto;
+
+      @include sm-up {
+        min-height: $touch-target;
+      }
     }
   }
 
@@ -188,6 +209,10 @@
     border-radius: $border-radius-md;
     border: 1px dashed $color-secondary-alpha-50;
     background: $color-secondary-alpha-10;
+
+    @include sm-down {
+      padding: $phone-card-padding;
+    }
 
     .direct-toggle {
       align-self: flex-start;
@@ -232,6 +257,10 @@
   .people-card {
     padding: 4px 14px;
     border-radius: $border-radius-md;
+
+    @include sm-down {
+      padding: 2px $phone-card-inset;
+    }
   }
 
   .everyone-row,
@@ -240,6 +269,10 @@
     flex-direction: column;
     gap: 6px;
     padding: 10px 0;
+
+    @include sm-down {
+      padding: 8px 0;
+    }
   }
 
   .everyone-line,
@@ -293,6 +326,7 @@
     background-color: $color-background-lighter;
 
     @include sm-down {
+      min-height: 52px;
       padding: $phone-card-padding;
     }
 
@@ -303,6 +337,10 @@
 
   .tall-button {
     min-height: 48px;
+
+    @include sm-down {
+      min-height: $touch-target;
+    }
   }
 
   .kpi-grid {
@@ -320,6 +358,11 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+
+      @include sm-down {
+        padding: $phone-card-padding;
+        gap: 2px;
+      }
     }
 
     .kpi-value {
@@ -390,6 +433,10 @@
     overflow-x: auto;
     border-radius: $border-radius-md;
 
+    @include sm-down {
+      padding: $phone-card-padding;
+    }
+
     .period-column {
       flex: 1;
       min-width: 36px;
@@ -412,6 +459,11 @@
     gap: 12px;
     padding: 10px 0;
     border-bottom: 1px solid $color-border;
+
+    @include sm-down {
+      gap: 10px;
+      padding: 8px 0;
+    }
 
     .person-text {
       flex: 1;
@@ -445,6 +497,10 @@
     min-height: 48px;
     width: 100%;
     justify-content: flex-start;
+
+    @include sm-down {
+      min-height: $touch-target;
+    }
   }
 
   .add-expense-fab {
@@ -457,8 +513,14 @@
     z-index: 10;
 
     @include sm-down {
-      bottom: calc(16px + #{$bottom-nav-height});
-      right: 16px;
+      bottom: calc(16px + #{$phone-bottom-nav-height});
+      right: $phone-gutter;
+      width: $phone-fab-size;
+      height: $phone-fab-size;
+
+      svg {
+        font-size: 1.25rem;
+      }
     }
   }
 }

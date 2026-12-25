@@ -38,10 +38,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-
-      @include sm-down {
-        font-size: 1.15rem;
-      }
     }
 
     .view-toggle {
@@ -52,6 +48,7 @@
         border-color: $color-border;
         font-size: 0.75rem;
         padding: 0.25rem 0.75rem;
+        @include toggle-size;
         text-transform: none;
 
         &.Mui-selected {
@@ -74,10 +71,11 @@
       display: flex;
       gap: 0.5rem;
       flex-shrink: 0;
-    }
-  }
 
-  .report-description {
+      @include sm-down {
+        gap: 8px;
+      }
+    }
   }
 
   .loading-container {

@@ -53,14 +53,12 @@
 
         .payment-method-chip {
           opacity: 0.7;
-          font-size: 0.7rem;
-          height: 22px;
+          @include tag-size;
           border-color: $color-border;
         }
 
         .group-chip {
-          font-size: 0.7rem;
-          height: 22px;
+          @include tag-size;
           border-color: $color-primary-alpha-50;
           color: $color-primary-light;
 
@@ -71,8 +69,7 @@
         }
 
         .recurring-chip {
-          font-size: 0.7rem;
-          height: 22px;
+          @include tag-size;
           border-color: $color-secondary-alpha-30;
           color: $color-secondary-light;
 

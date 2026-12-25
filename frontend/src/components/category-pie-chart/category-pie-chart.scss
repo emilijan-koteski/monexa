@@ -8,9 +8,6 @@
 
   .section-title {
     display: block;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
     padding: 0 0.5rem;
 
     @include sm-down {
@@ -37,6 +34,7 @@
         border-color: $color-border;
         font-size: 0.75rem;
         padding: 0.25rem 0.75rem;
+        @include toggle-size;
         text-transform: none;
 
         &.Mui-selected {

@@ -16,6 +16,8 @@
     align-items: center;
     gap: 1rem;
 
+    @include page-title-row;
+
     .back-button {
       background-color: transparent;
 
@@ -24,12 +26,6 @@
       }
 
       svg {
-        font-size: 1.25rem;
-      }
-    }
-
-    .page-title {
-      @include sm-down {
         font-size: 1.25rem;
       }
     }
@@ -60,11 +56,15 @@
         }
 
         @include sm-down {
-          padding: $phone-card-padding;
+          padding: $phone-row-padding;
         }
 
         .settings-icon {
           min-width: 40px;
+
+          @include sm-down {
+            min-width: 28px;
+          }
           color: $color-primary;
 
           &.danger {

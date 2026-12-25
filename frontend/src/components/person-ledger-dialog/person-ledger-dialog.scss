@@ -55,6 +55,11 @@
     align-items: center;
     gap: 8px;
     min-height: 56px;
+
+    @include sm-down {
+      min-height: 48px;
+    }
+
     padding: 4px 12px 4px 4px;
     border-radius: $border-radius-md;
     border: 1px solid $color-border;

@@ -30,10 +30,6 @@
 
     .page-title {
       flex: 1;
-
-      @include sm-down {
-        font-size: 1.25rem;
-      }
     }
 
     .add-button {
@@ -59,22 +55,15 @@
     min-height: 200px;
   }
 
-  .recurring-list {
-  }
-
   .empty-state {
     text-align: center;
     padding: 60px 20px;
 
     @include sm-down {
-      padding: 32px $phone-gutter;
+      padding: 24px $phone-gutter;
     }
     background-color: $color-background-lighter;
     border-radius: $border-radius-lg;
     border: 2px dashed $color-border;
-
-    @include sm-down {
-      margin: 0 0.5rem;
-    }
   }
 }

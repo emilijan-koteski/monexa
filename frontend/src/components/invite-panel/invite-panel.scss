@@ -25,8 +25,10 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
 
-    .MuiButton-root {
-      min-height: 44px;
+    @include sm-up {
+      .MuiButton-root {
+        min-height: $touch-target;
+      }
     }
   }
 
@@ -44,8 +46,10 @@
     gap: 8px;
     flex-wrap: wrap;
 
-    .MuiButton-root {
-      min-height: 44px;
+    @include sm-up {
+      .MuiButton-root {
+        min-height: $touch-target;
+      }
     }
   }
 }

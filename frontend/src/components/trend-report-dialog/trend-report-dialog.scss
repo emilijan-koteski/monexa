@@ -15,7 +15,7 @@
       gap: 1rem;
 
       @include sm-down {
-        gap: $phone-gutter;
+        gap: $phone-field-gap;
       }
     }
   }
@@ -26,28 +26,18 @@
       cursor: pointer;
 
       @include sm-down {
-        height: 23px;
+        height: 20px;
       }
     }
   }
 
   .dialog-actions {
     .cancel-button {
-      padding: 10px 24px;
-      border-radius: $border-radius-sm;
-
-      @include sm-down {
-        min-width: 80px;
-      }
+      @include dialog-button;
     }
 
     .submit-button {
-      padding: 10px 24px;
-      border-radius: $border-radius-sm;
-
-      @include sm-down {
-        min-width: 80px;
-      }
+      @include dialog-button;
     }
   }
 

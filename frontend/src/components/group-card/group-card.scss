@@ -14,6 +14,7 @@
     padding: 16px;
 
     @include sm-down {
+      gap: 8px;
       padding: $phone-card-padding;
     }
   }
@@ -33,6 +34,12 @@
     justify-content: center;
     flex-shrink: 0;
     font-size: 1.2rem;
+
+    @include sm-down {
+      width: 36px;
+      height: 36px;
+      font-size: 1.1rem;
+    }
   }
 
   .group-card-title {

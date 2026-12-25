@@ -30,10 +30,6 @@
 
     .page-title {
       flex: 1;
-
-      @include sm-down {
-        font-size: 1.25rem;
-      }
     }
 
     .add-button {
@@ -96,6 +92,11 @@
             height: 12px;
             border-radius: 50%;
             flex-shrink: 0;
+
+            @include sm-down {
+              width: 10px;
+              height: 10px;
+            }
           }
 
           .category-details {
@@ -107,7 +108,7 @@
             @include sm-down {
               flex-direction: column;
               align-items: flex-start;
-              gap: 0.5rem;
+              gap: 4px;
             }
 
             .category-text {
@@ -144,6 +145,10 @@
           display: flex;
           gap: 1rem;
           flex-shrink: 0;
+
+          @include sm-down {
+            gap: 8px;
+          }
         }
       }
     }
@@ -154,7 +159,7 @@
     padding: 60px 20px;
 
     @include sm-down {
-      padding: 32px $phone-gutter;
+      padding: 24px $phone-gutter;
     }
     background-color: $color-background-lighter;
     border-radius: $border-radius-lg;

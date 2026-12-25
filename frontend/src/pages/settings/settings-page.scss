@@ -12,21 +12,12 @@
   }
 
   .settings-header {
-
-    .settings-title {
-
-      @include sm-down {
-        font-size: 1.5rem;
-      }
-    }
+    @include page-title-row;
   }
 
   .settings-group {
     .group-header {
       display: block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
       margin-bottom: 0.5rem;
       padding: 0 0.5rem;
 
@@ -60,11 +51,15 @@
           }
 
           @include sm-down {
-            padding: $phone-card-padding;
+            padding: $phone-row-padding;
           }
 
           .settings-icon {
             min-width: 40px;
+
+            @include sm-down {
+              min-width: 28px;
+            }
             color: $color-primary;
 
             svg {

@@ -16,6 +16,8 @@
     align-items: center;
     gap: 1rem;
 
+    @include page-title-row;
+
     .page-title {
       flex: 1;
       font-weight: 600;
@@ -27,8 +29,10 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
 
-    .MuiButton-root {
-      min-height: 44px;
+    @include sm-up {
+      .MuiButton-root {
+        min-height: $touch-target;
+      }
     }
   }
 
