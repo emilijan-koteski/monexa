@@ -81,7 +81,7 @@ export const updateCategory = defineTool({
   title: "Update category",
   description:
     "Changes a category's name, type, description or color; only the fields you pass change. " +
-    "Changing the type moves all of the category's records between income and expense.",
+    "Changing the type moves all of the category's records between income and expense, and is refused while a budget uses the category.",
   inputSchema: requireChanges(
     z.object({
       id: categoryIdSchema,
