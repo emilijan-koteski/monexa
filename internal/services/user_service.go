@@ -503,7 +503,7 @@ func (s *UserService) SendDeletionReminderEmail(ctx context.Context, user models
 	s.sendAccountDeletionEmail(user.Email, user.Name, "reminder", language)
 }
 
-// FinalizeUserDeletion anonymizes a soft-deleted user and their data, and hard-deletes their budgets, challenges, sessions, reset tokens and OAuth grants.
+// FinalizeUserDeletion anonymizes a soft-deleted user and all their data, also what they deleted earlier, and hard-deletes their budgets, challenges, sessions, reset tokens and OAuth grants.
 // The user is re-checked inside the transaction to guard against a concurrent reactivation.
 func (s *UserService) FinalizeUserDeletion(ctx context.Context, userID uint) error {
 	tx := s.db.WithContext(ctx).Begin()
@@ -527,7 +527,7 @@ func (s *UserService) FinalizeUserDeletion(ctx context.Context, userID uint) err
 		return fmt.Errorf("failed to release shared groups: %w", err)
 	}
 
-	if err := tx.Unscoped().Model(&models.Category{}).Where("user_id = ? AND deleted_at IS NULL", userID).Updates(map[string]any{
+	if err := tx.Unscoped().Model(&models.Category{}).Where("user_id = ?", userID).Updates(map[string]any{
 		"name":        gorm.Expr("CONCAT('[Deleted Category #', id, ']')"),
 		"description": gorm.Expr("CONCAT('[Deleted Category #', id, ']')"),
 		"color":       nil,
@@ -537,16 +537,19 @@ func (s *UserService) FinalizeUserDeletion(ctx context.Context, userID uint) err
 		return fmt.Errorf("failed to anonymize categories: %w", err)
 	}
 
-	if err := tx.Unscoped().Model(&models.Record{}).Where("user_id = ? AND deleted_at IS NULL", userID).Updates(map[string]any{
-		"description": gorm.Expr("CONCAT('[Deleted Record #', id, ']')"),
-		"amount":      0,
-		"deleted_at":  now,
+	if err := tx.Unscoped().Model(&models.Record{}).Where("user_id = ?", userID).Updates(map[string]any{
+		"description":            gorm.Expr("CONCAT('[Deleted Record #', id, ']')"),
+		"amount":                 0,
+		"group_id":               nil,
+		"group_expense_share_id": nil,
+		"group_sync_detached_at": nil,
+		"deleted_at":             now,
 	}).Error; err != nil {
 		tx.Rollback()
 		return fmt.Errorf("failed to anonymize records: %w", err)
 	}
 
-	if err := tx.Unscoped().Model(&models.RecurringExpense{}).Where("user_id = ? AND deleted_at IS NULL", userID).Updates(map[string]any{
+	if err := tx.Unscoped().Model(&models.RecurringExpense{}).Where("user_id = ?", userID).Updates(map[string]any{
 		"description": gorm.Expr("CONCAT('[Deleted Recurring Expense #', id, ']')"),
 		"amount":      0,
 		"is_active":   false,
@@ -556,7 +559,7 @@ func (s *UserService) FinalizeUserDeletion(ctx context.Context, userID uint) err
 		return fmt.Errorf("failed to anonymize recurring expenses: %w", err)
 	}
 
-	if err := tx.Unscoped().Model(&models.PaymentMethod{}).Where("user_id = ? AND deleted_at IS NULL", userID).Updates(map[string]any{
+	if err := tx.Unscoped().Model(&models.PaymentMethod{}).Where("user_id = ?", userID).Updates(map[string]any{
 		"name":       gorm.Expr("CONCAT('[Deleted Payment Method #', id, ']')"),
 		"deleted_at": now,
 	}).Error; err != nil {
@@ -564,7 +567,7 @@ func (s *UserService) FinalizeUserDeletion(ctx context.Context, userID uint) err
 		return fmt.Errorf("failed to anonymize payment methods: %w", err)
 	}
 
-	if err := tx.Unscoped().Model(&models.TrendReport{}).Where("user_id = ? AND deleted_at IS NULL", userID).Updates(map[string]any{
+	if err := tx.Unscoped().Model(&models.TrendReport{}).Where("user_id = ?", userID).Updates(map[string]any{
 		"title":       gorm.Expr("CONCAT('[Deleted Trend Report #', id, ']')"),
 		"description": gorm.Expr("CONCAT('[Deleted Trend Report #', id, ']')"),
 		"color":       nil,
@@ -574,7 +577,7 @@ func (s *UserService) FinalizeUserDeletion(ctx context.Context, userID uint) err
 		return fmt.Errorf("failed to anonymize trend reports: %w", err)
 	}
 
-	if err := tx.Unscoped().Model(&models.Setting{}).Where("user_id = ? AND deleted_at IS NULL", userID).Updates(map[string]any{
+	if err := tx.Unscoped().Model(&models.Setting{}).Where("user_id = ?", userID).Updates(map[string]any{
 		"language":   gorm.Expr("CONCAT('[Deleted Setting #', id, ']')"),
 		"currency":   gorm.Expr("CONCAT('[Deleted Setting #', id, ']')"),
 		"deleted_at": now,
@@ -583,7 +586,7 @@ func (s *UserService) FinalizeUserDeletion(ctx context.Context, userID uint) err
 		return fmt.Errorf("failed to anonymize settings: %w", err)
 	}
 
-	if err := tx.Model(&models.UserLegalAcceptance{}).Where("user_id = ?", userID).Updates(map[string]any{
+	if err := tx.Unscoped().Model(&models.UserLegalAcceptance{}).Where("user_id = ?", userID).Updates(map[string]any{
 		"ip_address": gorm.Expr("CONCAT('[Deleted UserLegalAcceptance #', id, ']')"),
 		"user_agent": gorm.Expr("CONCAT('[Deleted UserLegalAcceptance #', id, ']')"),
 		"deleted_at": now,

@@ -1004,6 +1004,33 @@ func Migrate(db *gorm.DB) {
 				return tx.Exec(`drop table if exists challenge_limits, challenges;`).Error
 			},
 		},
+		{
+			ID: "20261226090000_anonymize_data_deleted_before_the_account",
+			Migrate: func(tx *gorm.DB) error {
+				return tx.Exec(`
+					create temporary table closed_accounts on commit drop as
+						select id from users where deleted_at is not null and email = '[Deleted User #' || id || ']';
+					update records set
+						description = '[Deleted Record #' || id || ']', amount = 0,
+						group_id = null, group_expense_share_id = null, group_sync_detached_at = null
+					where deleted_at is not null and user_id in (select id from closed_accounts);
+					update recurring_expenses set description = '[Deleted Recurring Expense #' || id || ']', amount = 0, is_active = false
+					where deleted_at is not null and user_id in (select id from closed_accounts);
+					update categories set
+						name = '[Deleted Category #' || id || ']', description = '[Deleted Category #' || id || ']', color = null
+					where deleted_at is not null and user_id in (select id from closed_accounts);
+					update payment_methods set name = '[Deleted Payment Method #' || id || ']'
+					where deleted_at is not null and user_id in (select id from closed_accounts);
+					update trend_reports set
+						title = '[Deleted Trend Report #' || id || ']', description = '[Deleted Trend Report #' || id || ']', color = null
+					where deleted_at is not null and user_id in (select id from closed_accounts);
+					update group_members set sync_category_id = null, sync_payment_method_id = null where user_id is null;
+				`).Error
+			},
+			Rollback: func(tx *gorm.DB) error {
+				return nil
+			},
+		},
 	})
 
 	if err := m.Migrate(); err != nil {

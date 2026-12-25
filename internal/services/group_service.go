@@ -920,8 +920,10 @@ func releaseUserGroupsTx(tx *gorm.DB, userID uint) error {
 		}
 	}
 	return tx.Unscoped().Model(&models.GroupMember{}).Where("user_id = ?", userID).Updates(map[string]any{
-		"user_id":   nil,
-		"linked_at": nil,
+		"user_id":                nil,
+		"linked_at":              nil,
+		"sync_category_id":       nil,
+		"sync_payment_method_id": nil,
 	}).Error
 }
 
