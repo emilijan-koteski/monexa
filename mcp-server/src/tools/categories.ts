@@ -81,7 +81,7 @@ export const updateCategory = defineTool({
   title: "Update category",
   description:
     "Changes a category's name, type, description or color; only the fields you pass change. " +
-    "Changing the type moves all of the category's records between income and expense.",
+    "Changing the type moves all of the category's records between income and expense, and an expense category cannot become income while a budget, a recurring expense or a shared group uses it.",
   inputSchema: requireChanges(
     z.object({
       id: categoryIdSchema,
@@ -104,7 +104,7 @@ export const deleteCategory = defineTool({
   name: "delete_category",
   title: "Delete category",
   description:
-    "Deletes a category. Monexa refuses while any record still uses it; move those records to another category or delete them first.",
+    "Deletes a category. Monexa refuses while a record, a recurring expense or a shared group still uses it; change or delete those first. Also removes the category from the user's budgets and permanently deletes budgets for only this category.",
   inputSchema: z.object({ id: categoryIdSchema }),
   outputSchema: deletedSchema,
   annotations: DELETE,

@@ -1,7 +1,8 @@
 import './trend-report-dialog.scss';
 import { useEffect, useRef, useState } from 'react';
-import { Autocomplete, Box, Button, Checkbox, Chip, CircularProgress, DialogActions, DialogContent, DialogTitle, TextField, useMediaQuery, useTheme } from '@mui/material';
+import { Button, CircularProgress, DialogActions, DialogContent, DialogTitle, TextField, useMediaQuery, useTheme } from '@mui/material';
 import AppDialog from '../app-dialog/AppDialog';
+import CategoryPicker from '../category-picker/CategoryPicker';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -38,7 +39,6 @@ function TrendReportDialog({ open, onClose, onSubmit, report, isLoading = false,
   const { data: allCategories = NO_CATEGORIES, isLoadingError, refetch } = useCategories();
 
   const [selectedCategories, setSelectedCategories] = useState<Category[]>([]);
-  const [autocompleteOpen, setAutocompleteOpen] = useState(false);
   const colorSetRef = useRef(false);
 
   const {
@@ -98,34 +98,23 @@ function TrendReportDialog({ open, onClose, onSubmit, report, isLoading = false,
     type: CategoryType.EXPENSE,
   };
 
-  const options: Category[] = [selectAllOption, ...allCategories];
-
-  const handleAutocompleteChange = (_: unknown, value: Category[]) => {
-    const hasSelectAll = value.some(v => v.id === SELECT_ALL_ID);
-    if (hasSelectAll) {
-      if (selectedCategories.length === allCategories.length) {
-        setSelectedCategories([]);
-        setValue('categoryIds', [], { shouldValidate: true });
-      } else {
-        setSelectedCategories(allCategories);
-        setValue('categoryIds', allCategories.map(c => c.id), { shouldValidate: true });
-      }
-      setAutocompleteOpen(false);
-    } else {
-      const filtered = value.filter(v => v.id !== SELECT_ALL_ID);
-      setSelectedCategories(filtered);
-      setValue('categoryIds', filtered.map(c => c.id), { shouldValidate: true });
-      if (filtered.length > 0 && !colorSetRef.current) {
-        const firstColor = filtered[0].color || '';
-        if (firstColor) {
-          setValue('color', firstColor);
-          colorSetRef.current = true;
-        }
-      }
+  const handleCategoriesChange = (categories: Category[]) => {
+    setSelectedCategories(categories);
+    setValue('categoryIds', categories.map(c => c.id), { shouldValidate: true });
+    const firstColor = categories[0]?.color;
+    if (firstColor && !colorSetRef.current) {
+      setValue('color', firstColor);
+      colorSetRef.current = true;
     }
   };
 
   const allSelected = selectedCategories.length === allCategories.length;
+
+  const handleSelectAllToggle = () => {
+    const categories = allSelected ? [] : allCategories;
+    setSelectedCategories(categories);
+    setValue('categoryIds', categories.map(c => c.id), { shouldValidate: true });
+  };
 
   return (
     <AppDialog
@@ -173,63 +162,16 @@ function TrendReportDialog({ open, onClose, onSubmit, report, isLoading = false,
 
           {isLoadingError && <LoadError onRetry={refetch}/>}
 
-          <Autocomplete
-            multiple
-            options={options}
+          <CategoryPicker
+            label={t('TREND_REPORT_CATEGORIES')}
+            categories={allCategories}
             value={selectedCategories}
-            onChange={handleAutocompleteChange}
-            getOptionLabel={(option) => option.name}
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            open={autocompleteOpen}
-            onOpen={() => setAutocompleteOpen(true)}
-            onClose={() => setAutocompleteOpen(false)}
-            disableCloseOnSelect
-            renderOption={(props, option) => {
-              const { key, ...rest } = props as { key: React.Key } & React.HTMLAttributes<HTMLLIElement>;
-              if (option.id === SELECT_ALL_ID) {
-                return (
-                  <li key={key} {...rest}>
-                    <Checkbox checked={allSelected} indeterminate={selectedCategories.length > 0 && !allSelected}/>
-                    <span>{t('SELECT_ALL')}</span>
-                  </li>
-                );
-              }
-              return (
-                <li key={key} {...rest}>
-                  <Checkbox checked={selectedCategories.some(c => c.id === option.id)}/>
-                  {option.color && (
-                    <Box
-                      component="span"
-                      className="category-color-dot"
-                      sx={{ backgroundColor: option.color }}
-                    />
-                  )}
-                  <span>{option.name}</span>
-                </li>
-              );
-            }}
-            renderTags={(value, getTagProps) =>
-              value.map((option, index) => {
-                const { key, ...tagProps } = getTagProps({ index });
-                return (
-                  <Chip
-                    key={key}
-                    label={option.name}
-                    size="small"
-                    {...tagProps}
-                    sx={option.color ? { borderLeft: `3px solid ${option.color}` } : undefined}
-                  />
-                );
-              })
-            }
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label={t('TREND_REPORT_CATEGORIES')}
-                error={!!errors.categoryIds}
-                helperText={errors.categoryIds ? t(errors.categoryIds.message || '') : ''}
-              />
-            )}
+            onChange={handleCategoriesChange}
+            allOption={selectAllOption}
+            allChecked={allSelected}
+            allIndeterminate={selectedCategories.length > 0 && !allSelected}
+            onAllToggle={handleSelectAllToggle}
+            errorText={errors.categoryIds && t(errors.categoryIds.message || '')}
           />
 
           <Controller

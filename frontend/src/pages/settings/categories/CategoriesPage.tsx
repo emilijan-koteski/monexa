@@ -5,6 +5,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faEdit, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
 import { useAppNavigation } from '../../../navigation/useAppNavigation';
+import { isConflictError } from '../../../api/requestError';
+import { useBudgets } from '../../../services/budgetService';
 import { useCategories, useCreateCategory, useDeleteCategory, useUpdateCategory } from '../../../services/categoryService';
 import type { Category } from '../../../types/models';
 import { CategoryType } from '../../../enums/CategoryType';
@@ -18,6 +20,7 @@ const CategoriesPage = () => {
   const { t } = useTranslation();
   const { goBack } = useAppNavigation();
   const { data: categories, isLoading, isLoadingError, refetch } = useCategories();
+  const { data: budgets } = useBudgets();
   const createMutation = useCreateCategory();
   const updateMutation = useUpdateCategory();
   const deleteMutation = useDeleteCategory();
@@ -76,6 +79,10 @@ const CategoriesPage = () => {
 
       handleDialogClose();
     } catch (error) {
+      if (isConflictError(error)) {
+        toast.error(t('CATEGORY_TYPE_IN_USE'));
+        return;
+      }
       const errorMessage =
         error instanceof Error ? error.message : t('CATEGORY_SAVE_ERROR');
       toast.error(errorMessage);
@@ -91,9 +98,7 @@ const CategoriesPage = () => {
       setDeleteDialogOpen(false);
       setCategoryToDelete(null);
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : t('CATEGORY_DELETE_ERROR');
-      toast.error(errorMessage);
+      toast.error(t(isConflictError(error) ? 'CATEGORY_IN_USE' : 'CATEGORY_DELETE_ERROR'));
     }
   };
 
@@ -101,6 +106,10 @@ const CategoriesPage = () => {
     setDeleteDialogOpen(false);
     setCategoryToDelete(null);
   };
+
+  const endsBudget = budgets?.some(
+    ({ categoryIds }) => categoryIds.length === 1 && categoryIds[0] === categoryToDelete?.id,
+  );
 
   const isAnyMutationLoading =
     createMutation.isPending ||
@@ -218,7 +227,7 @@ const CategoriesPage = () => {
         onConfirm={handleDeleteConfirm}
         isLoading={deleteMutation.isPending}
         title="DELETE_CATEGORY_TITLE"
-        message="DELETE_CATEGORY_MESSAGE"
+        message={endsBudget ? 'DELETE_CATEGORY_WITH_BUDGET_MESSAGE' : 'DELETE_CATEGORY_MESSAGE'}
         confirmText="DELETE"
         confirmColor="error"
       />

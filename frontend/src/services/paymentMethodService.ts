@@ -3,6 +3,7 @@ import { ENV } from '../config/env';
 import type { PaymentMethod } from '../types/models';
 import type { ApiResponse } from '../types/responses';
 import { apiClient, createAuthHeaders } from '../api/apiClient';
+import { toRequestError } from '../api/requestError';
 
 export const paymentMethodApi = {
   getAll: async (): Promise<PaymentMethod[]> => {
@@ -59,8 +60,7 @@ export const paymentMethodApi = {
     });
 
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || 'Failed to delete payment method');
+      throw await toRequestError(response, 'Failed to delete payment method');
     }
   },
 };

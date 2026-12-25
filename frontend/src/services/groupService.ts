@@ -3,6 +3,7 @@ import { ENV } from '../config/env';
 import { apiClient, createAuthHeaders } from '../api/apiClient';
 import type { ApiResponse } from '../types/responses';
 import type { Group, GroupJoinPreview, GroupMeRequest, GroupRequest, GroupSummary } from '../types/groups';
+import { budgetQueryKeys } from './budgetService';
 import { recordQueryKeys } from './recordService';
 import { trendReportQueryKeys } from './trendReportService';
 import { categoryStatisticsQueryKeys } from './categoryStatisticsService';
@@ -81,6 +82,7 @@ export function invalidateGroupData(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: recordQueryKeys.all });
   queryClient.invalidateQueries({ queryKey: trendReportQueryKeys.all });
   queryClient.invalidateQueries({ queryKey: categoryStatisticsQueryKeys.all });
+  queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
 }
 
 export const useGroups = (enabled = true) =>

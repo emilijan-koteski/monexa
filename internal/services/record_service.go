@@ -111,13 +111,6 @@ func (s *RecordService) Create(ctx context.Context, req requests.RecordRequest) 
 		return nil, invalidInput("invalid currency")
 	}
 
-	if err := ensureCategoryOwned(ctx, s.db, *req.UserID, *req.CategoryID); err != nil {
-		return nil, err
-	}
-	if err := ensurePaymentMethodOwned(ctx, s.db, *req.UserID, *req.PaymentMethodID); err != nil {
-		return nil, err
-	}
-
 	record := models.Record{
 		UserID:          *req.UserID,
 		CategoryID:      *req.CategoryID,
@@ -131,7 +124,15 @@ func (s *RecordService) Create(ctx context.Context, req requests.RecordRequest) 
 		record.Description = req.Description
 	}
 
-	if err := s.db.WithContext(ctx).Create(&record).Error; err != nil {
+	if err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := ensureCategoryOwned(tx, record.UserID, record.CategoryID); err != nil {
+			return err
+		}
+		if err := ensurePaymentMethodOwned(tx, record.UserID, record.PaymentMethodID); err != nil {
+			return err
+		}
+		return tx.Create(&record).Error
+	}); err != nil {
 		return nil, err
 	}
 
@@ -151,17 +152,34 @@ func (s *RecordService) Update(ctx context.Context, req requests.RecordRequest) 
 		return nil, err
 	}
 
+	if err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		updates, err := recordChanges(tx, record, req)
+		if err != nil || len(updates) == 0 {
+			return err
+		}
+		return tx.Model(&models.Record{}).
+			Where("id = ? AND user_id = ?", record.ID, record.UserID).
+			Updates(updates).Error
+	}); err != nil {
+		return nil, err
+	}
+
+	return s.GetByExample(ctx, models.Record{ID: record.ID})
+}
+
+// recordChanges validates the request and returns the columns it changes.
+func recordChanges(tx *gorm.DB, record *models.Record, req requests.RecordRequest) (map[string]any, error) {
 	managed := record.GroupExpenseShareID != nil && record.GroupSyncDetachedAt == nil
 	updates := map[string]any{}
 
 	if req.CategoryID != nil && *req.CategoryID != record.CategoryID {
-		if err = ensureCategoryOwned(ctx, s.db, *req.UserID, *req.CategoryID); err != nil {
+		if err := ensureCategoryOwned(tx, *req.UserID, *req.CategoryID); err != nil {
 			return nil, err
 		}
 		updates["category_id"] = *req.CategoryID
 	}
 	if req.PaymentMethodID != nil && *req.PaymentMethodID != record.PaymentMethodID {
-		if err = ensurePaymentMethodOwned(ctx, s.db, *req.UserID, *req.PaymentMethodID); err != nil {
+		if err := ensurePaymentMethodOwned(tx, *req.UserID, *req.PaymentMethodID); err != nil {
 			return nil, err
 		}
 		updates["payment_method_id"] = *req.PaymentMethodID
@@ -198,15 +216,7 @@ func (s *RecordService) Update(ctx context.Context, req requests.RecordRequest) 
 		}
 	}
 
-	if len(updates) > 0 {
-		if err = s.db.WithContext(ctx).Model(&models.Record{}).
-			Where("id = ? AND user_id = ?", record.ID, record.UserID).
-			Updates(updates).Error; err != nil {
-			return nil, err
-		}
-	}
-
-	return s.GetByExample(ctx, models.Record{ID: record.ID})
+	return updates, nil
 }
 
 func sameUTCDay(a, b time.Time) bool {

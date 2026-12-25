@@ -1,6 +1,7 @@
 package services
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -387,7 +388,8 @@ func (s *TrendReportService) GetMonthlyDetails(ctx context.Context, req requests
 
 	for month := range monthItems {
 		sort.Slice(monthItems[month], func(i, j int) bool {
-			return monthItems[month][i].Amount > monthItems[month][j].Amount
+			a, b := monthItems[month][i], monthItems[month][j]
+			return cmp.Or(cmp.Compare(utils.ToCents(b.Amount), utils.ToCents(a.Amount)), cmp.Compare(a.CategoryID, b.CategoryID), cmp.Compare(a.Label, b.Label)) < 0
 		})
 	}
 

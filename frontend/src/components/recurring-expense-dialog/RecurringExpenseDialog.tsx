@@ -17,6 +17,7 @@ import { usePaymentMethods, useCreatePaymentMethod } from '../../services/paymen
 import { useSettings } from '../../services/settingService';
 import { combineLoads } from '../../utils/queryLoads';
 import LoadError from '../load-error/LoadError';
+import { useSingleRun } from '../../hooks/useSingleRun';
 import { formatAmount, stripCommas } from '../../utils/amount';
 import { fromApiDateTime } from '../../utils/date';
 import { Currency } from '../../enums/Currency';
@@ -29,7 +30,7 @@ import type { PaymentTypeFormData } from '../payment-type-dialog/PaymentTypeDial
 interface RecurringExpenseDialogProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (data: RecurringExpenseFormData) => void;
+  onSubmit: (data: RecurringExpenseFormData) => void | Promise<void>;
   recurringExpense?: RecurringExpense | null;
   isLoading?: boolean;
 }
@@ -144,12 +145,13 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
     }
   }, [open, recurringExpense, settings, reset]);
 
-  const handleFormSubmit = (data: RecurringExpenseFormInput) => {
-    onSubmit({
+  const submitOnce = useSingleRun(onSubmit);
+
+  const handleFormSubmit = (data: RecurringExpenseFormInput) =>
+    submitOnce({
       ...data,
       amount: Number(stripCommas(data.amount)),
     });
-  };
 
   const handleAmountFocus = (e: React.FocusEvent<HTMLInputElement>) => {
     e.target.select();

@@ -18,6 +18,7 @@ import { combineLoads } from '../../utils/queryLoads';
 import LoadError from '../load-error/LoadError';
 import { useDescriptionSuggestions } from '../../services/recordService';
 import { isManagedRecord, useGroups } from '../../services/groupService';
+import { useSingleRun } from '../../hooks/useSingleRun';
 import { formatAmount, stripCommas } from '../../utils/amount';
 import { fromApiDateTime } from '../../utils/date';
 import { truncateText } from '../../utils/string';
@@ -30,7 +31,7 @@ import type { PaymentTypeFormData } from '../payment-type-dialog/PaymentTypeDial
 interface RecordDialogProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (data: RecordFormData) => void;
+  onSubmit: (data: RecordFormData) => void | Promise<void>;
   record?: FinancialRecord | null;
   isLoading?: boolean;
   defaultDate?: Date;
@@ -129,12 +130,13 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
     }
   }, [open, record, settings, reset, defaultDate]);
 
-  const handleFormSubmit = (data: RecordFormInput) => {
-    onSubmit({
+  const submitOnce = useSingleRun(onSubmit);
+
+  const handleFormSubmit = (data: RecordFormInput) =>
+    submitOnce({
       ...data,
       amount: Number(stripCommas(data.amount)),
     });
-  };
 
   const handleAmountFocus = (e: React.FocusEvent<HTMLInputElement>) => {
     e.target.select();

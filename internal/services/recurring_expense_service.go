@@ -81,13 +81,6 @@ func (s *RecurringExpenseService) Create(ctx context.Context, req requests.Recur
 		return nil, invalidInput("start date cannot be in the past")
 	}
 
-	if err := ensureCategoryOwned(ctx, s.db, *req.UserID, *req.CategoryID); err != nil {
-		return nil, err
-	}
-	if err := ensurePaymentMethodOwned(ctx, s.db, *req.UserID, *req.PaymentMethodID); err != nil {
-		return nil, err
-	}
-
 	recurringExpense := models.RecurringExpense{
 		UserID:          *req.UserID,
 		CategoryID:      *req.CategoryID,
@@ -115,6 +108,12 @@ func (s *RecurringExpenseService) Create(ctx context.Context, req requests.Recur
 	}
 
 	if err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := ensureCategoryOwned(tx, recurringExpense.UserID, recurringExpense.CategoryID); err != nil {
+			return err
+		}
+		if err := ensurePaymentMethodOwned(tx, recurringExpense.UserID, recurringExpense.PaymentMethodID); err != nil {
+			return err
+		}
 		if err := tx.Create(&recurringExpense).Error; err != nil {
 			return err
 		}
@@ -144,7 +143,7 @@ func (s *RecurringExpenseService) Update(ctx context.Context, req requests.Recur
 		if err := tx.Clauses(lockRecurringExpense).Where("id = ?", *req.ID).First(&recurringExpense).Error; err != nil {
 			return err
 		}
-		if err := applyRecurringExpenseChanges(ctx, tx, &recurringExpense, req); err != nil {
+		if err := applyRecurringExpenseChanges(tx, &recurringExpense, req); err != nil {
 			return err
 		}
 		if err := tx.Save(&recurringExpense).Error; err != nil {
@@ -164,17 +163,17 @@ func (s *RecurringExpenseService) Update(ctx context.Context, req requests.Recur
 }
 
 // applyRecurringExpenseChanges validates the request and copies its changes onto the locked expense without saving it.
-func applyRecurringExpenseChanges(ctx context.Context, tx *gorm.DB, recurringExpense *models.RecurringExpense, req requests.RecurringExpenseRequest) error {
+func applyRecurringExpenseChanges(tx *gorm.DB, recurringExpense *models.RecurringExpense, req requests.RecurringExpenseRequest) error {
 	wasActive := recurringExpense.IsActive
 
 	if req.CategoryID != nil && *req.CategoryID != 0 && *req.CategoryID != recurringExpense.CategoryID {
-		if err := ensureCategoryOwned(ctx, tx, *req.UserID, *req.CategoryID); err != nil {
+		if err := ensureCategoryOwned(tx, *req.UserID, *req.CategoryID); err != nil {
 			return err
 		}
 		recurringExpense.CategoryID = *req.CategoryID
 	}
 	if req.PaymentMethodID != nil && *req.PaymentMethodID != 0 && *req.PaymentMethodID != recurringExpense.PaymentMethodID {
-		if err := ensurePaymentMethodOwned(ctx, tx, *req.UserID, *req.PaymentMethodID); err != nil {
+		if err := ensurePaymentMethodOwned(tx, *req.UserID, *req.PaymentMethodID); err != nil {
 			return err
 		}
 		recurringExpense.PaymentMethodID = *req.PaymentMethodID

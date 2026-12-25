@@ -80,6 +80,7 @@ func main() {
 	paymentMethodService := services.NewPaymentMethodService(db)
 	exportService := services.NewExportService(db, settingService, legalComplianceEnabled)
 	trendReportService := services.NewTrendReportService(db, settingService, currencyService)
+	budgetService := services.NewBudgetService(db, currencyService)
 	groupService := services.NewGroupService(db)
 	groupExpenseService := services.NewGroupExpenseService(db, currencyService)
 	log.Println("👍 [6] All services initiated successfully")
@@ -130,6 +131,7 @@ func main() {
 		CategoryService:           categoryService,
 		SettingService:            settingService,
 		TrendReportService:        trendReportService,
+		BudgetService:             budgetService,
 		CurrencyService:           currencyService,
 		GroupService:              groupService,
 		GroupExpenseService:       groupExpenseService,

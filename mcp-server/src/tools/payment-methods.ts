@@ -59,7 +59,7 @@ export const deletePaymentMethod = defineTool({
   name: "delete_payment_method",
   title: "Delete payment method",
   description:
-    "Deletes a payment method. Monexa refuses while any record still uses it; move those records to another payment method or delete them first.",
+    "Deletes a payment method. Monexa refuses while a record, a recurring expense or a shared group still uses it; change or delete those first.",
   inputSchema: z.object({ id: paymentMethodIdSchema }),
   outputSchema: deletedSchema,
   annotations: DELETE,

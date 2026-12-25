@@ -13,6 +13,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { toast } from 'react-toastify';
 import { startOfDay, endOfDay } from 'date-fns';
+import BudgetStrip from '../../components/budget-strip/BudgetStrip';
 import DateSelector from '../../components/date-selector/DateSelector';
 import SummaryCard from '../../components/summary-card/SummaryCard';
 import RecordItem from '../../components/record-item/RecordItem';
@@ -44,6 +45,7 @@ function HomePage() {
   const today = useToday();
   const dayParam = searchParams.get('date');
   const selectedDay = isApiDay(dayParam) ? dayParam : today;
+  const isCurrentMonth = selectedDay.slice(0, 7) === today.slice(0, 7);
   const selectedDate = useMemo(() => fromApiDay(selectedDay), [selectedDay]);
 
   const [newRecordDate, setNewRecordDate] = useState(() => new Date());
@@ -184,6 +186,8 @@ function HomePage() {
         {summaryQuery.isLoadingError && !recordsLoad.failed && (
           <LoadError onRetry={summaryQuery.refetch} />
         )}
+
+        {isCurrentMonth && <BudgetStrip />}
 
         <Box className='records-section'>
           {recordsLoading ? (

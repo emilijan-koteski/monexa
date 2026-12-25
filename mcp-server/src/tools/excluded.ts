@@ -14,6 +14,7 @@ const LEGAL_DOCUMENT_HASHING = "Integrity tooling for publishing legal documents
 const INFRASTRUCTURE = "Infrastructure health check.";
 const TREND_REPORT_EDITING = "Creating and editing trend reports is planned for a minor release.";
 const SHARED_GROUPS = "Shared groups are planned for a minor release.";
+const BUDGETS = "Budgets are planned for a minor release.";
 
 export const excludedRoutes: readonly ExcludedRoute[] = [
   { route: "GET /.well-known/oauth-authorization-server", reason: OAUTH_PROTOCOL },
@@ -29,6 +30,12 @@ export const excludedRoutes: readonly ExcludedRoute[] = [
   { route: "POST /api/v1/auth/reset-password", reason: APP_AUTHENTICATION },
   { route: "POST /api/v1/auth/sessions/revoke", reason: APP_AUTHENTICATION },
   { route: "POST /api/v1/auth/tokens/renew", reason: APP_AUTHENTICATION },
+  { route: "GET /api/v1/budgets", reason: BUDGETS },
+  { route: "POST /api/v1/budgets", reason: BUDGETS },
+  { route: "DELETE /api/v1/budgets/:id", reason: BUDGETS },
+  { route: "GET /api/v1/budgets/:id", reason: BUDGETS },
+  { route: "PATCH /api/v1/budgets/:id", reason: BUDGETS },
+  { route: "GET /api/v1/budgets/suggestion", reason: BUDGETS },
   { route: "GET /api/v1/categories/:id", reason: "list_categories returns the same data." },
   { route: "GET /api/v1/exchange-rates/rate", reason: "UI helper for the shared-group expense form." },
   { route: "GET /api/v1/groups", reason: SHARED_GROUPS },

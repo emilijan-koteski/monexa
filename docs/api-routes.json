@@ -66,6 +66,36 @@
   },
   {
     "method": "GET",
+    "path": "/api/v1/budgets",
+    "delegated": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/budgets",
+    "delegated": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/budgets/:id",
+    "delegated": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/budgets/:id",
+    "delegated": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/budgets/:id",
+    "delegated": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/budgets/suggestion",
+    "delegated": false
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/categories",
     "delegated": true
   },

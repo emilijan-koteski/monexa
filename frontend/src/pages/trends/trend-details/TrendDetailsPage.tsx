@@ -1,5 +1,5 @@
 import './trend-details-page.scss';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Box, CircularProgress, Container, IconButton, Stack, ToggleButton, ToggleButtonGroup, Typography, useTheme } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faEdit, faTrash } from '@fortawesome/free-solid-svg-icons';
@@ -48,6 +48,7 @@ const TrendDetailsPage = () => {
   const [comparisonMonth, setComparisonMonth] = useState<number | null>(null);
   const [comparisonLocked, setComparisonLocked] = useState(false);
   const [activeType, setActiveType] = useState<CategoryType>(CategoryType.EXPENSE);
+  const viewWithDefaults = useRef<string | null>(null);
 
   const reportQuery = useTrendReport(id);
   const { data: report, isLoading: reportLoading } = reportQuery;
@@ -59,8 +60,9 @@ const TrendDetailsPage = () => {
 
   useEffect(() => {
     if (report) {
-      const hasExpense = report.categories.some(c => c.type === CategoryType.EXPENSE);
-      setActiveType(hasExpense ? CategoryType.EXPENSE : CategoryType.INCOME);
+      const types = report.categories.map(c => c.type);
+      const defaultType = types.includes(CategoryType.EXPENSE) ? CategoryType.EXPENSE : CategoryType.INCOME;
+      setActiveType(current => types.includes(current) ? current : defaultType);
     }
   }, [report]);
 
@@ -86,7 +88,9 @@ const TrendDetailsPage = () => {
   };
 
   useEffect(() => {
-    if (!monthlyData) return;
+    const view = `${id}/${activeYear}/${activeType}`;
+    if (!monthlyData || viewWithDefaults.current === view) return;
+    viewWithDefaults.current = view;
 
     const isCurrentYear = activeYear === currentYear;
     let defaultMonth: number;
@@ -107,7 +111,7 @@ const TrendDetailsPage = () => {
     setSelectedMonth(defaultMonth);
     setComparisonLocked(false);
     setComparisonMonth(findDefaultComparison(defaultMonth, monthlyData.data));
-  }, [monthlyData, activeYear, currentYear, currentMonth]);
+  }, [id, monthlyData, activeYear, activeType, currentYear, currentMonth]);
 
   const handleTypeChange = (_: React.MouseEvent<HTMLElement>, newType: CategoryType | null) => {
     if (newType === null) return;

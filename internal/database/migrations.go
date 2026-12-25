@@ -914,6 +914,68 @@ func Migrate(db *gorm.DB) {
 				return tx.Exec("ALTER TABLE sessions DROP COLUMN IF EXISTS used_at").Error
 			},
 		},
+		{
+			ID: "20261225180000_restore_categories_and_payment_methods_in_use",
+			Migrate: func(tx *gorm.DB) error {
+				return tx.Exec(`
+					update categories c set deleted_at = null
+					from users u
+					where u.id = c.user_id and u.email not like '[Deleted User%'
+					and c.deleted_at is not null and (
+						exists (select 1 from records r where r.category_id = c.id and r.deleted_at is null)
+						or exists (select 1 from recurring_expenses e where e.category_id = c.id and e.deleted_at is null)
+					);
+					update payment_methods p set deleted_at = null
+					from users u
+					where u.id = p.user_id and u.email not like '[Deleted User%'
+					and p.deleted_at is not null and (
+						exists (select 1 from records r where r.payment_method_id = p.id and r.deleted_at is null)
+						or exists (select 1 from recurring_expenses e where e.payment_method_id = p.id and e.deleted_at is null)
+					);
+				`).Error
+			},
+			Rollback: func(tx *gorm.DB) error {
+				return nil
+			},
+		},
+		{
+			ID: "20261225190000_create_budgets",
+			Migrate: func(tx *gorm.DB) error {
+				return tx.Exec(`
+					create table if not exists budgets (
+						id bigserial primary key,
+						created_at timestamptz not null,
+						updated_at timestamptz,
+						user_id bigint not null references users(id),
+						name text,
+						all_categories boolean not null default false,
+						period text not null,
+						currency text not null
+					);
+					create index if not exists idx_budgets_user_id on budgets (user_id);
+					create table if not exists budget_categories (
+						budget_id bigint not null references budgets(id) on delete cascade,
+						category_id bigint not null references categories(id),
+						primary key (budget_id, category_id)
+					);
+					create index if not exists idx_budget_categories_category_id on budget_categories (category_id);
+					create table if not exists budget_limits (
+						id bigserial primary key,
+						budget_id bigint not null references budgets(id) on delete cascade,
+						amount numeric(14,2) not null,
+						effective_from date not null,
+						unique (budget_id, effective_from)
+					);
+					create index if not exists idx_records_user_date on records (user_id, date) where deleted_at is null;
+				`).Error
+			},
+			Rollback: func(tx *gorm.DB) error {
+				return tx.Exec(`
+					drop index if exists idx_records_user_date;
+					drop table if exists budget_limits, budget_categories, budgets;
+				`).Error
+			},
+		},
 	})
 
 	if err := m.Migrate(); err != nil {

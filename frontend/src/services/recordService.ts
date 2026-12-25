@@ -4,6 +4,7 @@ import type { FinancialRecord } from '../types/models';
 import type { RecordFilter, RecordRequest } from '../types/requests';
 import type { ApiResponse, RecordSummary } from '../types/responses';
 import { apiClient, createAuthHeaders } from '../api/apiClient';
+import { budgetQueryKeys } from './budgetService';
 import { trendReportQueryKeys } from './trendReportService';
 
 const API_BASE_URL = ENV.API_BASE_URL;
@@ -217,6 +218,7 @@ export const useCreateRecord = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: recordQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: trendReportQueryKeys.all });
+      queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
     },
   });
 };
@@ -230,6 +232,7 @@ export const useUpdateRecord = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: recordQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: trendReportQueryKeys.all });
+      queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
     },
   });
 };
@@ -242,6 +245,7 @@ export const useDeleteRecord = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: recordQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: trendReportQueryKeys.all });
+      queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
     },
   });
 };

@@ -1,4 +1,4 @@
-import { faHome, faChartPie, faChartBar, faPeopleGroup } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faChartPie, faChartBar, faPeopleGroup, faWallet } from '@fortawesome/free-solid-svg-icons';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
 export type NavigationItem = {
@@ -31,6 +31,12 @@ export const navigationItems: NavigationItem[] = [
     label: 'CATEGORIES',
     icon: faChartPie,
     path: '/categories'
+  },
+  {
+    id: 'budgets',
+    label: 'BUDGETS',
+    icon: faWallet,
+    path: '/budgets'
   },
   {
     id: 'trends',

@@ -8,11 +8,12 @@ import {
 } from '@mui/material';
 import AppDialog from '../app-dialog/AppDialog';
 import { useTranslation } from 'react-i18next';
+import { useSingleRun } from '../../hooks/useSingleRun';
 
 interface ConfirmationDialogProps {
   open: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: () => void | Promise<void>;
   title: string;
   message: string;
   messageParams?: Record<string, string>;
@@ -39,6 +40,7 @@ function ConfirmationDialog({
   confirmColor = 'primary',
 }: ConfirmationDialogProps) {
   const { t } = useTranslation();
+  const confirmOnce = useSingleRun(onConfirm);
 
   return (
     <AppDialog
@@ -61,7 +63,7 @@ function ConfirmationDialog({
           {t('CANCEL')}
         </Button>
         <Button
-          onClick={onConfirm}
+          onClick={() => confirmOnce()}
           color={confirmColor}
           variant='contained'
           disabled={isLoading}
