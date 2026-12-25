@@ -82,7 +82,9 @@
       min-height: 52px;
       padding: 0 12px 0 4px;
       border-radius: $border-radius-md;
-      border: 1px solid $color-border-hover;
+      border: 1px solid $color-border-control;
+
+      @include hover-control;
 
       &.selected {
         border-color: $color-secondary-light;

@@ -1,3 +1,5 @@
+@use './colors';
+
 // Breakpoints
 $breakpoint-xs: 0px;
 $breakpoint-sm: 600px;
@@ -102,6 +104,30 @@ $border-radius-xl: 20px;
   }
 }
 
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+@mixin hover-border($color: colors.$color-border-hover) {
+  transition: border-color $transition-fast, background-color $transition-fast;
+
+  @include hover {
+    border-color: $color;
+  }
+}
+
+@mixin hover-control($color: colors.$color-border-hover) {
+  @include hover-border($color);
+
+  @include hover {
+    background-color: colors.$color-input-background;
+  }
+}
+
 @mixin touch-area {
   position: relative;
 
@@ -175,26 +201,20 @@ $border-radius-xl: 20px;
   white-space: nowrap;
 }
 
-@mixin gradient-button($gradient, $gradient-hover, $shadow, $shadow-hover, $gradient-disabled) {
+@mixin gradient-button($gradient, $gradient-hover, $gradient-disabled) {
   height: 56px;
   font-size: 1.125rem;
   font-weight: 600;
   text-transform: none;
   border-radius: $border-radius-md;
   background: $gradient;
-  box-shadow: 0 8px 20px $shadow;
-  transition: all $transition-normal;
 
-  &:hover {
+  @include hover {
     background: $gradient-hover;
-    box-shadow: 0 12px 25px $shadow-hover;
-    transform: translateY(-2px);
   }
 
   &:disabled {
     background: $gradient-disabled;
-    box-shadow: none;
-    transform: none;
   }
 
   @include sm-down {

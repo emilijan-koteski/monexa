@@ -8,14 +8,8 @@ $side-by-side-min-width: 300px;
   background-color: $color-background-lighter;
   border: 1px solid $color-border;
   border-radius: $border-radius-md;
-  transition: all $transition-normal;
   position: relative;
   overflow: hidden;
-
-  &:hover {
-    border-color: $color-border-hover;
-    box-shadow: 0 4px 12px $shadow-dark;
-  }
 
   .category-indicator {
     position: absolute;

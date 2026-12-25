@@ -111,8 +111,8 @@ $color-text-link: $color-secondary-light;
 // BORDER COLORS
 // ========================================
 $color-border: rgba(255, 255, 255, 0.1);
-$color-border-hover: rgba(255, 255, 255, 0.2);
-$color-border-focus: rgba(255, 255, 255, 0.3);
+$color-border-control: rgba(255, 255, 255, 0.2);
+$color-border-hover: rgba(255, 255, 255, 0.3);
 
 // ========================================
 // GLASS EFFECT COLORS
@@ -130,16 +130,9 @@ $gradient-background: linear-gradient(135deg, $color-background-default 0%, $col
 $gradient-disabled: linear-gradient(45deg, #666, #888);
 
 // ========================================
-// SHADOW COLORS
+// SHADOW
 // ========================================
-$shadow-primary: rgba(230, 53, 115, 0.3);
-$shadow-primary-hover: rgba(230, 53, 115, 0.4);
-$shadow-secondary: rgba(102, 105, 255, 0.3);
-$shadow-success: rgba(147, 231, 0, 0.3);
-$shadow-error: rgba(229, 60, 56, 0.3);
-$shadow-warning: rgba(243, 230, 0, 0.3);
-$shadow-info: rgba(85, 234, 212, 0.3);
-$shadow-dark: rgba(0, 0, 0, 0.3);
+$shadow-floating: 0 8px 24px rgba(0, 0, 0, 0.4);
 
 // ========================================
 // SHARED GROUPS (accessible on the dark backgrounds)

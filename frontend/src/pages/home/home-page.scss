@@ -44,7 +44,6 @@
     right: 32px;
     width: 64px;
     height: 64px;
-    box-shadow: 0 6px 20px $shadow-primary;
 
     @include sm-down {
       bottom: calc(16px + #{$phone-bottom-nav-height});
@@ -59,10 +58,6 @@
       @include sm-down {
         font-size: 1.25rem;
       }
-    }
-
-    &:hover {
-      box-shadow: 0 8px 24px $shadow-primary-hover;
     }
   }
 }

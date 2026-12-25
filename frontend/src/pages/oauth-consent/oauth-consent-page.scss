@@ -155,8 +155,6 @@
       @include gradient-button(
         $gradient-button,
         $gradient-button-hover,
-        $shadow-primary,
-        $shadow-primary-hover,
         $gradient-disabled
       );
     }

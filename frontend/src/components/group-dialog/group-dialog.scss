@@ -26,7 +26,7 @@
     .icon-option {
       height: 48px;
       border-radius: $border-radius-md;
-      border: 1px solid $color-border-hover;
+      border: 1px solid $color-border-control;
       color: $color-text-soft;
       font-size: 1.1rem;
 
@@ -34,6 +34,8 @@
         height: $touch-target;
         font-size: 1rem;
       }
+
+      @include hover-control;
 
       &.selected {
         border-color: currentColor;
@@ -82,7 +84,7 @@
 
     .guest-chip {
       @include filter-chip-size;
-      border: 1px dashed $color-border-focus;
+      border: 1px dashed $color-border-control;
       background-color: transparent;
 
       &.me {
