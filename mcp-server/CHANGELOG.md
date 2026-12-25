@@ -13,6 +13,7 @@ All notable changes to the Monexa MCP server are recorded here. The format follo
 
 - Updated the MCP TypeScript SDK to 2.6. Request bodies sent with `Content-Encoding` are now refused with 415, and 405 responses carry an `Allow` header.
 - Node 22.12 or newer is required.
+- `delete_category` and `delete_payment_method` describe what blocks a deletion, and `delete_category` says that it also deletes budgets for only that category.
 
 ### Security
 
