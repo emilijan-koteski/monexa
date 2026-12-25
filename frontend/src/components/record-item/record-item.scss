@@ -24,7 +24,7 @@
 
   .record-content {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
     padding: 16px 16px 16px 20px;
     gap: 12px;
@@ -34,10 +34,12 @@
     }
 
     .record-info {
-      flex: 1;
+      flex: 1 1 min-content;
       min-width: 0;
 
       .record-header {
+        width: 0;
+        min-width: 100%;
         margin-bottom: 4px;
 
         .payment-method-chip {
@@ -107,6 +109,7 @@
       display: flex;
       gap: 8px;
       flex-shrink: 0;
+      margin-left: auto;
     }
   }
 }

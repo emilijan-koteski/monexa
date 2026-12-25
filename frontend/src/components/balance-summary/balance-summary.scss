@@ -43,7 +43,6 @@ $columns-min-width: 600px;
 
     .summary-value {
       font-size: 1.1rem;
-      white-space: nowrap;
 
       @container (min-width: #{$columns-min-width}) {
         font-size: 1.25rem;

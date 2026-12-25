@@ -83,12 +83,13 @@
 
     .hero-top {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
+      column-gap: 8px;
     }
 
     .hero-amount {
+      margin-left: auto;
       font-size: 1.7rem;
       font-weight: 700;
     }
@@ -153,19 +154,21 @@
 
   .transfer-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     padding: 10px 12px;
     border-radius: $border-radius-md;
 
     .transfer-text {
-      flex: 1;
+      flex: 1 1 min-content;
       min-width: 0;
       padding-left: 4px;
     }
 
     .MuiButton-root {
       min-height: $touch-target;
+      margin-left: auto;
     }
   }
 
@@ -230,13 +233,14 @@
   .everyone-line,
   .stat-line {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
   }
 
   .everyone-name,
   .stat-name {
-    flex: 1;
+    flex: 1 1 min-content;
   }
 
   .everyone-amount {
@@ -286,11 +290,15 @@
   }
 
   .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    $gap: 10px;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: $gap;
 
     .kpi {
+      flex: 1 1 calc((100% - #{$gap}) / 2);
+      min-width: min-content;
       padding: 14px;
       border-radius: $border-radius-md;
       display: flex;
