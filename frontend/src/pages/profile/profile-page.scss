@@ -17,7 +17,7 @@
 
     .page-title {
       @include sm-down {
-        font-size: 1.75rem;
+        font-size: 1.5rem;
       }
     }
   }
@@ -96,7 +96,7 @@
           gap: 0.25rem;
 
           @include touch {
-            gap: 1rem;
+            gap: 20px;
           }
 
           .save-button {

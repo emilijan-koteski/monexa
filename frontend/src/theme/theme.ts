@@ -71,7 +71,14 @@ const insetFocusRing = {
   outlineOffset: '-2px',
 };
 
+const PHONE = '@media (max-width: 599px)';
+const PHONE_ROOT_SIZE = '81.25%';
+
+const IPHONE_FOCUS_ZOOM_LIMIT = '16px';
+const fieldText = { fontSize: `max(1rem, ${IPHONE_FOCUS_ZOOM_LIMIT})` };
+
 const TOUCH_TARGET = 44;
+const GROUPED_BORDER_OVERLAP = 1;
 
 const onTouch = <Styles extends object>(styles: Styles) => ({ '@media (pointer: coarse)': styles });
 
@@ -144,6 +151,9 @@ const theme = createTheme({
   components: {
     MuiCssBaseline: {
       styleOverrides: {
+        html: {
+          [PHONE]: { fontSize: PHONE_ROOT_SIZE },
+        },
         body: {
           backgroundColor: palette.background.default,
         },
@@ -188,6 +198,7 @@ const theme = createTheme({
     MuiToggleButton: {
       styleOverrides: {
         root: {
+          ...onTouch({ minWidth: TOUCH_TARGET + GROUPED_BORDER_OVERLAP }),
           '&.Mui-focusVisible': insetFocusRing,
           '&::after': onTouch(expandedTouchArea),
         },
@@ -200,12 +211,12 @@ const theme = createTheme({
     },
     MuiCheckbox: {
       styleOverrides: {
-        root: onTouch({ padding: 10 }),
+        root: onTouch({ padding: 10, minWidth: TOUCH_TARGET, minHeight: TOUCH_TARGET }),
       },
     },
     MuiRadio: {
       styleOverrides: {
-        root: onTouch({ padding: 10 }),
+        root: onTouch({ padding: 10, minWidth: TOUCH_TARGET, minHeight: TOUCH_TARGET }),
       },
     },
     MuiSwitch: {
@@ -310,6 +321,7 @@ const theme = createTheme({
         root: {
           color: palette.text.primary,
           fontSize: '1.5rem',
+          [PHONE]: { fontSize: '1.25rem' },
           fontWeight: 600,
           padding: '20px 24px 16px',
         },
@@ -328,6 +340,11 @@ const theme = createTheme({
           padding: '16px 24px 20px',
           gap: '0.5rem',
         },
+      },
+    },
+    MuiInputBase: {
+      styleOverrides: {
+        root: fieldText,
       },
     },
     MuiOutlinedInput: {
@@ -360,6 +377,7 @@ const theme = createTheme({
     MuiInputLabel: {
       styleOverrides: {
         root: {
+          ...fieldText,
           color: palette.text.secondary,
           '&.Mui-focused': {
             color: accents.link,
@@ -564,7 +582,7 @@ const theme = createTheme({
           borderRadius: borderRadius.md,
           ...onTouch({
             minHeight: TOUCH_TARGET,
-            '& .clearButton': { marginRight: 8 },
+            '& .clearButton': { marginRight: 10 },
           }),
           '& .MuiPickersOutlinedInput-notchedOutline': {
             borderColor: borders.hover,
@@ -582,6 +600,7 @@ const theme = createTheme({
     MuiPickersInputBase: {
       styleOverrides: {
         root: {
+          ...fieldText,
           backgroundColor: alpha('#ffffff', 0.05),
           borderRadius: borderRadius.md,
         },
