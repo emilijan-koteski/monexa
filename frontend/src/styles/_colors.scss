@@ -124,7 +124,6 @@ $color-input-background: rgba(255, 255, 255, 0.05);
 // GRADIENTS
 // ========================================
 $gradient-primary: linear-gradient(45deg, $color-primary, $color-secondary);
-$gradient-primary-hover: linear-gradient(45deg, $color-primary-hover, $color-secondary-hover);
 $gradient-button: linear-gradient(45deg, $color-primary-accessible, $color-secondary-hover);
 $gradient-button-hover: linear-gradient(45deg, $color-primary-dark, $color-secondary-dark);
 $gradient-background: linear-gradient(135deg, $color-background-default 0%, $color-background-lighter 100%);
