@@ -49,7 +49,7 @@ interface BudgetFormProps {
   categories: Category[];
   defaultCurrency: string;
   isSaving: boolean;
-  onSubmit: (data: BudgetFormData) => Promise<void>;
+  onSubmit: (data: BudgetFormData, openedBudget?: Budget) => Promise<void>;
   onCancel: () => void;
 }
 
@@ -61,6 +61,7 @@ const defaultScope = (budgets: Budget[], period: BudgetPeriod): BudgetScope => (
 
 function BudgetForm({ budget, budgets, categories, defaultCurrency, isSaving, onSubmit, onCancel }: BudgetFormProps) {
   const { t } = useTranslation();
+  const [openedBudget] = useState(budget);
   const [isScopeChosen, setIsScopeChosen] = useState(!!budget);
 
   const { control, handleSubmit, setValue, setError, clearErrors, formState: { errors, isSubmitted } } = useForm<BudgetFormInput>({
@@ -102,7 +103,7 @@ function BudgetForm({ budget, budgets, categories, defaultCurrency, isSaving, on
 
   const submit = async (data: BudgetFormInput) => {
     try {
-      await onSubmit({ ...data, amount: toNumber(data.amount) });
+      await onSubmit({ ...data, amount: toNumber(data.amount) }, openedBudget);
     } catch (error) {
       if (isConflictError(error)) {
         setError('scope', { message: 'BUDGET_EXISTS' });

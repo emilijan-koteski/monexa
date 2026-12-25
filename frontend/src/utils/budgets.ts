@@ -34,6 +34,10 @@ const formatSignedAmount = (amount: number, currency: string, decimals?: number)
 export const formatRoundedAmount = (amount: number, currency: string): string =>
   formatSignedAmount(amount, currency, Math.abs(amount) < SMALLEST_ROUNDED_AMOUNT && !Number.isInteger(amount) ? undefined : 0);
 
+/** Rounds a daily amount down, so that spending it every day never goes over the budget. */
+export const formatDailyAmount = (amount: number, currency: string): string =>
+  formatRoundedAmount(amount < SMALLEST_ROUNDED_AMOUNT ? amount : Math.floor(amount), currency);
+
 /** Shows cents only when there are any. */
 export const formatExactAmount = (amount: number, currency: string): string =>
   formatSignedAmount(amount, currency, Number.isInteger(amount) ? 0 : undefined);

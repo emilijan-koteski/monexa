@@ -114,7 +114,7 @@ export const useUpdateBudget = () => {
 
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: UpdateBudgetRequest }) => budgetApi.update(id, data, today),
-    onSuccess: () => {
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
     },
   });
@@ -125,7 +125,7 @@ export const useDeleteBudget = () => {
 
   return useMutation({
     mutationFn: budgetApi.delete,
-    onSuccess: () => {
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: budgetQueryKeys.lists() });
     },
   });

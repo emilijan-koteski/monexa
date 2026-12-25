@@ -1,5 +1,5 @@
 const INVALID_REQUEST_STATUS = 400;
-const NOT_FOUND_STATUS = 404;
+const UNAVAILABLE_STATUSES = [401, 404];
 const CONFLICT_STATUS = 409;
 
 export class RequestError extends Error {
@@ -22,6 +22,7 @@ const hasStatus = (error: unknown, status: number): boolean => error instanceof 
 
 export const isInvalidRequestError = (error: unknown): boolean => hasStatus(error, INVALID_REQUEST_STATUS);
 
-export const isNotFoundError = (error: unknown): boolean => hasStatus(error, NOT_FOUND_STATUS);
+/** Tells whether an item is gone or belongs to someone else, which look the same to the user. */
+export const isUnavailableError = (error: unknown): boolean => error instanceof RequestError && UNAVAILABLE_STATUSES.includes(error.status);
 
 export const isConflictError = (error: unknown): boolean => hasStatus(error, CONFLICT_STATUS);

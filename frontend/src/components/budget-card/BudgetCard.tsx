@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { BudgetStatus } from '../../enums/BudgetStatus';
 import type { Budget } from '../../types/budgets';
 import type { Category } from '../../types/models';
-import { formatRoundedAmount, getBudgetCategories, getBudgetTitle, stripeGradient } from '../../utils/budgets';
+import { formatDailyAmount, formatRoundedAmount, getBudgetCategories, getBudgetTitle, stripeGradient } from '../../utils/budgets';
 import BudgetStatusLabel from '../budget-status-label/BudgetStatusLabel';
 import BudgetTile from '../budget-tile/BudgetTile';
 
@@ -46,7 +46,7 @@ const BudgetCard = ({ budget, categories }: BudgetCardProps) => {
             {current.dailyAllowance !== null && (
               <Typography variant="body2" color="text.secondary">
                 {t(current.allowanceFromTomorrow ? 'BUDGET_PER_DAY_FROM_TOMORROW' : 'BUDGET_PER_DAY', {
-                  amount: formatRoundedAmount(current.dailyAllowance, currency),
+                  amount: formatDailyAmount(current.dailyAllowance, currency),
                 })}
               </Typography>
             )}

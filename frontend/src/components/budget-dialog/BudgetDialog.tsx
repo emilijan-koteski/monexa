@@ -24,7 +24,7 @@ const isSameScope = (budget: Budget, { scope }: BudgetFormData): boolean =>
   budget.categoryIds.length === scope.categoryIds.length &&
   budget.categoryIds.every((id) => scope.categoryIds.includes(id));
 
-/** Only what the user changed, so that a new name does not touch the limit or the categories. */
+/** Only what the user changed since the dialog opened, so that a new name does not undo a limit set on another device. */
 const toUpdateRequest = (budget: Budget, data: BudgetFormData): UpdateBudgetRequest => ({
   name: data.name === (budget.name ?? '') ? undefined : data.name,
   amount: data.amount === budget.current.limit ? undefined : data.amount,
@@ -48,9 +48,9 @@ function BudgetDialog({ open, onClose, budgets, budget }: BudgetDialogProps) {
     }
   };
 
-  const handleSubmit = async (data: BudgetFormData) => {
-    if (budget) {
-      await updateMutation.mutateAsync({ id: budget.id, data: toUpdateRequest(budget, data) });
+  const handleSubmit = async (data: BudgetFormData, openedBudget?: Budget) => {
+    if (openedBudget) {
+      await updateMutation.mutateAsync({ id: openedBudget.id, data: toUpdateRequest(openedBudget, data) });
       toast.success(t('BUDGET_UPDATED'));
     } else {
       const { scope, name, ...rest } = data;

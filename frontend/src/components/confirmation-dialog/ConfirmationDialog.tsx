@@ -1,4 +1,5 @@
 import './confirmation-dialog.scss';
+import { useRef } from 'react';
 import {
   DialogTitle,
   DialogContent,
@@ -12,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 interface ConfirmationDialogProps {
   open: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: () => void | Promise<void>;
   title: string;
   message: string;
   messageParams?: Record<string, string>;
@@ -39,6 +40,17 @@ function ConfirmationDialog({
   confirmColor = 'primary',
 }: ConfirmationDialogProps) {
   const { t } = useTranslation();
+  const isConfirming = useRef(false);
+
+  const handleConfirm = async () => {
+    if (isConfirming.current) return;
+    isConfirming.current = true;
+    try {
+      await onConfirm();
+    } finally {
+      isConfirming.current = false;
+    }
+  };
 
   return (
     <AppDialog
@@ -61,7 +73,7 @@ function ConfirmationDialog({
           {t('CANCEL')}
         </Button>
         <Button
-          onClick={onConfirm}
+          onClick={handleConfirm}
           color={confirmColor}
           variant='contained'
           disabled={isLoading}

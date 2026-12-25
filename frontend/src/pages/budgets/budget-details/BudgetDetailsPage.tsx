@@ -1,16 +1,17 @@
 import './budget-details-page.scss';
-import { useEffect, useState } from 'react';
-import { Box, Button, CircularProgress, Container, IconButton, Paper, Typography } from '@mui/material';
+import { useEffect, useRef, useState } from 'react';
+import { Box, Button, CircularProgress, Container, IconButton, Paper, Typography, useMediaQuery } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faEdit, faTrash } from '@fortawesome/free-solid-svg-icons';
-import { Link as RouterLink, Navigate, useParams, useSearchParams } from 'react-router';
+import { Link as RouterLink, useParams, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
-import { isInvalidRequestError, isNotFoundError } from '../../../api/requestError';
+import { isInvalidRequestError, isUnavailableError } from '../../../api/requestError';
 import BudgetBreakdown from '../../../components/budget-breakdown/BudgetBreakdown';
 import BudgetChart from '../../../components/budget-chart/BudgetChart';
 import BudgetDialog from '../../../components/budget-dialog/BudgetDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
+import EmptyState from '../../../components/empty-state/EmptyState';
 import HelpHint from '../../../components/help-hint/HelpHint';
 import LoadError from '../../../components/load-error/LoadError';
 import { BudgetPeriod } from '../../../enums/BudgetPeriod';
@@ -32,6 +33,8 @@ const BudgetDetailsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 
   const id = Number(budgetId);
   const periodParam = searchParams.get('period');
@@ -40,12 +43,12 @@ const BudgetDetailsPage = () => {
   const budgetQuery = useBudget(id, selectedStart);
   const categoriesQuery = useCategories();
   const load = combineLoads(budgetQuery, categoriesQuery);
-  const { data: budget } = budgetQuery;
+  const { data: budget, isPlaceholderData } = budgetQuery;
   const { data: categories } = categoriesQuery;
   const { data: budgets = [] } = useBudgets();
   const deleteMutation = useDeleteBudget();
 
-  const budgetIsGone = !Number.isSafeInteger(id) || id <= 0 || isNotFoundError(budgetQuery.error);
+  const budgetIsMissing = !Number.isSafeInteger(id) || id <= 0 || isUnavailableError(budgetQuery.error);
   const periodIsGone = selectedStart !== undefined && isInvalidRequestError(budgetQuery.error);
 
   useEffect(() => {
@@ -56,17 +59,21 @@ const BudgetDetailsPage = () => {
 
   const showPeriod = (periodStart: string) => {
     setSearchParams(periodStart === budget?.current.periodStart ? {} : { period: periodStart }, { replace: true });
+    headerRef.current?.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
   const handleDeleteConfirm = async () => {
     try {
       await deleteMutation.mutateAsync(id);
-      toast.success(t('BUDGET_DELETED'));
-      setDeleteDialogOpen(false);
-      goBackTo(BUDGETS_PATH);
-    } catch {
-      toast.error(t('BUDGET_DELETE_ERROR'));
+    } catch (error) {
+      if (!isUnavailableError(error)) {
+        toast.error(t('BUDGET_DELETE_ERROR'));
+        return;
+      }
     }
+    toast.success(t('BUDGET_DELETED'));
+    setDeleteDialogOpen(false);
+    goBackTo(BUDGETS_PATH);
   };
 
   const backButton = (
@@ -75,8 +82,16 @@ const BudgetDetailsPage = () => {
     </IconButton>
   );
 
-  if (budgetIsGone) {
-    return <Navigate to={BUDGETS_PATH} replace />;
+  if (budgetIsMissing) {
+    return (
+      <Container maxWidth="md" id="budget-details-page">
+        <EmptyState
+          title={t('BUDGET_NOT_FOUND')}
+          titleComponent="h1"
+          actions={<Button variant="outlined" onClick={() => goBackTo(BUDGETS_PATH)}>{t('BUDGET_GO_TO_BUDGETS')}</Button>}
+        />
+      </Container>
+    );
   }
 
   if (!budget || !categories) {
@@ -104,8 +119,8 @@ const BudgetDetailsPage = () => {
 
   return (
     <>
-      <Container maxWidth="md" id="budget-details-page">
-        <Box className="page-header">
+      <Container maxWidth="md" id="budget-details-page" className={isPlaceholderData ? 'updating' : undefined} aria-busy={isPlaceholderData}>
+        <Box className="page-header" ref={headerRef}>
           {backButton}
           <Typography variant="h5" component="h1" color="text.primary" fontWeight="600" className="page-title">
             {getBudgetTitle(budget, categories, t)}
@@ -148,7 +163,7 @@ const BudgetDetailsPage = () => {
         )}
 
         {history.length > 1 && (
-          <Paper component="section" className="panel">
+          <Paper component="section" className="panel history-panel">
             <Box className="with-help">
               <Typography variant="subtitle1" component="h2" fontWeight={600}>{t('BUDGET_HISTORY')}</Typography>
               <HelpHint about={t('BUDGET_HISTORY')}>{t('BUDGET_HISTORY_HELP')}</HelpHint>

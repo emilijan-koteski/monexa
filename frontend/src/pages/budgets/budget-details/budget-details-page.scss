@@ -13,6 +13,7 @@
 
   .page-header {
     display: flex;
+    scroll-margin-top: $phone-gutter;
     align-items: center;
     gap: 1rem;
 
@@ -64,6 +65,11 @@
     @include sm-down {
       padding: $phone-card-inset;
     }
+  }
+
+  &.updating .panel:not(.history-panel) {
+    opacity: 0.5;
+    transition: opacity 0.2s 0.2s;
   }
 
   .overview {
