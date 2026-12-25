@@ -14,10 +14,6 @@
     box-shadow: 0 4px 12px $shadow-dark;
   }
 
-  &.inactive {
-    opacity: 0.6;
-  }
-
   .category-indicator {
     position: absolute;
     left: 0;
@@ -105,6 +101,20 @@
 
       @include sm-down {
         gap: 4px;
+      }
+    }
+  }
+
+  &.inactive {
+    .category-indicator {
+      opacity: 0.4;
+    }
+
+    .recurring-content .recurring-info {
+      .recurring-name,
+      .recurring-amount,
+      .frequency-chip {
+        color: $color-text-secondary;
       }
     }
   }
