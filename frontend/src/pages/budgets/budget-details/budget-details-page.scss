@@ -1,0 +1,226 @@
+@use '../../../styles/colors' as *;
+@use '../../../styles/variables' as *;
+
+#budget-details-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  @include sm-down {
+    gap: $phone-gutter;
+    padding-inline: 0;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    @include sm-down {
+      gap: 0.5rem;
+    }
+
+    .back-button {
+      background-color: transparent;
+      flex-shrink: 0;
+
+      svg {
+        font-size: 1.25rem;
+      }
+    }
+
+    .page-title {
+      flex: 1;
+      min-width: 0;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+  }
+
+  .loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 1.25rem;
+    border-radius: $border-radius-md;
+
+    @include sm-down {
+      padding: $phone-card-inset;
+    }
+  }
+
+  .overview {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 12px 20px;
+
+    @include sm-down {
+      column-gap: 14px;
+    }
+  }
+
+  .overview-info {
+    flex: 1 1 min-content;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .overview-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+
+    span {
+      font-size: 1rem;
+      font-weight: 400;
+      color: $color-text-secondary;
+    }
+
+    &.over,
+    &.over span {
+      color: $color-text-error;
+    }
+  }
+
+  .day-figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .day-figure {
+    flex: 1 1 0;
+    gap: 2px;
+    min-width: min-content;
+
+    .with-help {
+      min-height: 24px;
+    }
+  }
+
+  .day-amount {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 0.8125rem;
+    color: $color-text-secondary;
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+
+      &::before {
+        content: '';
+      }
+    }
+
+    .legend-left::before {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background-color: $color-secondary;
+    }
+
+    .legend-pace::before {
+      width: 16px;
+      border-top: 2px dashed $color-text-primary;
+    }
+  }
+
+  .records-link {
+    align-self: flex-start;
+    margin: -4px 0 -8px -8px;
+    color: $color-text-link;
+  }
+
+  .history {
+    --history-inset: 1.25rem;
+
+    position: relative;
+    display: flex;
+    gap: 6px;
+    margin-inline: calc(-1 * var(--history-inset));
+    padding: 4px var(--history-inset);
+    overflow-x: auto;
+
+    @include sm-down {
+      --history-inset: #{$phone-card-inset};
+    }
+  }
+
+  .history-item {
+    flex: 0 0 auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+    min-width: 100px;
+    padding: 10px 6px;
+    border: 1px solid transparent;
+    border-radius: $border-radius-md;
+    font-family: inherit;
+    font-size: 0.8125rem;
+
+    @include hover-border;
+
+    &[aria-pressed='true'] {
+      border-color: $color-secondary;
+      background-color: $color-secondary-alpha-10;
+    }
+
+    .budget-status-label {
+      font-size: inherit;
+    }
+  }
+
+  .history-amount {
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    &.over {
+      color: $color-text-error;
+    }
+  }
+
+  .history-limit {
+    color: $color-text-secondary;
+  }
+}

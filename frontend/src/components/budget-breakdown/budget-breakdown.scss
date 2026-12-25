@@ -1,0 +1,69 @@
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+.budget-breakdown {
+  margin-inline: -8px;
+
+  .budget-breakdown-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 8px;
+    border-radius: $border-radius-sm;
+
+    @include sm-down {
+      padding-block: 8px;
+    }
+  }
+
+  .budget-breakdown-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .budget-breakdown-dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--category-color);
+  }
+
+  .budget-breakdown-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .budget-breakdown-amount {
+    flex-shrink: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chevron-icon {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    color: $color-text-secondary;
+  }
+
+  .budget-breakdown-bar {
+    position: relative;
+    height: 6px;
+    border-radius: 3px;
+    background-color: $color-border;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: var(--share);
+      border-radius: 3px;
+      background-color: var(--category-color);
+    }
+  }
+}

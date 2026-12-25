@@ -1,0 +1,83 @@
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+#budget-dialog {
+  .loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+  }
+
+  #budget-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 0.5rem;
+
+    @include sm-down {
+      gap: $phone-field-gap;
+    }
+  }
+
+  .period-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .period-toggle .MuiToggleButton-root {
+    height: $touch-target;
+    color: $color-text-secondary;
+    text-transform: none;
+
+    @include sm-down {
+      height: 40px;
+    }
+
+    &.Mui-selected {
+      background-color: $color-primary-alpha-20;
+      color: $color-text-primary;
+      border-color: $color-primary;
+    }
+
+    &.Mui-disabled {
+      opacity: 0.6;
+    }
+  }
+
+  .amount-currency-row {
+    display: flex;
+    gap: 1rem;
+
+    .amount-field {
+      flex: 2;
+    }
+
+    .currency-field {
+      flex: 1;
+      min-width: 100px;
+    }
+  }
+
+  .suggestion {
+    margin-top: 8px;
+  }
+
+  .suggestion-link {
+    @include touch-area;
+
+    margin-top: 2px;
+    text-align: start;
+  }
+
+  .dialog-actions {
+    .cancel-button {
+      @include dialog-button;
+    }
+
+    .submit-button {
+      @include dialog-button;
+    }
+  }
+}

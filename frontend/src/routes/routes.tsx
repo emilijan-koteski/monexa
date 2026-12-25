@@ -18,6 +18,8 @@ const ResetPasswordPage = lazyPage(() => import('../pages/auth/ResetPasswordPage
 const ProfilePage = lazyPage(() => import('../pages/profile/ProfilePage.tsx'));
 const CategoriesPage = lazyPage(() => import('../pages/categories/CategoriesPage.tsx'));
 const CategoryDetailsPage = lazyPage(() => import('../pages/categories/category-details/CategoryDetailsPage.tsx'));
+const BudgetsPage = lazyPage(() => import('../pages/budgets/BudgetsPage.tsx'));
+const BudgetDetailsPage = lazyPage(() => import('../pages/budgets/budget-details/BudgetDetailsPage.tsx'));
 const TrendsPage = lazyPage(() => import('../pages/trends/TrendsPage.tsx'));
 const TrendDetailsPage = lazyPage(() => import('../pages/trends/trend-details/TrendDetailsPage.tsx'));
 const SettingsPage = lazyPage(() => import('../pages/settings/SettingsPage.tsx'));
@@ -83,6 +85,8 @@ function AppRoutes() {
                 <Route path="/groups/:groupId" element={<GroupDetailsPage/>}/>
                 <Route path="/categories" element={<CategoriesPage/>}/>
                 <Route path="/categories/:categoryId" element={<CategoryDetailsPage/>}/>
+                <Route path="/budgets" element={<BudgetsPage/>}/>
+                <Route path="/budgets/:budgetId" element={<BudgetDetailsPage/>}/>
                 <Route path="/trends" element={<TrendsPage/>}/>
                 <Route path="/trends/:reportId" element={<TrendDetailsPage/>}/>
                 <Route path="/profile" element={<ProfilePage/>}/>

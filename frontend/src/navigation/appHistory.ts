@@ -3,7 +3,7 @@ import { tokenUtils } from '../utils/tokenUtils';
 
 export const HOME_PATH = '/home';
 
-const SECTION_PATHS = ['/groups', '/categories', '/trends', '/settings', '/profile'];
+const SECTION_PATHS = ['/groups', '/categories', '/budgets', '/trends', '/settings', '/profile'];
 
 interface RouterHistoryState {
   usr?: unknown;

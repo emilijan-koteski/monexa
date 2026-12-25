@@ -1,0 +1,65 @@
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+.budget-strip {
+  background-color: $color-background-lighter;
+  border: 1px solid $color-border;
+  border-radius: $border-radius-md;
+
+  @include hover-border;
+
+  .budget-strip-action {
+    padding: 14px 16px;
+
+    @include sm-down {
+      padding: 11px $phone-card-inset;
+    }
+  }
+
+  .budget-strip-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 12px;
+    margin-bottom: 8px;
+  }
+
+  .budget-strip-label {
+    color: $color-text-secondary;
+  }
+
+  .budget-strip-left {
+    margin-left: auto;
+  }
+
+  .MuiLinearProgress-root {
+    height: 6px;
+    border-radius: 3px;
+    background-color: $color-secondary-alpha-20;
+  }
+
+  .MuiLinearProgress-bar {
+    border-radius: 3px;
+    background-color: $color-secondary-accessible;
+  }
+
+  &.low {
+    .MuiLinearProgress-root {
+      background-color: $color-warning-alpha-20;
+    }
+
+    .MuiLinearProgress-bar {
+      background-color: $color-warning;
+    }
+  }
+
+  &.over {
+    .budget-strip-left {
+      color: $color-text-error;
+    }
+
+    .MuiLinearProgress-root {
+      background-color: $color-error-alpha-20;
+    }
+  }
+}

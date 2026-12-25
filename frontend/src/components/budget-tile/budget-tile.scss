@@ -1,0 +1,69 @@
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+.budget-tile {
+  --tile-size: 72px;
+  --tile-fill: #{$color-secondary-accessible};
+  --tile-track: #{$color-secondary-alpha-20};
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 3px;
+
+  &.large {
+    --tile-size: 104px;
+  }
+
+  &.low {
+    --tile-fill: #{$color-warning};
+    --tile-track: #{$color-warning-alpha-20};
+  }
+
+  &.over {
+    --tile-track: #{$color-error-alpha-20};
+  }
+
+  .budget-tile-lid {
+    width: calc(var(--tile-size) * 0.46);
+    height: 5px;
+    border-radius: 3px;
+    background-color: var(--tile-track);
+  }
+
+  .budget-tile-jar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tile-size);
+    height: var(--tile-size);
+    border-radius: $border-radius-md;
+    background-color: var(--tile-track);
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: var(--fill-level);
+      background-color: var(--tile-fill);
+      transition: height $transition-normal;
+    }
+  }
+
+  .budget-tile-percent {
+    position: relative;
+    font-size: calc(var(--tile-size) * 0.3);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: $color-text-primary;
+
+    small {
+      margin-left: 1px;
+      font-size: 0.6em;
+    }
+  }
+}

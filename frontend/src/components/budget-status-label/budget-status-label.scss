@@ -1,0 +1,20 @@
+@use '../../styles/colors' as *;
+
+.budget-status-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: $color-text-soft;
+
+  svg {
+    font-size: 0.8em;
+    color: $color-warning;
+  }
+
+  &.over,
+  &.over svg {
+    color: $color-text-error;
+  }
+}

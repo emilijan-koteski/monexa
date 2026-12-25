@@ -4,6 +4,7 @@ import type { RecurringExpense } from '../types/models';
 import type { ApiResponse } from '../types/responses';
 import type { RecurringExpenseRequest } from '../types/requests';
 import { apiClient, createAuthHeaders } from '../api/apiClient';
+import { budgetQueryKeys } from './budgetService';
 import { recordQueryKeys } from './recordService';
 import { trendReportQueryKeys } from './trendReportService';
 
@@ -116,6 +117,7 @@ export const useCreateRecurringExpense = () => {
       queryClient.invalidateQueries({ queryKey: recurringExpenseQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: recordQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: trendReportQueryKeys.all });
+      queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
     },
   });
 };
@@ -130,6 +132,7 @@ export const useUpdateRecurringExpense = () => {
       queryClient.invalidateQueries({ queryKey: recurringExpenseQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: recordQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: trendReportQueryKeys.all });
+      queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
     },
   });
 };
