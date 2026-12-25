@@ -829,7 +829,7 @@ func (s *GroupExpenseService) UpdateMe(ctx context.Context, groupID, userID uint
 		if err := ensureExpenseCategory(tx, userID, *categoryID); err != nil {
 			return err
 		}
-		if err := ensurePaymentMethodOwned(ctx, tx, userID, *paymentMethodID); err != nil {
+		if err := ensurePaymentMethodOwned(tx, userID, *paymentMethodID); err != nil {
 			return err
 		}
 		if err := tx.Model(me).Updates(map[string]any{
@@ -847,13 +847,14 @@ func (s *GroupExpenseService) UpdateMe(ctx context.Context, groupID, userID uint
 }
 
 func ensureExpenseCategory(tx *gorm.DB, userID, categoryID uint) error {
-	var count int64
+	var found []uint
 	if err := tx.Model(&models.Category{}).
+		Clauses(lockAgainstDeletion).
 		Where("id = ? AND user_id = ? AND type = ?", categoryID, userID, types.Expense).
-		Count(&count).Error; err != nil {
+		Pluck("id", &found).Error; err != nil {
 		return fmt.Errorf("failed to verify category: %w", err)
 	}
-	if count == 0 {
+	if len(found) == 0 {
 		return fmt.Errorf("%w: expense category %d", ErrReferenceNotFound, categoryID)
 	}
 	return nil

@@ -919,12 +919,16 @@ func Migrate(db *gorm.DB) {
 			Migrate: func(tx *gorm.DB) error {
 				return tx.Exec(`
 					update categories c set deleted_at = null
-					where c.deleted_at is not null and (
+					from users u
+					where u.id = c.user_id and u.email not like '[Deleted User%'
+					and c.deleted_at is not null and (
 						exists (select 1 from records r where r.category_id = c.id and r.deleted_at is null)
 						or exists (select 1 from recurring_expenses e where e.category_id = c.id and e.deleted_at is null)
 					);
 					update payment_methods p set deleted_at = null
-					where p.deleted_at is not null and (
+					from users u
+					where u.id = p.user_id and u.email not like '[Deleted User%'
+					and p.deleted_at is not null and (
 						exists (select 1 from records r where r.payment_method_id = p.id and r.deleted_at is null)
 						or exists (select 1 from recurring_expenses e where e.payment_method_id = p.id and e.deleted_at is null)
 					);
