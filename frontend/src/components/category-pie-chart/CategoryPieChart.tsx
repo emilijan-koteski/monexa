@@ -1,7 +1,7 @@
 import './category-pie-chart.scss';
-import { useMemo, useState } from 'react';
-import { Box, Typography, Stack, ToggleButton, ToggleButtonGroup, useTheme } from '@mui/material';
-import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
+import { useMemo, useState, type CSSProperties } from 'react';
+import { Box, ButtonBase, Typography, Stack, ToggleButton, ToggleButtonGroup, useTheme } from '@mui/material';
+import { Chart as ChartJS, ArcElement, Tooltip } from 'chart.js';
 import type { TooltipItem } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,7 @@ import { CategoryType } from '../../enums/CategoryType';
 import { formatCurrencyAmount } from '../../utils/currency';
 import type { CategoryStatItem } from '../../types/responses.ts';
 
-ChartJS.register(ArcElement, Tooltip, Legend);
+ChartJS.register(ArcElement, Tooltip);
 
 interface CategoryPieChartProps {
   categories: CategoryStatItem[];
@@ -29,40 +29,38 @@ const CategoryPieChart = ({ categories, currency, isLoading }: CategoryPieChartP
   const { t } = useTranslation();
   const theme = useTheme();
   const [chartView, setChartView] = useState<ChartView>('expense');
+  const [hiddenIds, setHiddenIds] = useState<number[]>([]);
 
-  const filteredCategories = useMemo(() => {
-    return categories.filter(cat =>
-      chartView === 'income'
-        ? cat.categoryType === CategoryType.INCOME
-        : cat.categoryType === CategoryType.EXPENSE
-    );
+  const slices = useMemo(() => {
+    const type = chartView === 'income' ? CategoryType.INCOME : CategoryType.EXPENSE;
+    const inView = categories.filter((cat) => cat.categoryType === type);
+    const total = inView.reduce((sum, cat) => sum + Math.abs(cat.totalAmount), 0);
+
+    return inView.map((cat, index) => {
+      const amount = Math.abs(cat.totalAmount);
+      return {
+        id: cat.categoryId,
+        name: cat.categoryName,
+        amount,
+        share: `${total > 0 ? ((amount / total) * 100).toFixed(1) : '0'}%`,
+        color: cat.color || DEFAULT_COLORS[index % DEFAULT_COLORS.length],
+      };
+    });
   }, [categories, chartView]);
 
-  const totalAmount = useMemo(() => {
-    return filteredCategories.reduce((sum, cat) => sum + Math.abs(cat.totalAmount), 0);
-  }, [filteredCategories]);
+  const visibleSlices = useMemo(() => slices.filter((slice) => !hiddenIds.includes(slice.id)), [slices, hiddenIds]);
 
-  const chartData = useMemo(() => {
-    if (!filteredCategories.length) return null;
-
-    const labels = filteredCategories.map(cat => cat.categoryName);
-    const data = filteredCategories.map(cat => Math.abs(cat.totalAmount));
-    const backgroundColor = filteredCategories.map((cat, index) =>
-      cat.color || DEFAULT_COLORS[index % DEFAULT_COLORS.length]
-    );
-
-    return {
-      labels,
-      datasets: [{
-        data,
-        backgroundColor,
-        borderColor: 'rgba(30, 30, 30, 0.8)',
-        borderWidth: 2,
-        hoverBorderColor: '#fff',
-        hoverBorderWidth: 2,
-      }],
-    };
-  }, [filteredCategories]);
+  const chartData = useMemo(() => ({
+    labels: visibleSlices.map((slice) => slice.name),
+    datasets: [{
+      data: visibleSlices.map((slice) => slice.amount),
+      backgroundColor: visibleSlices.map((slice) => slice.color),
+      borderColor: 'rgba(30, 30, 30, 0.8)',
+      borderWidth: 2,
+      hoverBorderColor: '#fff',
+      hoverBorderWidth: 2,
+    }],
+  }), [visibleSlices]);
 
   const chartOptions = useMemo(() => ({
     responsive: true,
@@ -70,55 +68,7 @@ const CategoryPieChart = ({ categories, currency, isLoading }: CategoryPieChartP
     cutout: '60%',
     plugins: {
       legend: {
-        display: true,
-        position: 'right' as const,
-        labels: {
-          padding: 16,
-          usePointStyle: true,
-          pointStyle: 'circle',
-          font: {
-            size: 12,
-          },
-          generateLabels: (chart: ChartJS) => {
-            const data = chart.data;
-            if (!data.labels || !data.datasets.length) return [];
-
-            const meta = chart.getDatasetMeta(0);
-
-            return data.labels.map((label, i) => {
-              const dataset = data.datasets[0];
-              const value = dataset.data[i] as number;
-              const percentage = totalAmount > 0 ? ((value / totalAmount) * 100).toFixed(1) : '0';
-              const bgColor = Array.isArray(dataset.backgroundColor)
-                ? dataset.backgroundColor[i]
-                : dataset.backgroundColor;
-              const isHidden = (meta.data[i] as unknown as { hidden?: boolean })?.hidden || false;
-
-              return {
-                text: `${label} (${percentage}%)`,
-                fillStyle: isHidden ? theme.palette.text.disabled : bgColor as string,
-                strokeStyle: isHidden ? theme.palette.text.disabled : bgColor as string,
-                fontColor: isHidden ? theme.palette.text.disabled : theme.palette.text.primary,
-                lineWidth: 0,
-                hidden: false,
-                index: i,
-                datasetIndex: 0,
-              };
-            });
-          },
-        },
-        onClick: (_event: unknown, legendItem: { index?: number }, legend: { chart: ChartJS }) => {
-          const chart = legend.chart;
-          const index = legendItem.index;
-          if (index === undefined) return;
-
-          const meta = chart.getDatasetMeta(0);
-          const item = meta.data[index] as unknown as { hidden?: boolean };
-          if (item) {
-            item.hidden = !item.hidden;
-          }
-          chart.update();
-        },
+        display: false,
       },
       tooltip: {
         backgroundColor: theme.palette.background.paper,
@@ -133,15 +83,16 @@ const CategoryPieChart = ({ categories, currency, isLoading }: CategoryPieChartP
           size: 14,
         },
         callbacks: {
-          label: (context: TooltipItem<'doughnut'>) => {
-            const value = context.raw as number;
-            const percentage = totalAmount > 0 ? ((value / totalAmount) * 100).toFixed(1) : '0';
-            return ` ${formatCurrencyAmount(value, currency)} (${percentage}%)`;
-          },
+          label: (context: TooltipItem<'doughnut'>) =>
+            ` ${formatCurrencyAmount(context.raw as number, currency)} (${visibleSlices[context.dataIndex]?.share})`,
         },
       },
     },
-  }), [totalAmount, currency, theme.palette.text.disabled, theme.palette.text.primary, theme.palette.background.paper]);
+  }), [visibleSlices, currency, theme.palette.text.primary, theme.palette.background.paper]);
+
+  const toggleSlice = (id: number) => {
+    setHiddenIds((ids) => (ids.includes(id) ? ids.filter((hiddenId) => hiddenId !== id) : [...ids, id]));
+  };
 
   const handleViewChange = (_: React.MouseEvent<HTMLElement>, newView: ChartView | null) => {
     if (newView !== null) {
@@ -171,9 +122,30 @@ const CategoryPieChart = ({ categories, currency, isLoading }: CategoryPieChartP
         </ToggleButtonGroup>
       </Box>
 
-      {filteredCategories.length > 0 && chartData ? (
+      {slices.length > 0 ? (
         <Box className="chart-wrapper">
-          <Doughnut data={chartData} options={chartOptions} />
+          <Box className="chart-canvas">
+            <Doughnut data={chartData} options={chartOptions} aria-label={t('CATEGORY_BREAKDOWN')} />
+          </Box>
+          <Box component="ul" className="chart-legend">
+            {slices.map((slice) => {
+              const isVisible = !hiddenIds.includes(slice.id);
+              return (
+                <li key={slice.id}>
+                  <ButtonBase
+                    className="legend-item"
+                    aria-pressed={isVisible}
+                    onClick={() => toggleSlice(slice.id)}
+                    style={{ '--slice-color': slice.color } as CSSProperties}
+                  >
+                    <span className="legend-dot" />
+                    <span className="legend-name">{slice.name}</span>
+                    <span className="legend-share">{slice.share}</span>
+                  </ButtonBase>
+                </li>
+              );
+            })}
+          </Box>
         </Box>
       ) : (
         <Stack className="empty-state" alignItems="center" justifyContent="center">
