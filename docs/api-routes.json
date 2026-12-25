@@ -126,6 +126,31 @@
   },
   {
     "method": "GET",
+    "path": "/api/v1/challenges",
+    "delegated": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/challenges",
+    "delegated": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/challenges/:id",
+    "delegated": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/challenges/:id",
+    "delegated": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/challenges/:id",
+    "delegated": false
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/exchange-rates/rate",
     "delegated": false
   },

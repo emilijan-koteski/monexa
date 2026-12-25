@@ -976,6 +976,34 @@ func Migrate(db *gorm.DB) {
 				`).Error
 			},
 		},
+		{
+			ID: "20261225210000_create_challenges",
+			Migrate: func(tx *gorm.DB) error {
+				return tx.Exec(`
+					create table if not exists challenges (
+						id bigserial primary key,
+						created_at timestamptz not null,
+						updated_at timestamptz,
+						user_id bigint not null references users(id),
+						category_id bigint not null references categories(id),
+						period text not null,
+						reminders boolean not null default true,
+						unique (category_id, period)
+					);
+					create index if not exists idx_challenges_user_id on challenges (user_id);
+					create table if not exists challenge_limits (
+						id bigserial primary key,
+						challenge_id bigint not null references challenges(id) on delete cascade,
+						max_count integer not null,
+						effective_from date not null,
+						unique (challenge_id, effective_from)
+					);
+				`).Error
+			},
+			Rollback: func(tx *gorm.DB) error {
+				return tx.Exec(`drop table if exists challenge_limits, challenges;`).Error
+			},
+		},
 	})
 
 	if err := m.Migrate(); err != nil {

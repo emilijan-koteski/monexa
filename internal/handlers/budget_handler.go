@@ -52,8 +52,9 @@ func budgetFailure(c echo.Context, operation string, err error) error {
 	return responses.FailureWithMessage(c, "error "+operation)
 }
 
-func budgetParams(c echo.Context) (uint, uint, error) {
-	budgetID, err := utils.ParseIDParam(c)
+// ownedItemParams reads the ID in the path and the user who asks for that item.
+func ownedItemParams(c echo.Context) (uint, uint, error) {
+	itemID, err := utils.ParseIDParam(c)
 	if err != nil {
 		return 0, 0, err
 	}
@@ -61,7 +62,7 @@ func budgetParams(c echo.Context) (uint, uint, error) {
 	if err != nil {
 		return 0, 0, err
 	}
-	return budgetID, userID, nil
+	return itemID, userID, nil
 }
 
 func (h *budgetHandler) requireOwner(c echo.Context, userID uint, budgetID uint) error {
@@ -108,7 +109,7 @@ func (h *budgetHandler) Suggest(c echo.Context) error {
 }
 
 func (h *budgetHandler) Read(c echo.Context) error {
-	budgetID, userID, err := budgetParams(c)
+	budgetID, userID, err := ownedItemParams(c)
 	if err != nil {
 		return responses.BadRequestWithError(c, err)
 	}
@@ -143,7 +144,7 @@ func (h *budgetHandler) Create(c echo.Context) error {
 }
 
 func (h *budgetHandler) Update(c echo.Context) error {
-	budgetID, userID, err := budgetParams(c)
+	budgetID, userID, err := ownedItemParams(c)
 	if err != nil {
 		return responses.BadRequestWithError(c, err)
 	}
@@ -162,7 +163,7 @@ func (h *budgetHandler) Update(c echo.Context) error {
 }
 
 func (h *budgetHandler) Delete(c echo.Context) error {
-	budgetID, userID, err := budgetParams(c)
+	budgetID, userID, err := ownedItemParams(c)
 	if err != nil {
 		return responses.BadRequestWithError(c, err)
 	}
