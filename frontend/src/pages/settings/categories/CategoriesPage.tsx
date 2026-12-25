@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faEdit, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
 import { useAppNavigation } from '../../../navigation/useAppNavigation';
+import { isConflictError } from '../../../api/requestError';
 import { useCategories, useCreateCategory, useDeleteCategory, useUpdateCategory } from '../../../services/categoryService';
 import type { Category } from '../../../types/models';
 import { CategoryType } from '../../../enums/CategoryType';
@@ -91,9 +92,7 @@ const CategoriesPage = () => {
       setDeleteDialogOpen(false);
       setCategoryToDelete(null);
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : t('CATEGORY_DELETE_ERROR');
-      toast.error(errorMessage);
+      toast.error(t(isConflictError(error) ? 'CATEGORY_IN_USE' : 'CATEGORY_DELETE_ERROR'));
     }
   };
 

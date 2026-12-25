@@ -4,6 +4,7 @@ import type { Category } from '../types/models';
 import type { ApiResponse } from '../types/responses';
 import type { CategoryRequest } from '../types/requests';
 import { apiClient, createAuthHeaders } from '../api/apiClient';
+import { toRequestError } from '../api/requestError';
 import { trendReportQueryKeys } from './trendReportService';
 
 export const categoryApi = {
@@ -76,8 +77,7 @@ export const categoryApi = {
     });
 
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || 'Failed to delete category');
+      throw await toRequestError(response, 'Failed to delete category');
     }
   },
 };

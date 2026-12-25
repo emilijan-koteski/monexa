@@ -13,6 +13,7 @@ import (
 	"github.com/emilijan-koteski/monexa/internal/requests"
 	"github.com/emilijan-koteski/monexa/internal/responses"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type CategoryService struct {
@@ -127,25 +128,15 @@ func (s *CategoryService) Update(ctx context.Context, req requests.CategoryReque
 }
 
 func (s *CategoryService) Delete(ctx context.Context, categoryID uint) error {
-	var count int64
-	if err := s.db.WithContext(ctx).Model(&models.Record{}).Where("category_id = ?", categoryID).Count(&count).Error; err != nil {
-		return err
-	}
-	if count > 0 {
-		return fmt.Errorf("%w: cannot delete category that is referenced by active records", ErrInUse)
-	}
-	var syncCount int64
-	if err := s.db.WithContext(ctx).Model(&models.GroupMember{}).Where("sync_category_id = ? AND sync_enabled = ?", categoryID, true).Count(&syncCount).Error; err != nil {
-		return err
-	}
-	if syncCount > 0 {
-		return fmt.Errorf("%w: cannot delete category that a shared group uses for your synced records", ErrInUse)
-	}
-
-	if err := s.db.WithContext(ctx).Where("id = ?", categoryID).Delete(&models.Category{}).Error; err != nil {
-		return err
-	}
-	return nil
+	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Select("id").First(&models.Category{}, categoryID).Error; err != nil {
+			return err
+		}
+		if err := ensureNotReferenced(tx, "category", referenceColumns{owned: "category_id", groupSync: "sync_category_id"}, categoryID); err != nil {
+			return err
+		}
+		return tx.Delete(&models.Category{}, categoryID).Error
+	})
 }
 
 func (s *CategoryService) IsOwner(ctx context.Context, userID uint, categoryID uint) (bool, error) {

@@ -3,10 +3,10 @@ package services
 import (
 	"context"
 	"errors"
-	"fmt"
 	"github.com/emilijan-koteski/monexa/internal/models"
 	"github.com/emilijan-koteski/monexa/internal/requests"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type PaymentMethodService struct {
@@ -86,25 +86,15 @@ func (s *PaymentMethodService) Update(ctx context.Context, req requests.PaymentM
 }
 
 func (s *PaymentMethodService) Delete(ctx context.Context, paymentMethodID uint) error {
-	var count int64
-	if err := s.db.WithContext(ctx).Model(&models.Record{}).Where("payment_method_id = ?", paymentMethodID).Count(&count).Error; err != nil {
-		return err
-	}
-	if count > 0 {
-		return fmt.Errorf("%w: cannot delete payment method that is referenced by active records", ErrInUse)
-	}
-	var syncCount int64
-	if err := s.db.WithContext(ctx).Model(&models.GroupMember{}).Where("sync_payment_method_id = ? AND sync_enabled = ?", paymentMethodID, true).Count(&syncCount).Error; err != nil {
-		return err
-	}
-	if syncCount > 0 {
-		return fmt.Errorf("%w: cannot delete payment method that a shared group uses for your synced records", ErrInUse)
-	}
-
-	if err := s.db.WithContext(ctx).Where("id = ?", paymentMethodID).Delete(&models.PaymentMethod{}).Error; err != nil {
-		return err
-	}
-	return nil
+	return s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Select("id").First(&models.PaymentMethod{}, paymentMethodID).Error; err != nil {
+			return err
+		}
+		if err := ensureNotReferenced(tx, "payment method", referenceColumns{owned: "payment_method_id", groupSync: "sync_payment_method_id"}, paymentMethodID); err != nil {
+			return err
+		}
+		return tx.Delete(&models.PaymentMethod{}, paymentMethodID).Error
+	})
 }
 
 func (s *PaymentMethodService) IsOwner(ctx context.Context, userID uint, paymentMethodID uint) (bool, error) {

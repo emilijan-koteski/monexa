@@ -914,6 +914,26 @@ func Migrate(db *gorm.DB) {
 				return tx.Exec("ALTER TABLE sessions DROP COLUMN IF EXISTS used_at").Error
 			},
 		},
+		{
+			ID: "20261225180000_restore_categories_and_payment_methods_in_use",
+			Migrate: func(tx *gorm.DB) error {
+				return tx.Exec(`
+					update categories c set deleted_at = null
+					where c.deleted_at is not null and (
+						exists (select 1 from records r where r.category_id = c.id and r.deleted_at is null)
+						or exists (select 1 from recurring_expenses e where e.category_id = c.id and e.deleted_at is null)
+					);
+					update payment_methods p set deleted_at = null
+					where p.deleted_at is not null and (
+						exists (select 1 from records r where r.payment_method_id = p.id and r.deleted_at is null)
+						or exists (select 1 from recurring_expenses e where e.payment_method_id = p.id and e.deleted_at is null)
+					);
+				`).Error
+			},
+			Rollback: func(tx *gorm.DB) error {
+				return nil
+			},
+		},
 	})
 
 	if err := m.Migrate(); err != nil {

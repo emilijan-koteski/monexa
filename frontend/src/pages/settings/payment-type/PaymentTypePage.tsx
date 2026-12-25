@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faEdit, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
 import { useAppNavigation } from '../../../navigation/useAppNavigation';
+import { isConflictError } from '../../../api/requestError';
 import { useCreatePaymentMethod, useDeletePaymentMethod, usePaymentMethods, useUpdatePaymentMethod } from '../../../services/paymentMethodService';
 import type { PaymentMethod } from '../../../types/models';
 import { toast } from 'react-toastify';
@@ -79,8 +80,7 @@ const PaymentTypePage = () => {
       setDeleteDialogOpen(false);
       setPaymentMethodToDelete(null);
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : t('PAYMENT_TYPE_DELETE_ERROR');
-      toast.error(errorMessage);
+      toast.error(t(isConflictError(error) ? 'PAYMENT_TYPE_IN_USE' : 'PAYMENT_TYPE_DELETE_ERROR'));
     }
   };
 

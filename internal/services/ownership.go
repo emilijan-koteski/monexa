@@ -32,3 +32,31 @@ func ensureOwned(ctx context.Context, db *gorm.DB, model any, label string, user
 	}
 	return nil
 }
+
+type referenceColumns struct {
+	owned     string
+	groupSync string
+}
+
+// ensureNotReferenced returns ErrInUse while a record, a recurring expense or a shared group's sync still uses the row.
+func ensureNotReferenced(tx *gorm.DB, label string, columns referenceColumns, id uint) error {
+	references := []struct {
+		query  *gorm.DB
+		reason string
+	}{
+		{tx.Model(&models.Record{}).Where(columns.owned+" = ?", id), "is referenced by active records"},
+		{tx.Model(&models.RecurringExpense{}).Where(columns.owned+" = ?", id), "is used by a recurring expense"},
+		{tx.Model(&models.GroupMember{}).Where(columns.groupSync+" = ? AND sync_enabled = ?", id, true), "is used by a shared group for your synced records"},
+	}
+
+	for _, reference := range references {
+		var count int64
+		if err := reference.query.Count(&count).Error; err != nil {
+			return err
+		}
+		if count > 0 {
+			return fmt.Errorf("%w: cannot delete %s that %s", ErrInUse, label, reference.reason)
+		}
+	}
+	return nil
+}
