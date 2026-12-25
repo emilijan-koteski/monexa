@@ -31,7 +31,7 @@ const ReportCard = ({ report, year, yearPreset }: ReportCardProps) => {
           to={`/trends/${report.id}?yearPreset=${yearPreset}&year=${year}`}
           className="report-card-header"
         >
-          <Typography variant="subtitle1" fontWeight={600} className="report-title">
+          <Typography variant="subtitle1" component="h2" fontWeight={600} className="report-title">
             {displayName}
           </Typography>
           <FontAwesomeIcon icon={faChevronRight} className="chevron-icon" />

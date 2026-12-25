@@ -68,6 +68,8 @@
     margin-top: -0.75rem;
 
     a {
+      @include touch-area;
+
       color: $color-text-link;
       text-decoration: none;
       font-weight: 500;
@@ -84,6 +86,8 @@
     text-align: center;
 
     a {
+      @include touch-area;
+
       color: $color-text-link;
       text-decoration: none;
       font-weight: 600;

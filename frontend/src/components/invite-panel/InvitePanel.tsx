@@ -65,7 +65,7 @@ function InvitePanel({ group, canManage }: InvitePanelProps) {
 
   return (
     <Paper className="invite-panel">
-      <Typography variant="overline" className="invite-panel-label">{t('GROUP_INVITE_CODE')}</Typography>
+      <Typography variant="overline" component="h2" className="invite-panel-label">{t('GROUP_INVITE_CODE')}</Typography>
       {code ? (
         <Stack gap={1.5}>
           <Typography className="invite-code" aria-label={t('GROUP_INVITE_CODE')}>{code}</Typography>

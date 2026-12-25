@@ -130,7 +130,7 @@ const AccountPage = () => {
         <IconButton color="primary" onClick={handleBack} className="back-button" aria-label={t('BACK')}>
           <FontAwesomeIcon icon={faArrowLeft} />
         </IconButton>
-        <Typography variant="h5" color="text.primary" fontWeight="600" className="page-title">
+        <Typography variant="h5" component="h1" color="text.primary" fontWeight="600" className="page-title">
           {t('ACCOUNT')}
         </Typography>
       </Box>

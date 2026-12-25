@@ -25,11 +25,16 @@ const MonthSummary = ({ monthLabel, amount, comparison, comparisonMonth, compari
   const { t } = useTranslation();
 
   return (
-    <Box id="month-summary">
-      <Box className="month-summary__left">
-        <Typography variant="subtitle1" fontWeight={600}>
+    <Box id="month-summary" data-sentiment={comparison?.sentiment}>
+      <Box className="month-summary__row">
+        <Typography variant="subtitle1" component="h2" fontWeight={600}>
           {monthLabel}
         </Typography>
+        <Typography variant="h6" fontWeight="600" className="month-summary__amount">
+          {amount}
+        </Typography>
+      </Box>
+      <Box className="month-summary__row">
         {comparisonOptions.length > 0 && (
           <Box className="month-summary__comparison-label">
             <Typography variant="caption" color="text.secondary">
@@ -59,11 +64,6 @@ const MonthSummary = ({ monthLabel, amount, comparison, comparisonMonth, compari
             </IconButton>
           </Box>
         )}
-      </Box>
-      <Box className="month-summary__right" data-sentiment={comparison?.sentiment}>
-        <Typography variant="h6" fontWeight="600">
-          {amount}
-        </Typography>
         {comparison !== null && comparison.percentage !== null && (
           <Box className="month-summary__change">
             <FontAwesomeIcon icon={comparison.direction === 'up' ? faArrowUp : comparison.direction === 'down' ? faArrowDown : faMinus} size="xs"/>

@@ -121,7 +121,7 @@ function DownloadDataDialog({
             <DialogContentText>{t('DOWNLOAD_DATA_MESSAGE')}</DialogContentText>
 
             <Stack className="category-section">
-              <Typography variant="subtitle2" color="text.secondary" className="section-label">
+              <Typography variant="subtitle2" component="h3" color="text.secondary" className="section-label">
                 {t('DATA_TO_INCLUDE')}
               </Typography>
 
@@ -181,7 +181,7 @@ function DownloadDataDialog({
         )}
 
         <Stack className="format-section">
-          <Typography variant="subtitle2" color="text.secondary" className="section-label">
+          <Typography variant="subtitle2" component="h3" color="text.secondary" className="section-label">
             {t('EXPORT_FORMAT')}
           </Typography>
           <RadioGroup

@@ -36,7 +36,7 @@ function GroupsPage() {
   return (
     <Container maxWidth="md" id="groups-page">
       <Box className="page-header">
-        <Typography variant="h5" className="page-title">{t('GROUPS_TITLE')}</Typography>
+        <Typography variant="h5" component="h1" className="page-title">{t('GROUPS_TITLE')}</Typography>
       </Box>
 
       <Box className="groups-actions">

@@ -58,7 +58,7 @@ function BalancesTab({ group, balances, members, onMarkPaid, onOpenLedger, onRec
     <Stack gap={3} className="balances-tab">
       <Stack gap={1}>
         <Box className="section-header">
-          <Typography variant="overline" className="muted">{t('GROUP_SUGGESTED_PAYMENTS')}</Typography>
+          <Typography variant="overline" component="h2" className="muted">{t('GROUP_SUGGESTED_PAYMENTS')}</Typography>
           <FormControlLabel
             control={<Switch checked={group.simplifyDebts} onChange={(event) => onToggleSimplify(event.target.checked)} color="secondary" />}
             label={t('GROUP_SIMPLIFY')}
@@ -137,7 +137,7 @@ function BalancesTab({ group, balances, members, onMarkPaid, onOpenLedger, onRec
       </Stack>
 
       <Stack gap={1}>
-        <Typography variant="overline" className="muted">{t('GROUP_EVERYONE')}</Typography>
+        <Typography variant="overline" component="h2" className="muted">{t('GROUP_EVERYONE')}</Typography>
         <Paper className="everyone-card">
           {balances.members.map((entry) => {
             const member = members.get(entry.memberId);
@@ -163,7 +163,7 @@ function BalancesTab({ group, balances, members, onMarkPaid, onOpenLedger, onRec
       </Stack>
 
       <Stack gap={1}>
-        <Typography variant="overline" className="muted">{t('GROUP_BETWEEN_YOU_AND')}</Typography>
+        <Typography variant="overline" component="h2" className="muted">{t('GROUP_BETWEEN_YOU_AND')}</Typography>
         {balances.withMe.map((pair) => {
           const member = members.get(pair.memberId);
           return (

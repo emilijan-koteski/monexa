@@ -120,6 +120,7 @@ const CategoriesPage = () => {
           </IconButton>
           <Typography
             variant="h5"
+            component="h1"
             color="text.primary"
             fontWeight="600"
             className="page-title"

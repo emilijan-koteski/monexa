@@ -77,6 +77,9 @@ Strict one-directional layering: **handler → service → GORM model**. Do not 
 - **The current day** in a component comes from `useToday`, not from a `new Date()` that is only read once: the installed app stays open for days.
 - **Content-Security-Policy** is set in [frontend/nginx.conf](frontend/nginx.conf) and is not active in `npm run dev`. Loading anything from another origin needs a change there.
 - **Icon-only buttons** need an `aria-label` from the locale files.
+- **Headings** are declared, not implied: a `Typography` variant only sets the size and renders a `<p>`. Give each page one `component="h1"` and its sections `component="h2"`; dialog titles are already `h2`.
+- **Tap targets** are at least 44px on touch devices. The theme does this for MUI controls; for a small custom control use the `touch-area` mixin ([frontend/src/styles/_variables.scss](frontend/src/styles/_variables.scss)), which enlarges the tappable area without changing the look.
+- **Main sections** are listed in `src/config/navigation.ts` and shown as a bottom bar below 600px and as the drawer above. Open them with `openSection` from `useAppNavigation`, so history does not stack.
 - Conventions: one folder per component/page with a co-located `.scss`; forms use `react-hook-form` + `zod`; i18n via `i18next` with `src/locales/{en,mk}.json`; shared enums in `src/enums/`, types in `src/types/`.
 
 ## MCP server architecture

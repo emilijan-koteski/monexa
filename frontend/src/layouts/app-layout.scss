@@ -1,6 +1,14 @@
 @use '../styles/colors' as *;
 @use '../styles/variables' as *;
 
+html {
+  scroll-padding-top: $header-height;
+
+  @include sm-down {
+    scroll-padding-bottom: $bottom-nav-height;
+  }
+}
+
 #app-layout {
   display: flex;
   flex-direction: column;
@@ -17,5 +25,9 @@
     flex: 1;
     padding: 24px;
     overflow-x: auto;
+
+    @include sm-down {
+      padding-bottom: calc(24px + #{$bottom-nav-height});
+    }
   }
 }

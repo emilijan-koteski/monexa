@@ -79,10 +79,10 @@ const LoginPage = () => {
           <Paper className="login-paper">
             <Stack gap={4}>
               <Box className="login-header">
-                <Typography variant="h3" className="app-title">
+                <Typography variant="h3" component="h1" className="app-title">
                   {t('APP_TITLE')}
                 </Typography>
-                <Typography variant="h5" className="login-title">
+                <Typography variant="h5" component="h2" className="login-title">
                   {t('LOGIN')}
                 </Typography>
               </Box>

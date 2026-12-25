@@ -1,0 +1,52 @@
+@use '../styles/colors' as *;
+@use '../styles/variables' as *;
+
+#app-bottom-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1100;
+  border-top: 1px solid $color-border;
+  background: $color-background-darker;
+
+  .MuiBottomNavigation-root {
+    height: $bottom-nav-height;
+    background: transparent;
+  }
+
+  .MuiBottomNavigationAction-root {
+    min-width: 0;
+    max-width: none;
+    padding: 0 4px;
+    gap: 2px;
+    color: $color-text-secondary;
+
+    &.Mui-selected {
+      color: $color-text-primary;
+
+      .nav-icon {
+        background-color: $color-primary-accessible;
+      }
+    }
+  }
+
+  .MuiBottomNavigationAction-label {
+    font-size: 0.75rem;
+
+    &.Mui-selected {
+      font-size: 0.75rem;
+    }
+  }
+
+  .nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 26px;
+    border-radius: 13px;
+    font-size: 1.05rem;
+    transition: background-color $transition-fast;
+  }
+}

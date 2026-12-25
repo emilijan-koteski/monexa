@@ -171,6 +171,7 @@ function HomePage() {
   return (
     <>
       <Container maxWidth='md' id='home-page'>
+        <h1 className='page-title'>{t('HOME')}</h1>
         <DateSelector
           selectedDate={selectedDate}
           onChange={handleDateChange}

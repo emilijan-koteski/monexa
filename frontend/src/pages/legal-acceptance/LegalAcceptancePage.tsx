@@ -156,7 +156,7 @@ const LegalAcceptancePage = () => {
         <Paper className="acceptance-paper">
           <Stack className="acceptance-header">
             <Stack className="header-text">
-              <Typography variant="h4" fontWeight={600} className="header-title">
+              <Typography variant="h4" component="h1" fontWeight={600} className="header-title">
                 {t('LEGAL_DOCUMENTS_REQUIRED_TITLE')}
               </Typography>
               <Typography variant="body2" color="text.secondary">
@@ -177,7 +177,7 @@ const LegalAcceptancePage = () => {
           )}
 
           <Stack className="document-section">
-            <Typography variant="h5" fontWeight={600}>
+            <Typography variant="h5" component="h2" fontWeight={600}>
               {getLocalizedTitle(currentDoc, i18n.language)}
             </Typography>
             <Typography variant="body2" color="text.secondary">

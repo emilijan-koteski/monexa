@@ -131,7 +131,7 @@ function ConnectedAppItem({ grant, disabled, onDisconnect }: ConnectedAppItemPro
 
         <Box className="connection-info">
           <Stack flexDirection="row" gap={1} alignItems="center" flexWrap="wrap">
-            <Typography variant="h6" className="connection-name">
+            <Typography variant="h6" component="h3" className="connection-name">
               {identity.name || t('OAUTH_UNNAMED_APP')}
             </Typography>
             {identity.isVerified ? (
@@ -189,7 +189,7 @@ function AccessTokenItem({ accessToken, disabled, onRevoke }: AccessTokenItemPro
 
         <Box className="connection-info">
           <Stack flexDirection="row" gap={1} alignItems="center" flexWrap="wrap">
-            <Typography variant="h6" className="connection-name">
+            <Typography variant="h6" component="h3" className="connection-name">
               {accessToken.name}
             </Typography>
             <Chip size="small" label={t(getPermissionLabelKey(accessToken.scopes))} className="permission-chip" />
@@ -287,7 +287,7 @@ const ConnectedAppsPage = () => {
           <IconButton color="primary" onClick={handleBack} className="back-button" aria-label={t('BACK')}>
             <FontAwesomeIcon icon={faArrowLeft} />
           </IconButton>
-          <Typography variant="h5" color="text.primary" fontWeight="600" className="page-title">
+          <Typography variant="h5" component="h1" color="text.primary" fontWeight="600" className="page-title">
             {t('CONNECTED_APPS')}
           </Typography>
         </Box>

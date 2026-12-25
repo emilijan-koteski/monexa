@@ -95,6 +95,10 @@
           display: flex;
           gap: 0.25rem;
 
+          @include touch {
+            gap: 1rem;
+          }
+
           .save-button {
             color: $color-success;
             padding: 0.5rem;

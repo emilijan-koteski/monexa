@@ -3,6 +3,8 @@
 
 #user-avatar {
   .avatar-container {
+    @include touch-area;
+
     display: flex;
     align-items: center;
     gap: 0.5rem;

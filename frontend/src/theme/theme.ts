@@ -71,6 +71,32 @@ const insetFocusRing = {
   outlineOffset: '-2px',
 };
 
+const TOUCH_TARGET = 44;
+
+const onTouch = <Styles extends object>(styles: Styles) => ({ '@media (pointer: coarse)': styles });
+
+const expandedTouchArea = {
+  position: 'absolute' as const,
+  content: '""',
+  inset: `min(0px, calc(50% - ${TOUCH_TARGET / 2}px))`,
+};
+
+const CALENDAR_WEEKS = 6;
+const CALENDAR_CELL = 40;
+
+const calendarCellOnTouch = onTouch({ width: CALENDAR_CELL, height: CALENDAR_CELL });
+
+const plainText = {
+  h1: 'p',
+  h2: 'p',
+  h3: 'p',
+  h4: 'p',
+  h5: 'p',
+  h6: 'p',
+  subtitle1: 'p',
+  subtitle2: 'p',
+};
+
 const containedFill = (color: 'primary' | 'error', background: string, hover: string) => ({
   props: { variant: 'contained' as const, color },
   style: {
@@ -152,11 +178,43 @@ const theme = createTheme({
         },
       },
     },
-    MuiToggleButton: {
+    MuiBottomNavigationAction: {
       styleOverrides: {
         root: {
           '&.Mui-focusVisible': insetFocusRing,
         },
+      },
+    },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: {
+          '&.Mui-focusVisible': insetFocusRing,
+          '&::after': onTouch(expandedTouchArea),
+        },
+      },
+    },
+    MuiFormControlLabel: {
+      styleOverrides: {
+        root: onTouch({ minHeight: TOUCH_TARGET }),
+      },
+    },
+    MuiCheckbox: {
+      styleOverrides: {
+        root: onTouch({ padding: 10 }),
+      },
+    },
+    MuiRadio: {
+      styleOverrides: {
+        root: onTouch({ padding: 10 }),
+      },
+    },
+    MuiSwitch: {
+      styleOverrides: {
+        sizeMedium: onTouch({
+          height: TOUCH_TARGET,
+          padding: '15px 12px',
+          '& .MuiSwitch-switchBase': { padding: '12px 9px' },
+        }),
       },
     },
     MuiLink: {
@@ -170,6 +228,9 @@ const theme = createTheme({
       },
     },
     MuiTypography: {
+      defaultProps: {
+        variantMapping: plainText,
+      },
       styleOverrides: {
         root: {
           variants: [
@@ -182,6 +243,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           '&.Mui-focusVisible': insetFocusRing,
+          '&.MuiChip-clickable::after': onTouch(expandedTouchArea),
           variants: [chipFill('primary'), chipFill('secondary'), chipFill('error')],
         },
       },
@@ -274,6 +336,7 @@ const theme = createTheme({
           backgroundColor: alpha('#ffffff', 0.05),
           borderRadius: borderRadius.md,
           color: palette.text.primary,
+          ...onTouch({ minHeight: TOUCH_TARGET }),
           '& .MuiOutlinedInput-notchedOutline': {
             borderColor: borders.hover,
           },
@@ -304,6 +367,12 @@ const theme = createTheme({
           '&.Mui-error': {
             color: accents.errorText,
           },
+          variants: [
+            {
+              props: { variant: 'outlined', size: 'small', shrink: false },
+              style: onTouch({ transform: 'translate(14px, 11px) scale(1)' }),
+            },
+          ],
         },
       },
     },
@@ -374,6 +443,7 @@ const theme = createTheme({
     MuiButton: {
       styleOverrides: {
         root: {
+          ...onTouch({ minHeight: TOUCH_TARGET }),
           variants: [
             containedFill('primary', fills.primary, fills.primaryHover),
             containedFill('error', fills.error, fills.errorHover),
@@ -435,6 +505,7 @@ const theme = createTheme({
         root: {
           borderRadius: borderRadius.sm,
           transition: transitions.fast,
+          '&::after': onTouch(expandedTouchArea),
         },
         colorPrimary: {
           color: palette.primary.main,
@@ -491,6 +562,10 @@ const theme = createTheme({
         root: {
           backgroundColor: alpha('#ffffff', 0.05),
           borderRadius: borderRadius.md,
+          ...onTouch({
+            minHeight: TOUCH_TARGET,
+            '& .clearButton': { marginRight: 8 },
+          }),
           '& .MuiPickersOutlinedInput-notchedOutline': {
             borderColor: borders.hover,
           },
@@ -533,6 +608,7 @@ const theme = createTheme({
         root: {
           color: palette.text.primary,
         },
+        labelContainer: onTouch({ minHeight: TOUCH_TARGET }),
         label: {
           color: palette.text.primary,
         },
@@ -548,6 +624,7 @@ const theme = createTheme({
       styleOverrides: {
         button: {
           color: palette.text.secondary,
+          ...onTouch({ minWidth: TOUCH_TARGET, minHeight: TOUCH_TARGET }),
           '&:hover': {
             backgroundColor: alpha(palette.primary.main, 0.1),
           },
@@ -558,13 +635,18 @@ const theme = createTheme({
       styleOverrides: {
         weekDayLabel: {
           color: palette.text.secondary,
+          ...calendarCellOnTouch,
         },
+        weekContainer: onTouch({ margin: `${TOUCH_TARGET - CALENDAR_CELL}px 0` }),
+        slideTransition: onTouch({ minHeight: CALENDAR_WEEKS * TOUCH_TARGET }),
       },
     },
     MuiPickersDay: {
       styleOverrides: {
         root: {
           color: palette.text.primary,
+          ...calendarCellOnTouch,
+          '&::after': onTouch(expandedTouchArea),
           '&:hover': {
             backgroundColor: alpha(palette.primary.main, 0.1),
           },

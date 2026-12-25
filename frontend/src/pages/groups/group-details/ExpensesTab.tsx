@@ -60,7 +60,7 @@ function ExpensesTab({ group, expenses, members, filter, onFilterChange, onOpen 
       ) : (
         Array.from(days.entries()).map(([day, items]) => (
           <Stack key={day} gap={1}>
-            <Typography variant="overline" className="day-label">{format(fromApiDay(day), 'EEE, d MMM', { locale })}</Typography>
+            <Typography variant="overline" component="h2" className="day-label">{format(fromApiDay(day), 'EEE, d MMM', { locale })}</Typography>
             {items.map((expense) => (
               <GroupExpenseItem key={expense.id} expense={expense} members={members} meId={meId} baseCurrency={group.baseCurrency} onOpen={onOpen} />
             ))}

@@ -5,15 +5,20 @@ import './app-drawer.scss';
 
 interface AppDrawerProps {
   isExpanded: boolean;
-  isMobile: boolean;
-  drawerWidth: number;
-  open: boolean;
-  onClose: () => void;
+  width: number;
 }
 
-const AppDrawer = ({ isExpanded, isMobile, drawerWidth, open, onClose }: AppDrawerProps) => {
-
-  const drawerContent = (
+const AppDrawer = ({ isExpanded, width }: AppDrawerProps) => (
+  <Drawer
+    id='app-drawer'
+    variant='permanent'
+    slotProps={{
+      paper: {
+        className: 'drawer-paper',
+        style: { width },
+      },
+    }}
+  >
     <Box className='drawer-content'>
       <List>
         {navigationItems.map((item) => (
@@ -21,25 +26,7 @@ const AppDrawer = ({ isExpanded, isMobile, drawerWidth, open, onClose }: AppDraw
         ))}
       </List>
     </Box>
-  );
-
-  return  (
-    <Drawer
-      id='app-drawer'
-      variant={isMobile ? 'temporary' : 'permanent'}
-      open={isMobile ? open : true}
-      keepMounted={isMobile}
-      onClose={isMobile ? onClose : undefined}
-      slotProps={{
-        paper: {
-          className: 'drawer-paper',
-          style: { width: drawerWidth },
-        },
-      }}
-    >
-      {drawerContent}
-    </Drawer>
-  )
-};
+  </Drawer>
+);
 
 export default AppDrawer;

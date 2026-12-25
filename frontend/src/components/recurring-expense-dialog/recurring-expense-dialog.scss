@@ -35,6 +35,8 @@
       padding-top: 0.5rem;
 
       .quick-create-link {
+        @include touch-area;
+
         display: inline-flex;
         align-items: center;
         align-self: flex-start;

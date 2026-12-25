@@ -81,7 +81,7 @@ function TrendMonthlyBreakdown({ monthlyDetails, selectedMonth, comparisonMonth,
 
           return (
             <Box key={group.month} className="month-group">
-              <Typography variant="overline" className="month-header" fontWeight={600} color="text.secondary" letterSpacing="0.1em">
+              <Typography variant="overline" component="h2" className="month-header" fontWeight={600} color="text.secondary" letterSpacing="0.1em">
                 {monthName}
               </Typography>
               <Box className={`detail-items-container${group.month === selectedMonth ? ' selected' : ''}`}>

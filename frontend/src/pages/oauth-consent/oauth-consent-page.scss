@@ -126,6 +126,8 @@
     overflow-wrap: anywhere;
 
     button {
+      @include touch-area;
+
       vertical-align: baseline;
       color: $color-text-link;
     }

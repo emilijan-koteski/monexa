@@ -88,7 +88,7 @@ const ResetPasswordPage = () => {
             <Paper className="reset-password-paper">
               <Stack gap={4}>
                 <Box className="reset-password-header">
-                  <Typography variant="h3" className="app-title">
+                  <Typography variant="h3" component="h1" className="app-title">
                     {t('APP_TITLE')}
                   </Typography>
                 </Box>
@@ -129,10 +129,10 @@ const ResetPasswordPage = () => {
           <Paper className="reset-password-paper">
             <Stack gap={4}>
               <Box className="reset-password-header">
-                <Typography variant="h3" className="app-title">
+                <Typography variant="h3" component="h1" className="app-title">
                   {t('APP_TITLE')}
                 </Typography>
-                <Typography variant="h5" className="reset-password-title">
+                <Typography variant="h5" component="h2" className="reset-password-title">
                   {t('RESET_PASSWORD_TITLE')}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" textAlign="center">

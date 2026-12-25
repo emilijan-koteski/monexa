@@ -3,38 +3,31 @@
 
 #month-summary {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.25rem;
   padding: 1rem 1.25rem;
   background-color: $color-background-lighter;
   border-radius: $border-radius-md;
   border: 1px solid $color-border;
-  gap: 1rem;
 
-  .month-summary__left {
+  .month-summary__row {
     display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    min-width: 0;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
   }
 
-  .month-summary__right {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.25rem;
+  .month-summary__amount,
+  .month-summary__change {
     flex-shrink: 0;
+  }
 
-    &[data-sentiment='good'] {
-      color: $color-success;
-    }
-
-    &[data-sentiment='bad'] {
-      color: $color-text-error;
-    }
-
-    &[data-sentiment='neutral'] {
-      color: $color-text-secondary;
+  @each $sentiment, $color in ('good': $color-success, 'bad': $color-text-error, 'neutral': $color-text-secondary) {
+    &[data-sentiment='#{$sentiment}'] {
+      .month-summary__amount,
+      .month-summary__change {
+        color: $color;
+      }
     }
   }
 
@@ -42,13 +35,25 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    flex-wrap: wrap;
   }
 
   .month-summary__comparison-select {
     .MuiInput-underline:before,
     .MuiInput-underline:after {
       display: none;
+    }
+
+    @include touch {
+      &::before,
+      &::after {
+        bottom: 10px;
+      }
+
+      .MuiSelect-select {
+        display: flex;
+        align-items: center;
+        min-height: $touch-target;
+      }
     }
 
     .MuiSelect-select {
@@ -75,6 +80,11 @@
     color: $color-text-secondary;
     opacity: 0.6;
     transition: all $transition-normal;
+
+    @include touch {
+      min-width: $touch-target;
+      min-height: $touch-target;
+    }
 
     &:hover {
       opacity: 1;

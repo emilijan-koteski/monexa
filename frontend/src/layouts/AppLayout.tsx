@@ -1,6 +1,8 @@
 import { Box, useMediaQuery, useTheme } from '@mui/material';
 import { Outlet } from 'react-router';
 import { useDrawerState } from '../hooks/useDrawerState';
+import { useScrollReset } from '../navigation/useScrollReset';
+import AppBottomNav from './AppBottomNav';
 import AppHeader from './AppHeader';
 import AppDrawer from './AppDrawer';
 import './app-layout.scss';
@@ -14,20 +16,15 @@ const AppLayout = () => {
   const { isExpanded, toggleDrawer } = useDrawerState();
 
   const drawerWidth = isExpanded ? DRAWER_WIDTH_EXPANDED : DRAWER_WIDTH_COLLAPSED;
-  const showDrawer = !isMobile || isExpanded;
+
+  useScrollReset();
 
   return (
     <Box id="app-layout">
-      <AppHeader onMenuClick={toggleDrawer} />
+      <AppHeader onMenuClick={isMobile ? undefined : toggleDrawer} />
 
       <Box className="layout-body">
-        <AppDrawer
-          isExpanded={isExpanded}
-          isMobile={isMobile}
-          drawerWidth={drawerWidth}
-          open={showDrawer}
-          onClose={() => toggleDrawer()}
-        />
+        {!isMobile && <AppDrawer isExpanded={isExpanded} width={drawerWidth} />}
 
         <Box
           component="main"
@@ -40,6 +37,8 @@ const AppLayout = () => {
           <Outlet />
         </Box>
       </Box>
+
+      {isMobile && <AppBottomNav />}
     </Box>
   );
 };

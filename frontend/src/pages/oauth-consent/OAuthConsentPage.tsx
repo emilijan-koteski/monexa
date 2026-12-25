@@ -187,13 +187,13 @@ const ConsentRequest = ({ authorization }: ConsentRequestProps) => {
         <Typography variant="body2" color="text.secondary">
           {t('OAUTH_REDIRECT_NOTICE')}
         </Typography>
-        <Typography variant="h6" component="p" className="redirect-host">
+        <Typography variant="h6" className="redirect-host">
           {redirectDestination}
         </Typography>
       </Box>
 
       <Box>
-        <Typography variant="subtitle1" fontWeight={600} className="permissions-title">
+        <Typography variant="subtitle1" component="h3" fontWeight={600} className="permissions-title">
           {t('OAUTH_PERMISSIONS_TITLE')}
         </Typography>
         <Stack component="ul" className="permission-list" gap={1}>

@@ -155,7 +155,7 @@ function TokenReveal({ token }: TokenRevealProps) {
       </Box>
 
       <Box className="snippets">
-        <Typography variant="subtitle2" color="text.secondary">
+        <Typography variant="subtitle2" component="h3" color="text.secondary">
           {t('ACCESS_TOKEN_SETUP_TITLE')}
         </Typography>
         <Tabs

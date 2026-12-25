@@ -81,7 +81,8 @@
     display: flex;
     gap: 8px;
     overflow-x: auto;
-    padding-bottom: 4px;
+    margin-top: -2px;
+    padding: 2px 0 4px;
 
     .category-chip {
       flex-shrink: 0;

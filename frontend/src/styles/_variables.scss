@@ -10,8 +10,13 @@ $transition-fast: 0.15s ease;
 $transition-normal: 0.3s ease;
 $transition-slow: 0.5s ease;
 
-// Header
+// Layout
 $header-height: 64px;
+$bottom-nav-height: 56px;
+$fab-clearance: 6rem;
+
+// Touch
+$touch-target: 44px;
 
 // Border Radius
 $border-radius-xs: 4px;
@@ -73,6 +78,34 @@ $border-radius-xl: 20px;
   @media (max-width: #{$breakpoint-xl - 1px}) {
     @content;
   }
+}
+
+@mixin touch {
+  @media (pointer: coarse) {
+    @content;
+  }
+}
+
+@mixin touch-area {
+  position: relative;
+
+  @include touch {
+    &::after {
+      content: '';
+      position: absolute;
+      inset: min(0px, calc(50% - #{$touch-target * 0.5}));
+    }
+  }
+}
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @mixin gradient-button($gradient, $gradient-hover, $shadow, $shadow-hover, $gradient-disabled) {

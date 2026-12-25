@@ -66,7 +66,7 @@ function StatsTab({ group, members }: StatsTabProps) {
       )}
 
       <Stack gap={1}>
-        <Typography variant="overline" className="muted">{t('GROUP_STATS_BY_CATEGORY')}</Typography>
+        <Typography variant="overline" component="h2" className="muted">{t('GROUP_STATS_BY_CATEGORY')}</Typography>
         <Paper className="stat-card">
           {stats.byCategory.map((item) => {
             const meta = CATEGORY_META[item.category];
@@ -92,7 +92,7 @@ function StatsTab({ group, members }: StatsTabProps) {
 
       <Stack gap={1}>
         <Box className="section-header">
-          <Typography variant="overline" className="muted">{t('GROUP_STATS_PAID_VS_SHARE')}</Typography>
+          <Typography variant="overline" component="h2" className="muted">{t('GROUP_STATS_PAID_VS_SHARE')}</Typography>
           <Box className="legend">
             <span className="legend-dot paid" />{t('GROUP_STATS_PAID')}
             <span className="legend-dot share" />{t('GROUP_STATS_SHARE')}
@@ -123,7 +123,7 @@ function StatsTab({ group, members }: StatsTabProps) {
 
       {stats.byPeriod.length > 0 && (
         <Stack gap={1}>
-          <Typography variant="overline" className="muted">
+          <Typography variant="overline" component="h2" className="muted">
             {stats.granularity === 'MONTH' ? t('GROUP_STATS_PER_MONTH') : t('GROUP_STATS_PER_DAY')}
           </Typography>
           <Paper className="period-chart" role="img" aria-label={t('GROUP_STATS_PER_DAY')}>

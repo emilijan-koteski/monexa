@@ -19,6 +19,8 @@
     padding: 1.25rem;
 
     .report-card-header {
+      @include touch-area;
+
       display: flex;
       align-items: center;
       justify-content: space-between;

@@ -156,7 +156,7 @@ const CategoryPieChart = ({ categories, currency, isLoading }: CategoryPieChartP
   return (
     <Box id="category-pie-chart">
       <Box className="chart-header">
-        <Typography variant="overline" color="text.secondary" className="section-title">
+        <Typography variant="overline" component="h2" color="text.secondary" className="section-title">
           {t('CATEGORY_BREAKDOWN')}
         </Typography>
         <ToggleButtonGroup

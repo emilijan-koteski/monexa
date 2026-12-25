@@ -186,7 +186,7 @@ const CategoryDetailsPage = () => {
           <IconButton color="primary" onClick={handleBack} className="back-button" aria-label={t('BACK')}>
             <FontAwesomeIcon icon={faArrowLeft} />
           </IconButton>
-          <Typography variant="h5" color="text.primary" fontWeight="600" className="page-title">
+          <Typography variant="h5" component="h1" color="text.primary" fontWeight="600" className="page-title">
             {category?.name || t('CATEGORY_DETAILS')}
           </Typography>
         </Box>
@@ -231,7 +231,7 @@ const CategoryDetailsPage = () => {
               <Stack gap={2}>
                 {groupedRecords.map(group => (
                   <Box key={group.date} className="date-group">
-                    <Typography variant="overline" className="date-header">
+                    <Typography variant="overline" component="h2" className="date-header">
                       {group.formattedDate}
                     </Typography>
                     <Stack gap={1.5}>
