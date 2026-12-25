@@ -1,5 +1,5 @@
 import theme from './theme/theme.ts';
-import { CssBaseline, ThemeProvider } from '@mui/material';
+import { CssBaseline, StyledEngineProvider, ThemeProvider } from '@mui/material';
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import AppRoutes from './routes/routes.tsx';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -26,26 +26,28 @@ function App() {
   const adapterLocale = currentLanguage === Language.MK ? mk : enGB;
 
   return (
-    <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={adapterLocale}>
-      <QueryClientProvider client={queryClient}>
-        <ThemeProvider theme={theme}>
-          <CssBaseline/>
-          <AppRoutes/>
-          <ToastContainer
-            position="top-right"
-            autoClose={3000}
-            hideProgressBar={false}
-            newestOnTop={false}
-            closeOnClick
-            rtl={false}
-            pauseOnFocusLoss
-            draggable
-            pauseOnHover
-            theme={theme.palette.mode}
-          />
-        </ThemeProvider>
-      </QueryClientProvider>
-    </LocalizationProvider>
+    <StyledEngineProvider injectFirst>
+      <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={adapterLocale}>
+        <QueryClientProvider client={queryClient}>
+          <ThemeProvider theme={theme}>
+            <CssBaseline/>
+            <AppRoutes/>
+            <ToastContainer
+              position="top-right"
+              autoClose={3000}
+              hideProgressBar={false}
+              newestOnTop={false}
+              closeOnClick
+              rtl={false}
+              pauseOnFocusLoss
+              draggable
+              pauseOnHover
+              theme={theme.palette.mode}
+            />
+          </ThemeProvider>
+        </QueryClientProvider>
+      </LocalizationProvider>
+    </StyledEngineProvider>
   );
 }
 

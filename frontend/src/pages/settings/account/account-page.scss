@@ -102,11 +102,11 @@
 
           &.danger {
             .MuiListItemText-primary {
-              color: $color-error;
+              color: $color-text-error;
             }
 
             .MuiListItemText-secondary {
-              color: $color-error-alpha-50;
+              color: $color-text-error;
             }
           }
         }

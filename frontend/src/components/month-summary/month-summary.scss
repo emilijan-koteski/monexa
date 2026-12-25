@@ -30,7 +30,7 @@
     }
 
     &[data-sentiment='bad'] {
-      color: $color-error;
+      color: $color-text-error;
     }
 
     &[data-sentiment='neutral'] {
@@ -53,8 +53,14 @@
 
     .MuiSelect-select {
       font-size: 0.75rem;
-      color: $color-primary;
+      color: $color-primary-light;
       padding: 0 1.25rem 0 0;
+
+      &:focus-visible {
+        border-radius: $border-radius-xs;
+        outline: 2px solid $color-secondary-light;
+        outline-offset: 2px;
+      }
     }
 
     .MuiSvgIcon-root {

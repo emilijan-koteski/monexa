@@ -116,10 +116,6 @@
     }
   }
 
-  .accessible-primary {
-    background-color: $color-primary-accessible;
-  }
-
   .group-tabs {
     border-bottom: 1px solid $color-border;
 
@@ -130,6 +126,7 @@
       text-transform: none;
       font-size: 0.95rem;
       color: $color-text-muted;
+      opacity: 1;
 
       &.Mui-selected {
         color: $color-text-primary;
@@ -436,7 +433,6 @@
     right: 24px;
     width: 60px;
     height: 60px;
-    background-color: $color-primary-accessible;
     box-shadow: 0 10px 24px $shadow-dark;
     z-index: 10;
 

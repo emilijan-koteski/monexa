@@ -43,7 +43,7 @@ function GroupsPage() {
         <Button variant="outlined" onClick={() => setJoinOpen(true)} startIcon={<FontAwesomeIcon icon={faLink} />}>
           {t('GROUP_JOIN_WITH_CODE')}
         </Button>
-        <Button variant="contained" onClick={() => setCreateOpen(true)} startIcon={<FontAwesomeIcon icon={faPlus} />} className="accessible-primary">
+        <Button variant="contained" onClick={() => setCreateOpen(true)} startIcon={<FontAwesomeIcon icon={faPlus} />}>
           {t('GROUP_NEW')}
         </Button>
       </Box>
@@ -86,7 +86,7 @@ function GroupsPage() {
           message={t('GROUPS_EMPTY_MESSAGE')}
           actions={(
             <>
-              <Button variant="contained" onClick={() => setCreateOpen(true)} className="accessible-primary">{t('GROUP_NEW')}</Button>
+              <Button variant="contained" onClick={() => setCreateOpen(true)}>{t('GROUP_NEW')}</Button>
               <Button variant="outlined" onClick={() => setJoinOpen(true)}>{t('GROUP_JOIN_WITH_CODE')}</Button>
             </>
           )}

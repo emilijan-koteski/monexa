@@ -343,7 +343,7 @@ function GroupDetailsPage() {
             />
           )}
           <Box className="hero-actions">
-            <Button variant="contained" onClick={() => setParams({ tab: 'balances' })} className="accessible-primary">{t('GROUP_SETTLE_UP')}</Button>
+            <Button variant="contained" onClick={() => setParams({ tab: 'balances' })}>{t('GROUP_SETTLE_UP')}</Button>
             <Button variant="outlined" onClick={() => setSyncOpen(true)} startIcon={<FontAwesomeIcon icon={faSliders} />}>
               {group.me.syncEnabled ? t('GROUP_MY_RECORDS_ON') : t('GROUP_MY_RECORDS_OFF')}
             </Button>

@@ -3,6 +3,13 @@
 
 .trend-bar-chart {
   width: 100%;
+  border-radius: $border-radius-xs;
+
+  &:focus-visible {
+    outline: 2px solid $color-secondary-light;
+    outline-offset: 4px;
+  }
+
   canvas {
     width: 100%;
   }

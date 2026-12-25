@@ -533,7 +533,7 @@ function GroupExpenseDialog({ open, onClose, group, expenses, expense, fillAmoun
         {summary && <Typography className="expense-summary">{summary}</Typography>}
         <Box className="expense-buttons">
           <Button onClick={onClose} disabled={isSaving} className="cancel-button">{t('CANCEL')}</Button>
-          <Button variant="contained" onClick={save} disabled={isSaving} className="submit-button">
+          <Button variant="contained" onClick={save} disabled={isSaving}>
             {isSaving ? <CircularProgress size={24} /> : t('GROUP_SAVE_EXPENSE')}
           </Button>
         </Box>

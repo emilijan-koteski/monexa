@@ -702,6 +702,8 @@
   "LOAD_ERROR": "We couldn't load this. Check your connection and try again.",
   "TRY_AGAIN": "Try again",
   "OPEN_MENU": "Open menu",
+  "ACCOUNT_MENU": "Account menu for {{name}}",
+  "MONTH": "Month",
   "BACK": "Back",
   "EDIT_ITEM": "Edit {{name}}",
   "DELETE_ITEM": "Delete {{name}}",

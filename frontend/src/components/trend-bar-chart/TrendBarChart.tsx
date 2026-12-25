@@ -1,5 +1,5 @@
 import './trend-bar-chart.scss';
-import { useMemo } from 'react';
+import { useMemo, type KeyboardEvent } from 'react';
 import { Box, Typography, useTheme } from '@mui/material';
 import type { ChartEvent, ActiveElement, TooltipItem } from 'chart.js';
 import { BarElement, CategoryScale, Chart as ChartJS, LinearScale, Tooltip } from 'chart.js';
@@ -23,6 +23,25 @@ interface TrendBarChartProps {
   comparisonMonth?: number | null;
   onMonthClick?: (month: number) => void;
 }
+
+const MONTHS_IN_YEAR = 12;
+
+const monthForKey = (key: string, month: number): number | undefined => {
+  switch (key) {
+    case 'ArrowRight':
+    case 'ArrowUp':
+      return Math.min(month + 1, MONTHS_IN_YEAR);
+    case 'ArrowLeft':
+    case 'ArrowDown':
+      return Math.max(month - 1, 1);
+    case 'Home':
+      return 1;
+    case 'End':
+      return MONTHS_IN_YEAR;
+    default:
+      return undefined;
+  }
+};
 
 const TrendBarChart = ({ data, color, currency, height = 200, isLoading, selectedMonth, comparisonMonth, onMonthClick }: TrendBarChartProps) => {
   const { t, i18n } = useTranslation();
@@ -148,8 +167,30 @@ const TrendBarChart = ({ data, color, currency, height = 200, isLoading, selecte
     );
   }
 
+  const activeMonth = selectedMonth ?? 1;
+  const activeAmount = data.find(d => d.month === activeMonth)?.amount ?? 0;
+  const activeMonthName = format(new Date(2024, activeMonth - 1, 1), 'LLLL', { locale: dateFnsLocale });
+
+  const handleMonthKey = (event: KeyboardEvent) => {
+    const month = monthForKey(event.key, activeMonth);
+    if (month === undefined) return;
+    event.preventDefault();
+    if (month !== activeMonth) onMonthClick?.(month);
+  };
+
+  const monthSliderProps = onMonthClick && {
+    role: 'slider',
+    tabIndex: 0,
+    'aria-label': t('MONTH'),
+    'aria-valuemin': 1,
+    'aria-valuemax': MONTHS_IN_YEAR,
+    'aria-valuenow': activeMonth,
+    'aria-valuetext': `${activeMonthName}, ${formatCurrencyAmount(activeAmount, currency)}`,
+    onKeyDown: handleMonthKey,
+  };
+
   return (
-    <Box className="trend-bar-chart" style={{ height }}>
+    <Box className="trend-bar-chart" style={{ height }} {...monthSliderProps}>
       <Bar data={chartData} options={chartOptions}/>
     </Box>
   );

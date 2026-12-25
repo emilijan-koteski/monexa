@@ -127,7 +127,7 @@
 
     button {
       vertical-align: baseline;
-      color: $color-secondary;
+      color: $color-text-link;
     }
   }
 
@@ -151,8 +151,8 @@
       flex: 1;
 
       @include gradient-button(
-        $gradient-primary,
-        $gradient-primary-hover,
+        $gradient-button,
+        $gradient-button-hover,
         $shadow-primary,
         $shadow-primary-hover,
         $gradient-disabled

@@ -23,7 +23,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      cursor: pointer;
+      border-radius: $border-radius-xs;
 
       .report-title {
         flex: 1;

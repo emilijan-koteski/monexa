@@ -44,9 +44,47 @@ const palette = {
   },
   text: {
     primary: '#ffffff',
-    secondary: '#777ab6',
+    secondary: '#a8abdc',
   },
 };
+
+const fills = {
+  primary: '#d0275f',
+  primaryHover: '#b81f52',
+  secondary: '#5558ff',
+  error: '#cf1f1b',
+  errorHover: '#b01a17',
+};
+
+const accents = {
+  link: '#999bff',
+  errorText: '#ff6b67',
+};
+
+const focusRing = {
+  outline: `2px solid ${accents.link}`,
+  outlineOffset: '2px',
+};
+
+const insetFocusRing = {
+  outline: `2px solid ${palette.text.primary}`,
+  outlineOffset: '-2px',
+};
+
+const containedFill = (color: 'primary' | 'error', background: string, hover: string) => ({
+  props: { variant: 'contained' as const, color },
+  style: {
+    backgroundColor: background,
+    '@media (hover: hover)': {
+      '&:hover': { backgroundColor: hover },
+    },
+  },
+});
+
+const chipFill = (color: 'primary' | 'secondary' | 'error') => ({
+  props: { variant: 'filled' as const, color },
+  style: { backgroundColor: fills[color] },
+});
 
 const borderRadius = {
   sm: '8px',
@@ -82,6 +120,87 @@ const theme = createTheme({
       styleOverrides: {
         body: {
           backgroundColor: palette.background.default,
+        },
+        'a:focus-visible': focusRing,
+      },
+    },
+    MuiButtonBase: {
+      styleOverrides: {
+        root: {
+          '&.Mui-focusVisible': focusRing,
+        },
+      },
+    },
+    MuiListItemButton: {
+      styleOverrides: {
+        root: {
+          '&.Mui-focusVisible': insetFocusRing,
+        },
+      },
+    },
+    MuiCardActionArea: {
+      styleOverrides: {
+        root: {
+          '&.Mui-focusVisible': insetFocusRing,
+        },
+      },
+    },
+    MuiTab: {
+      styleOverrides: {
+        root: {
+          '&.Mui-focusVisible': insetFocusRing,
+        },
+      },
+    },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: {
+          '&.Mui-focusVisible': insetFocusRing,
+        },
+      },
+    },
+    MuiLink: {
+      defaultProps: {
+        color: accents.link,
+      },
+      styleOverrides: {
+        root: {
+          '&.Mui-focusVisible': focusRing,
+        },
+      },
+    },
+    MuiTypography: {
+      styleOverrides: {
+        root: {
+          variants: [
+            { props: { color: 'error' }, style: { color: accents.errorText } },
+          ],
+        },
+      },
+    },
+    MuiChip: {
+      styleOverrides: {
+        root: {
+          '&.Mui-focusVisible': insetFocusRing,
+          variants: [chipFill('primary'), chipFill('secondary'), chipFill('error')],
+        },
+      },
+    },
+    MuiStepIcon: {
+      styleOverrides: {
+        root: {
+          '&.Mui-active, &.Mui-completed': {
+            color: fills.primary,
+          },
+        },
+      },
+    },
+    MuiFab: {
+      styleOverrides: {
+        root: {
+          variants: [
+            { props: { color: 'primary' }, style: { backgroundColor: fills.primary } },
+          ],
         },
       },
     },
@@ -180,10 +299,10 @@ const theme = createTheme({
         root: {
           color: palette.text.secondary,
           '&.Mui-focused': {
-            color: palette.secondary.main,
+            color: accents.link,
           },
           '&.Mui-error': {
-            color: palette.error.main,
+            color: accents.errorText,
           },
         },
       },
@@ -200,6 +319,9 @@ const theme = createTheme({
         root: {
           marginLeft: '4px',
           marginTop: '6px',
+          '&.Mui-error': {
+            color: accents.errorText,
+          },
         },
       },
     },
@@ -236,6 +358,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           color: palette.text.primary,
+          '&.Mui-focusVisible': insetFocusRing,
           '&:hover': {
             backgroundColor: alpha(palette.primary.main, 0.1),
           },
@@ -250,6 +373,12 @@ const theme = createTheme({
     },
     MuiButton: {
       styleOverrides: {
+        root: {
+          variants: [
+            containedFill('primary', fills.primary, fills.primaryHover),
+            containedFill('error', fills.error, fills.errorHover),
+          ],
+        },
         text: {
           color: palette.text.secondary,
           textTransform: 'none',
@@ -440,7 +569,7 @@ const theme = createTheme({
             backgroundColor: alpha(palette.primary.main, 0.1),
           },
           '&.Mui-selected': {
-            backgroundColor: palette.primary.main,
+            backgroundColor: fills.primary,
             color: palette.primary.contrastText,
             '&:hover': {
               backgroundColor: palette.primary.dark,
@@ -460,7 +589,7 @@ const theme = createTheme({
             backgroundColor: alpha(palette.primary.main, 0.1),
           },
           '&.Mui-selected': {
-            backgroundColor: palette.primary.main,
+            backgroundColor: fills.primary,
             color: palette.primary.contrastText,
           },
         },
@@ -474,7 +603,7 @@ const theme = createTheme({
             backgroundColor: alpha(palette.primary.main, 0.1),
           },
           '&.Mui-selected': {
-            backgroundColor: palette.primary.main,
+            backgroundColor: fills.primary,
             color: palette.primary.contrastText,
           },
         },
