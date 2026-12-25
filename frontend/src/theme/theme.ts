@@ -72,15 +72,32 @@ const insetFocusRing = {
 };
 
 const PHONE = '@media (max-width: 599px)';
-const PHONE_ROOT_SIZE = '81.25%';
+const BROWSER_ROOT_PX = 16;
+const PHONE_ROOT_PX = 13;
+const phoneRem = (px: number) => `${px / PHONE_ROOT_PX}rem`;
 
+const IPHONE = '@supports (-webkit-touch-callout: none)';
 const IPHONE_FOCUS_ZOOM_LIMIT = '16px';
-const fieldText = { fontSize: `max(1rem, ${IPHONE_FOCUS_ZOOM_LIMIT})` };
 
-const PHONE_CARD_PADDING = '12px 14px';
-const PHONE_FIELD_PADDING = 12.5;
+const PHONE_CARD_PADDING = '10px 12px';
+const PHONE_BUTTON_HEIGHT = 36;
+const PHONE_ACTION_ICON = 14;
+const PHONE_TRAILING_ICON = 11;
+const PHONE_TAG_HEIGHT = 20;
+
+const PHONE_FIELD_TEXT = phoneRem(14);
+const PHONE_FIELD_LINE = phoneRem(20);
+const PHONE_FIELD_PADDING = 12;
+const PHONE_FIELD_ICON = phoneRem(16);
 const AUTOCOMPLETE_INPUT_PADDING = 7.5;
+const phoneFieldText = { [PHONE]: { fontSize: PHONE_FIELD_TEXT, lineHeight: PHONE_FIELD_LINE } };
 const phoneFieldPadding = { [PHONE]: { paddingTop: PHONE_FIELD_PADDING, paddingBottom: PHONE_FIELD_PADDING } };
+const typedTextWithoutZoom = {
+  [IPHONE]: {
+    fontSize: `max(1em, ${IPHONE_FOCUS_ZOOM_LIMIT})`,
+    '&::placeholder': { [PHONE]: { fontSize: PHONE_FIELD_TEXT } },
+  },
+};
 
 const TOUCH_TARGET = 44;
 const GROUPED_BORDER_OVERLAP = 1;
@@ -152,12 +169,20 @@ const theme = createTheme({
   },
   typography: {
     fontFamily: '\'Tilt Neon\', Roboto, Helvetica, Arial, sans-serif',
+    h4: { [PHONE]: { fontSize: '1.25rem', lineHeight: 1.3 } },
+    h5: { [PHONE]: { fontSize: '1.25rem', lineHeight: 1.3 } },
+    h6: { [PHONE]: { fontSize: '1.125rem', lineHeight: 1.35 } },
+    body1: { [PHONE]: { lineHeight: 1.4 } },
+    body2: { [PHONE]: { lineHeight: 1.4, letterSpacing: '0.01em' } },
+    caption: { [PHONE]: { lineHeight: 1.4, letterSpacing: '0.02em' } },
+    overline: { fontWeight: 600, letterSpacing: '0.1em', [PHONE]: { lineHeight: 1.5 } },
+    button: { [PHONE]: { lineHeight: 1.4, letterSpacing: '0.01em' } },
   },
   components: {
     MuiCssBaseline: {
       styleOverrides: {
         html: {
-          [PHONE]: { fontSize: PHONE_ROOT_SIZE },
+          [PHONE]: { fontSize: `${(PHONE_ROOT_PX / BROWSER_ROOT_PX) * 100}%` },
         },
         body: {
           backgroundColor: palette.background.default,
@@ -263,6 +288,12 @@ const theme = createTheme({
           '&.MuiChip-clickable::after': onTouch(expandedTouchArea),
           variants: [chipFill('primary'), chipFill('secondary'), chipFill('error')],
         },
+        sizeSmall: {
+          [PHONE]: { height: PHONE_TAG_HEIGHT, fontSize: '0.75rem', letterSpacing: '0.02em' },
+        },
+        labelSmall: {
+          [PHONE]: { paddingLeft: 7, paddingRight: 7 },
+        },
       },
     },
     MuiStepIcon: {
@@ -333,7 +364,7 @@ const theme = createTheme({
           fontSize: '1.5rem',
           fontWeight: 600,
           padding: '20px 24px 16px',
-          [PHONE]: { fontSize: '1.25rem', padding: '14px 16px 10px' },
+          [PHONE]: { fontSize: '1.25rem', padding: '12px 16px 10px' },
         },
       },
     },
@@ -341,7 +372,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           padding: '16px 24px',
-          [PHONE]: { padding: '8px 16px 12px' },
+          [PHONE]: { padding: '8px 16px 10px' },
         },
       },
     },
@@ -350,13 +381,17 @@ const theme = createTheme({
         root: {
           padding: '16px 24px 20px',
           gap: '0.5rem',
-          [PHONE]: { padding: '10px 16px 14px' },
+          [PHONE]: { padding: '8px 16px 12px' },
         },
       },
     },
     MuiInputBase: {
       styleOverrides: {
-        root: fieldText,
+        root: phoneFieldText,
+        input: {
+          [PHONE]: { height: PHONE_FIELD_LINE },
+          ...typedTextWithoutZoom,
+        },
       },
     },
     MuiOutlinedInput: {
@@ -403,7 +438,7 @@ const theme = createTheme({
     MuiInputLabel: {
       styleOverrides: {
         root: {
-          ...fieldText,
+          ...phoneFieldText,
           color: palette.text.secondary,
           '&.Mui-focused': {
             color: accents.link,
@@ -414,7 +449,10 @@ const theme = createTheme({
           variants: [
             {
               props: { variant: 'outlined', size: 'small', shrink: false },
-              style: onTouch({ transform: 'translate(14px, 11px) scale(1)' }),
+              style: {
+                ...onTouch({ transform: 'translate(14px, 11px) scale(1)' }),
+                [PHONE]: { transform: `translate(14px, ${PHONE_FIELD_PADDING}px) scale(1)` },
+              },
             },
             {
               props: ({ ownerState }) =>
@@ -429,6 +467,10 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           color: palette.text.secondary,
+          [PHONE]: {
+            fontSize: PHONE_FIELD_TEXT,
+            '& .MuiIconButton-root, & .MuiSvgIcon-root': { fontSize: PHONE_FIELD_ICON },
+          },
         },
       },
     },
@@ -445,6 +487,9 @@ const theme = createTheme({
     },
     MuiSelect: {
       styleOverrides: {
+        select: {
+          [PHONE]: { '&.MuiSelect-outlined': { minHeight: PHONE_FIELD_LINE } },
+        },
         icon: {
           color: palette.text.secondary,
         },
@@ -469,6 +514,9 @@ const theme = createTheme({
         paper: {
           borderRadius: borderRadius.sm,
         },
+        option: {
+          [PHONE]: { '&.MuiAutocomplete-option': { minHeight: TOUCH_TARGET, paddingLeft: 14 } },
+        },
       },
     },
     MuiMenu: {
@@ -484,6 +532,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           color: palette.text.primary,
+          [PHONE]: { minHeight: TOUCH_TARGET, paddingLeft: 14, paddingRight: 14 },
           '&.Mui-focusVisible': insetFocusRing,
           '&:hover': {
             backgroundColor: alpha(palette.primary.main, 0.1),
@@ -501,10 +550,29 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           ...onTouch({ minHeight: TOUCH_TARGET }),
+          [PHONE]: {
+            minHeight: PHONE_BUTTON_HEIGHT,
+            fontSize: '0.875rem',
+            '&::after': expandedTouchArea,
+          },
           variants: [
             containedFill('primary', fills.primary, fills.primaryHover),
             containedFill('error', fills.error, fills.errorHover),
           ],
+        },
+        startIcon: {
+          [PHONE]: {
+            marginLeft: 0,
+            marginRight: 6,
+            '& > *:nth-of-type(1)': { fontSize: PHONE_ACTION_ICON },
+          },
+        },
+        endIcon: {
+          [PHONE]: {
+            marginRight: 0,
+            marginLeft: 6,
+            '& > *:nth-of-type(1)': { fontSize: PHONE_TRAILING_ICON },
+          },
         },
         text: {
           color: palette.text.secondary,
@@ -515,6 +583,7 @@ const theme = createTheme({
           borderColor: alpha('#ffffff', 0.1),
           textTransform: 'none',
           padding: '0.5rem 1rem',
+          [PHONE]: { padding: '4px 12px' },
           borderRadius: borderRadius.sm,
           '&:hover': {
             borderColor: borders.focus,
@@ -524,6 +593,7 @@ const theme = createTheme({
         contained: {
           textTransform: 'none',
           padding: '0.5rem 1rem',
+          [PHONE]: { padding: '4px 12px' },
           borderRadius: borderRadius.sm,
           whiteSpace: 'nowrap',
         },
@@ -564,6 +634,23 @@ const theme = createTheme({
           borderRadius: borderRadius.sm,
           transition: transitions.fast,
           '&::after': onTouch(expandedTouchArea),
+          variants: [
+            {
+              props: { size: 'medium' },
+              style: { [PHONE]: { fontSize: '1.25rem' } },
+            },
+            {
+              props: { size: 'large' },
+              style: {
+                [PHONE]: {
+                  width: PHONE_BUTTON_HEIGHT,
+                  height: PHONE_BUTTON_HEIGHT,
+                  padding: 0,
+                  '& > svg': { fontSize: PHONE_ACTION_ICON },
+                },
+              },
+            },
+          ],
         },
         colorPrimary: {
           color: palette.primary.main,
@@ -622,7 +709,7 @@ const theme = createTheme({
           borderRadius: borderRadius.md,
           ...onTouch({
             minHeight: TOUCH_TARGET,
-            '& .clearButton': { marginRight: 10 },
+            '& .clearButton': { marginRight: 12 },
           }),
           '& .MuiPickersOutlinedInput-notchedOutline': {
             borderColor: borders.hover,
@@ -640,9 +727,11 @@ const theme = createTheme({
     MuiPickersInputBase: {
       styleOverrides: {
         root: {
-          ...fieldText,
+          ...phoneFieldText,
           backgroundColor: alpha('#ffffff', 0.05),
           borderRadius: borderRadius.md,
+          '& .MuiPickersInputBase-sectionsContainer': typedTextWithoutZoom,
+          '& .MuiPickersSectionList-root span': { [PHONE]: { lineHeight: PHONE_FIELD_LINE } },
           '&:not(.MuiPickersInputBase-inputSizeSmall) .MuiPickersInputBase-sectionsContainer': phoneFieldPadding,
         },
       },

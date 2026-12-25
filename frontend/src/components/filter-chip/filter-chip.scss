@@ -1,5 +1,6 @@
+@use '../../styles/variables' as *;
+
 .filter-chip.MuiChip-root {
-  height: 40px;
-  border-radius: 20px;
+  @include filter-chip-size;
   flex-shrink: 0;
 }

@@ -35,7 +35,7 @@ function DateRangeFilter({
 
   return (
     <Box id="date-range-filter">
-      <Stack direction="row" gap={1} flexWrap="wrap">
+      <Stack direction="row" columnGap={1} rowGap={{ xs: 1.5, sm: 1 }} flexWrap="wrap">
         {presets.map((p) => (
           <FilterChip
             key={p.value}

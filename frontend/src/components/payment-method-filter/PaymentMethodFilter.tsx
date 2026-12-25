@@ -38,7 +38,7 @@ function PaymentMethodFilter({ selectedIds, onChange }: PaymentMethodFilterProps
 
   return (
     <Box>
-      <Stack direction="row" gap={1} flexWrap="wrap">
+      <Stack direction="row" columnGap={1} rowGap={{ xs: 1.5, sm: 1 }} flexWrap="wrap">
         <FilterChip
           label={t('ALL_PAYMENT_METHODS')}
           selected={selectedIds.length === 0}

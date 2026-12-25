@@ -12,12 +12,7 @@
   }
 
   .page-header {
-
-    .page-title {
-      @include sm-down {
-        font-size: 1.5rem;
-      }
-    }
+    @include page-title-row;
   }
 
   .profile-card {
@@ -42,6 +37,12 @@
       font-weight: 600;
       background-color: $color-secondary-accessible;
       color: $color-text-primary;
+
+      @include sm-down {
+        width: 64px;
+        height: 64px;
+        font-size: 1.75rem;
+      }
     }
 
     .profile-info {

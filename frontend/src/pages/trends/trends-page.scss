@@ -18,10 +18,6 @@
 
     .page-title {
       flex: 1;
-
-      @include sm-down {
-        font-size: 1.25rem;
-      }
     }
 
     .add-button {
@@ -37,6 +33,10 @@
     align-items: center;
     gap: 0.5rem;
     flex-wrap: wrap;
+
+    @include sm-down {
+      gap: $phone-chip-row-gap 8px;
+    }
 
     .year-select {
       min-width: 100px;
@@ -59,7 +59,7 @@
     padding: 60px 20px;
 
     @include sm-down {
-      padding: 32px $phone-gutter;
+      padding: 24px $phone-gutter;
     }
     background-color: $color-background-lighter;
     border-radius: $border-radius-lg;

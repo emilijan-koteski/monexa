@@ -79,6 +79,11 @@
 
   .document-content {
     line-height: 1.8;
+
+    @include sm-down {
+      line-height: 1.6;
+    }
+
     color: $color-text-secondary;
     overflow-y: auto;
     flex: 1;

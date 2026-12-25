@@ -14,6 +14,10 @@
     flex-direction: column;
     gap: 1.25rem;
     padding-top: 0.5rem;
+
+    @include sm-down {
+      gap: $phone-field-gap;
+    }
   }
 
   .section {
@@ -23,6 +27,10 @@
 
     @include sm-down {
       gap: 10px;
+
+      .with-help {
+        margin-bottom: 4px;
+      }
     }
   }
 
@@ -42,7 +50,9 @@
         font-size: 1.6rem;
 
         @include sm-down {
-          padding-block: calc((48px - 1.4375em) / 2);
+          height: $phone-field-height;
+          padding-block: 0;
+          font-size: 1.5rem;
         }
       }
     }
@@ -92,10 +102,13 @@
     margin-top: -2px;
     padding: 2px 0 4px;
 
+    @include sm-down {
+      @include chip-scroller;
+    }
+
     .category-chip {
       flex-shrink: 0;
-      height: 40px;
-      border-radius: 20px;
+      @include filter-chip-size;
       color: $color-text-soft;
       background-color: transparent;
       border: 1px solid $color-border-hover;
@@ -124,6 +137,10 @@
       background-color: transparent;
       border: 1px solid $color-border-hover;
 
+      @include sm-down {
+        height: $phone-button-height;
+      }
+
       svg {
         margin-left: 12px;
       }
@@ -138,6 +155,12 @@
 
   .mode-toggle .MuiToggleButton-root {
     min-height: 44px;
+
+    @include sm-down {
+      min-height: $phone-button-height;
+      padding-block: 4px;
+    }
+
     text-transform: none;
 
     &.Mui-selected {
@@ -158,6 +181,10 @@
       gap: 10px;
       min-height: 56px;
       border-bottom: 1px solid $color-border;
+
+      @include sm-down {
+        min-height: 52px;
+      }
 
       &:last-child {
         border-bottom: none;
@@ -185,6 +212,10 @@
       display: flex;
       align-items: center;
       color: $color-text-muted;
+
+      @include sm-down {
+        min-height: 52px;
+      }
     }
   }
 

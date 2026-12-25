@@ -5,7 +5,8 @@ html {
   scroll-padding-top: $header-height;
 
   @include sm-down {
-    scroll-padding-bottom: $bottom-nav-height;
+    scroll-padding-top: $phone-header-height;
+    scroll-padding-bottom: $phone-bottom-nav-height;
   }
 }
 
@@ -19,6 +20,10 @@ html {
     display: flex;
     margin-top: $header-height;
     flex: 1;
+
+    @include sm-down {
+      margin-top: $phone-header-height;
+    }
   }
 
   .layout-main {
@@ -28,7 +33,7 @@ html {
 
     @include sm-down {
       padding: $phone-gutter;
-      padding-bottom: calc(#{$phone-gutter} + #{$bottom-nav-height});
+      padding-bottom: calc(#{$phone-gutter} + #{$phone-bottom-nav-height});
     }
   }
 }

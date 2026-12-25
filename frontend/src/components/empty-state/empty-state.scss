@@ -8,6 +8,10 @@
   border-radius: $border-radius-lg;
   background-color: $color-background-lighter;
 
+  @include sm-down {
+    padding: 24px $phone-gutter;
+  }
+
   .shared-empty-state-message {
     color: $color-text-muted;
   }

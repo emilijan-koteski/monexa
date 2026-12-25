@@ -30,10 +30,6 @@
 
     .page-title {
       flex: 1;
-
-      @include sm-down {
-        font-size: 1.25rem;
-      }
     }
 
     .add-button {
@@ -81,7 +77,7 @@
         width: 100%;
 
         @include sm-down {
-          padding: $phone-card-padding;
+          padding: $phone-row-padding;
         }
 
         .payment-type-text {
@@ -103,6 +99,10 @@
           display: flex;
           gap: 1rem;
           flex-shrink: 0;
+
+          @include sm-down {
+            gap: 8px;
+          }
         }
       }
     }
@@ -113,7 +113,7 @@
     padding: 60px 20px;
 
     @include sm-down {
-      padding: 32px $phone-gutter;
+      padding: 24px $phone-gutter;
     }
     background-color: $color-background-lighter;
     border-radius: $border-radius-lg;

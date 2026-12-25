@@ -16,6 +16,10 @@
       gap: 16px;
       padding-top: 0.5rem;
 
+      @include sm-down {
+        gap: $phone-field-gap;
+      }
+
       .quick-create-link {
         @include touch-area;
 
@@ -28,6 +32,10 @@
         border-radius: $border-radius-xs;
         color: $color-text-secondary;
         transition: color $transition-fast;
+
+        @include sm-down {
+          min-height: 16px;
+        }
 
         .quick-create-icon {
           font-size: 10px;
@@ -88,21 +96,11 @@
 
   .dialog-actions {
     .cancel-button {
-      padding: 10px 24px;
-      border-radius: $border-radius-sm;
-
-      @include sm-down {
-        min-width: 80px;
-      }
+      @include dialog-button;
     }
 
     .submit-button {
-      padding: 10px 24px;
-      border-radius: $border-radius-sm;
-
-      @include sm-down {
-        min-width: 80px;
-      }
+      @include dialog-button;
     }
   }
 }

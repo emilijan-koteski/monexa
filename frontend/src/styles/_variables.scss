@@ -12,15 +12,24 @@ $transition-slow: 0.5s ease;
 
 // Layout
 $header-height: 64px;
-$bottom-nav-height: 56px;
 $fab-clearance: 96px;
 
 // Phone spacing
 $phone-gutter: 16px;
-$phone-card-inset: 14px;
-$phone-card-padding: 12px $phone-card-inset;
-$phone-dialog-title-padding: 14px $phone-gutter 10px;
-$phone-dialog-content-padding: 8px $phone-gutter 12px;
+$phone-card-inset: 12px;
+$phone-card-padding: 10px $phone-card-inset;
+$phone-row-padding: 8px $phone-card-inset;
+$phone-field-gap: 14px;
+$phone-dialog-title-padding: 12px $phone-gutter 10px;
+$phone-dialog-content-padding: 8px $phone-gutter 10px;
+$phone-header-height: 52px;
+$phone-bottom-nav-height: 52px;
+$phone-field-height: 44px;
+$phone-button-height: 36px;
+$phone-chip-height: 32px;
+$phone-tab-height: 46px;
+$phone-chip-row-gap: 12px;
+$phone-fab-size: 52px;
 
 // Touch
 $touch-target: 44px;
@@ -105,6 +114,57 @@ $border-radius-xl: 20px;
   }
 }
 
+@mixin filter-chip-size {
+  height: 40px;
+  border-radius: 20px;
+
+  @include sm-down {
+    height: $phone-chip-height;
+  }
+}
+
+@mixin toggle-size {
+  @include sm-down {
+    height: $phone-chip-height;
+    padding: 0 12px;
+    font-size: 0.8125rem;
+  }
+}
+
+@mixin page-title-row {
+  @include sm-down {
+    display: flex;
+    align-items: center;
+    min-height: $phone-button-height;
+  }
+}
+
+@mixin tag-size {
+  height: 22px;
+  font-size: 0.7rem;
+
+  @include sm-down {
+    height: 20px;
+    font-size: 0.75rem;
+  }
+}
+
+@mixin dialog-button {
+  padding: 10px 24px;
+  border-radius: $border-radius-sm;
+
+  @include sm-down {
+    min-width: 80px;
+    padding: 4px 16px;
+  }
+}
+
+@mixin chip-scroller {
+  overflow-x: auto;
+  margin-block: -6px;
+  padding-block: 6px;
+}
+
 @mixin visually-hidden {
   position: absolute;
   width: 1px;
@@ -138,6 +198,6 @@ $border-radius-xl: 20px;
   }
 
   @include sm-down {
-    height: 48px;
+    height: 44px;
   }
 }

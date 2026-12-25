@@ -12,11 +12,7 @@
   }
 
   .categories-header {
-    .categories-title {
-      @include sm-down {
-        font-size: 1.5rem;
-      }
-    }
+    @include page-title-row;
   }
 
   .filters-section {
@@ -31,9 +27,6 @@
 
       .filter-header {
         display: block;
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.1em;
         padding: 0 0.5rem;
 
         @include sm-down {
@@ -54,9 +47,6 @@
 
     .section-title {
       display: block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
       padding: 0 0.5rem;
 
       @include sm-down {

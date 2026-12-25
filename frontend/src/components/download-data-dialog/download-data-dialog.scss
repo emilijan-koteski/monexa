@@ -46,21 +46,11 @@
 
   .dialog-actions {
     .cancel-button {
-      padding: 10px 24px;
-      border-radius: $border-radius-sm;
-
-      @include sm-down {
-        min-width: 80px;
-      }
+      @include dialog-button;
     }
 
     .download-button {
-      padding: 10px 24px;
-      border-radius: $border-radius-sm;
-
-      @include sm-down {
-        min-width: 80px;
-      }
+      @include dialog-button;
     }
   }
 }

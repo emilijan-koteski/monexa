@@ -16,6 +16,11 @@
     justify-content: space-between;
     padding: 8px 16px;
     height: $header-height;
+
+    @include sm-down {
+      height: $phone-header-height;
+      min-height: $phone-header-height;
+    }
   }
 
   .menu-button {

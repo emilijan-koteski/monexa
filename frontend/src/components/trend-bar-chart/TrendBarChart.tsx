@@ -1,6 +1,6 @@
 import './trend-bar-chart.scss';
 import { useMemo, type KeyboardEvent } from 'react';
-import { Box, Typography, useTheme } from '@mui/material';
+import { Box, Typography, useMediaQuery, useTheme } from '@mui/material';
 import type { ChartEvent, ActiveElement, TooltipItem } from 'chart.js';
 import { BarElement, CategoryScale, Chart as ChartJS, LinearScale, Tooltip } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
@@ -25,6 +25,8 @@ interface TrendBarChartProps {
 }
 
 const MONTHS_IN_YEAR = 12;
+const AXIS_FONT_SIZE = 11;
+const PHONE_AXIS_FONT_SIZE = 10;
 
 const monthForKey = (key: string, month: number): number | undefined => {
   switch (key) {
@@ -46,6 +48,7 @@ const monthForKey = (key: string, month: number): number | undefined => {
 const TrendBarChart = ({ data, color, currency, height = 200, isLoading, selectedMonth, comparisonMonth, onMonthClick }: TrendBarChartProps) => {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
+  const axisFontSize = useMediaQuery(theme.breakpoints.down('sm')) ? PHONE_AXIS_FONT_SIZE : AXIS_FONT_SIZE;
 
   const dateFnsLocale = i18n.language === Language.MK ? mk : enGB;
   const monthLabels = useMemo(
@@ -132,7 +135,7 @@ const TrendBarChart = ({ data, color, currency, height = 200, isLoading, selecte
         grid: { display: false },
         ticks: {
           color: theme.palette.text.secondary,
-          font: { size: 11 },
+          font: { size: axisFontSize },
         },
         border: { display: false },
       },
@@ -142,14 +145,14 @@ const TrendBarChart = ({ data, color, currency, height = 200, isLoading, selecte
         },
         ticks: {
           color: theme.palette.text.secondary,
-          font: { size: 11 },
+          font: { size: axisFontSize },
           callback: (value: number | string) =>
             formatCurrencyAmount(Number(value), currency, 0),
         },
         border: { display: false },
       },
     },
-  }), [currency, onMonthClick, theme.palette.background.paper, theme.palette.text.primary, theme.palette.text.secondary]);
+  }), [axisFontSize, currency, onMonthClick, theme.palette.background.paper, theme.palette.text.primary, theme.palette.text.secondary]);
 
   if (isLoading) {
     return <Box className="trend-bar-chart-placeholder" style={{ height }}/>;
