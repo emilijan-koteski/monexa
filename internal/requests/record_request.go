@@ -14,4 +14,5 @@ type RecordRequest struct {
 	Currency        *types.CurrencyType `json:"currency"`
 	Description     *string             `json:"description"`
 	Date            *time.Time          `json:"date"`
+	IsWant          *bool               `json:"isWant"`
 }

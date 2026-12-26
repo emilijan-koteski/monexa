@@ -78,6 +78,7 @@ const RecurringExpensesPage = () => {
         frequency: data.frequency,
         startDate: toApiDateTime(data.startDate),
         endDate: data.endDate ? toApiDateTime(data.endDate) : undefined,
+        isWant: data.isWant,
       };
 
       if (selectedRecurringExpense) {

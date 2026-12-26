@@ -17,9 +17,11 @@ import { usePaymentMethods, useCreatePaymentMethod } from '../../services/paymen
 import { useSettings } from '../../services/settingService';
 import { combineLoads } from '../../utils/queryLoads';
 import LoadError from '../load-error/LoadError';
+import WantSwitch from '../want-switch/WantSwitch';
 import { useSingleRun } from '../../hooks/useSingleRun';
 import { formatAmount, stripCommas } from '../../utils/amount';
 import { fromApiDateTime } from '../../utils/date';
+import { canBeWant } from '../../utils/wants';
 import { Currency } from '../../enums/Currency';
 import { RecurrenceFrequency } from '../../enums/RecurrenceFrequency';
 import CategoryDialog from '../category-dialog/CategoryDialog';
@@ -44,6 +46,7 @@ export interface RecurringExpenseFormData {
   startDate: Date;
   endDate?: Date | null;
   description?: string;
+  isWant: boolean;
 }
 
 interface RecurringExpenseFormInput {
@@ -55,6 +58,7 @@ interface RecurringExpenseFormInput {
   startDate: Date;
   endDate?: Date | null;
   description?: string;
+  isWant: boolean;
 }
 
 const recurringExpenseSchema = z
@@ -76,6 +80,7 @@ const recurringExpenseSchema = z
     startDate: z.date(),
     endDate: z.date().nullable().optional(),
     description: z.string().optional(),
+    isWant: z.boolean(),
   })
   .refine((data) => !data.endDate || data.endDate >= data.startDate, {
     message: 'END_DATE_BEFORE_START',
@@ -114,6 +119,7 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
       startDate: today,
       endDate: null,
       description: '',
+      isWant: false,
     },
   });
 
@@ -129,6 +135,7 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
           startDate: fromApiDateTime(recurringExpense.startDate),
           endDate: recurringExpense.endDate ? fromApiDateTime(recurringExpense.endDate) : null,
           description: recurringExpense.description || '',
+          isWant: recurringExpense.isWant ?? false,
         });
       } else {
         reset({
@@ -140,6 +147,7 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
           startDate: startOfDay(new Date()),
           endDate: null,
           description: '',
+          isWant: false,
         });
       }
     }
@@ -151,6 +159,7 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
     submitOnce({
       ...data,
       amount: Number(stripCommas(data.amount)),
+      isWant: data.isWant && canBeWant(categories, data.categoryId),
     });
 
   const handleAmountFocus = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -214,7 +223,7 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
     }
   };
 
-  const startDateValue = watch('startDate');
+  const [startDateValue, watchedCategoryId] = watch(['startDate', 'categoryId']);
   const isDataLoading = categoriesLoading || paymentMethodsLoading;
 
   return (
@@ -425,6 +434,13 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
                 />
               )}
             />
+            {canBeWant(categories, watchedCategoryId) && (
+              <Controller
+                name="isWant"
+                control={control}
+                render={({ field: { value, ...field } }) => <WantSwitch {...field} checked={value} />}
+              />
+            )}
           </form>
         )}
       </DialogContent>

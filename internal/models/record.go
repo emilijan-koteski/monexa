@@ -18,6 +18,7 @@ type Record struct {
 	Currency            types.CurrencyType `gorm:"not null" json:"currency"`
 	Description         *string            `json:"description"`
 	Date                time.Time          `gorm:"not null" json:"date"`
+	IsWant              bool               `gorm:"not null;default:false" json:"isWant"`
 	RecurringExpenseID  *uint              `gorm:"index" json:"recurringExpenseId"`
 	GroupID             *uint              `gorm:"index" json:"groupId"`
 	GroupExpenseShareID *uint              `json:"groupExpenseShareId"`

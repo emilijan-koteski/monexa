@@ -240,6 +240,8 @@ func (s *CategoryService) GetStatistics(ctx context.Context, req requests.Catego
 	type categoryAggregation struct {
 		totalAmount float64
 		recordCount int
+		wantAmount  float64
+		wantCount   int
 	}
 	aggregations := make(map[uint]*categoryAggregation)
 
@@ -295,6 +297,10 @@ func (s *CategoryService) GetStatistics(ctx context.Context, req requests.Catego
 			totalIncome += convertedAmount
 		} else if category.Type == types.Expense {
 			totalExpense += convertedAmount
+			if record.IsWant {
+				aggregations[record.CategoryID].wantAmount += convertedAmount
+				aggregations[record.CategoryID].wantCount++
+			}
 		}
 	}
 
@@ -308,6 +314,8 @@ func (s *CategoryService) GetStatistics(ctx context.Context, req requests.Catego
 			Color:        category.Color,
 			RecordCount:  agg.recordCount,
 			TotalAmount:  agg.totalAmount,
+			WantCount:    agg.wantCount,
+			WantAmount:   agg.wantAmount,
 		})
 	}
 

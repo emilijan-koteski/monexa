@@ -14,6 +14,7 @@ type RecurringExpenseRequest struct {
 	Amount          *float64             `json:"amount"`
 	Currency        *types.CurrencyType  `json:"currency"`
 	Description     *string              `json:"description"`
+	IsWant          *bool                `json:"isWant"`
 	Frequency       *types.FrequencyType `json:"frequency"`
 	StartDate       *time.Time           `json:"startDate"`
 	EndDate         *time.Time           `json:"endDate"`

@@ -46,6 +46,7 @@ export interface RecordRequest {
   currency: string;
   description?: string;
   date: string;
+  isWant?: boolean;
 }
 
 export interface RecordFilter {
@@ -70,6 +71,7 @@ export interface RecurringExpenseRequest {
   endDate?: string | null;
   clearEndDate?: boolean;
   isActive?: boolean;
+  isWant?: boolean;
 }
 
 // Category Requests

@@ -17,6 +17,7 @@ type RecurringExpense struct {
 	Amount          float64             `gorm:"not null" json:"amount"`
 	Currency        types.CurrencyType  `gorm:"not null" json:"currency"`
 	Description     *string             `json:"description"`
+	IsWant          bool                `gorm:"not null;default:false" json:"isWant"`
 	Frequency       types.FrequencyType `gorm:"not null" json:"frequency"`
 	StartDate       time.Time           `gorm:"not null" json:"startDate"`
 	EndDate         *time.Time          `json:"endDate"`

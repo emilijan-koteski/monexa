@@ -1,0 +1,130 @@
+@use '../../../styles/colors' as *;
+@use '../../../styles/limits' as *;
+@use '../../../styles/variables' as *;
+
+#wants-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  @include sm-down {
+    gap: 12px;
+  }
+
+  .wants-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+
+    @include sm-down {
+      gap: $phone-gutter;
+    }
+  }
+
+  .wants-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .wants-total {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 1.25rem;
+    border-radius: $border-radius-md;
+
+    @include sm-down {
+      gap: 12px;
+      padding: 12px 14px;
+    }
+  }
+
+  .total-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 12px;
+  }
+
+  .total-amount {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .total-bar {
+    --category-color: #{$color-info};
+
+    @include share-bar(14px);
+  }
+
+  .wants-panel {
+    padding: 6px 4px;
+    border-radius: $border-radius-md;
+  }
+
+  .wants-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    padding: 9px 1rem;
+    border-radius: $border-radius-sm;
+
+    @include sm-down {
+      padding-inline: 10px;
+    }
+  }
+
+  .wants-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .wants-text {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 10px;
+    min-width: 0;
+  }
+
+  .wants-name {
+    flex: 1 1 min-content;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .wants-amount {
+    flex-shrink: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+
+    &.quiet {
+      font-weight: 400;
+      color: $color-text-secondary;
+    }
+  }
+
+  .chevron-icon {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    color: $color-text-secondary;
+  }
+
+  .wants-bar {
+    @include share-bar(8px);
+  }
+
+  .wants-details {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    color: $color-text-secondary;
+  }
+}

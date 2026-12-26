@@ -2,10 +2,10 @@ import type { NavigateFunction } from 'react-router';
 import { tokenUtils } from '../utils/tokenUtils';
 
 export const HOME_PATH = '/home';
-export const FREQUENCY_PATH = '/trends?tab=frequency';
+export const FREQUENCY_PATH = '/insights?tab=frequency';
 
-const CHALLENGES_PATH = '/trends/challenges';
-const SECTION_PATHS = ['/groups', '/categories', '/budgets', '/trends', '/settings', '/profile'];
+const CHALLENGES_PATH = '/insights/challenges';
+const SECTION_PATHS = ['/groups', '/categories', '/budgets', '/insights', '/settings', '/profile'];
 
 interface RouterHistoryState {
   usr?: unknown;
@@ -22,6 +22,9 @@ const openDialogTokens = new Set<string>();
 let traversalPending = false;
 
 const newEntryKey = () => Math.random().toString(36).slice(2, 10);
+
+/** The current address of a screen in Insights that was opened with one from when the section was called Trends. */
+export const toCurrentPath = (pathname: string): string => pathname.replace(/^\/trends(?=\/|$)/i, '/insights');
 
 const normalize = (address: string) => address.split('?')[0].replace(/\/+$/, '') || '/';
 
@@ -166,7 +169,8 @@ export function seedHistory(): void {
   if (typeof state?.idx === 'number' || !tokenUtils.isAuthenticated()) {
     return;
   }
-  const { pathname, search, hash } = window.location;
+  const { search, hash } = window.location;
+  const pathname = toCurrentPath(window.location.pathname);
   const chain = ancestorsOf(pathname);
   if (chain.length === 0) {
     return;

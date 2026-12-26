@@ -123,6 +123,9 @@ func (s *RecordService) Create(ctx context.Context, req requests.RecordRequest) 
 	if req.Description != nil && *req.Description != "" {
 		record.Description = req.Description
 	}
+	if req.IsWant != nil {
+		record.IsWant = *req.IsWant
+	}
 
 	if err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if err := ensureCategoryOwned(tx, record.UserID, record.CategoryID); err != nil {
@@ -205,6 +208,9 @@ func recordChanges(tx *gorm.DB, record *models.Record, req requests.RecordReques
 		} else {
 			updates["description"] = *req.Description
 		}
+	}
+	if req.IsWant != nil {
+		updates["is_want"] = *req.IsWant
 	}
 	if req.Date != nil && !req.Date.Equal(record.Date) {
 		if managed {

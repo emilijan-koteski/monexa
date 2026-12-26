@@ -4,7 +4,7 @@ import { Box, IconButton, MenuItem, Select, Typography } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowDown, faArrowUp, faLock, faLockOpen, faMinus } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
-import type { ComparisonResult } from '../../pages/trends/types/ComparisonResult';
+import type { ComparisonResult } from '../../pages/insights/types/ComparisonResult';
 
 interface ComparisonOption {
   value: number;

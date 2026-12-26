@@ -1,10 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ENV } from '../config/env';
 import type { FinancialRecord } from '../types/models';
 import type { RecordFilter, RecordRequest } from '../types/requests';
 import type { ApiResponse, RecordSummary } from '../types/responses';
 import { apiClient, createAuthHeaders } from '../api/apiClient';
 import { budgetQueryKeys } from './budgetService';
+import { categoryStatisticsQueryKeys } from './categoryStatisticsService';
 import { challengeQueryKeys } from './challengeService';
 import { trendReportQueryKeys } from './trendReportService';
 
@@ -87,7 +89,7 @@ export const recordApi = {
     return result.data;
   },
 
-  update: async (id: number, data: RecordRequest): Promise<FinancialRecord> => {
+  update: async (id: number, data: Partial<RecordRequest>): Promise<FinancialRecord> => {
     const response = await apiClient(`${API_BASE_URL}/records/${id}`, {
       method: 'PATCH',
       headers: createAuthHeaders(),
@@ -155,13 +157,15 @@ export const recordQueryKeys = {
   lists: () => [...recordQueryKeys.all, 'list'] as const,
   list: (startDate?: string, endDate?: string) =>
     [...recordQueryKeys.lists(), { startDate, endDate }] as const,
-  filtered: (filter: RecordFilter) => [...recordQueryKeys.all, 'filtered', filter] as const,
+  filteredLists: () => [...recordQueryKeys.all, 'filtered'] as const,
+  filtered: (filter: RecordFilter) => [...recordQueryKeys.filteredLists(), filter] as const,
   details: () => [...recordQueryKeys.all, 'detail'] as const,
   detail: (id: number) => [...recordQueryKeys.details(), id] as const,
   suggestions: (categoryId: number) => [...recordQueryKeys.all, 'suggestions', categoryId] as const,
   summaries: () => [...recordQueryKeys.all, 'summary'] as const,
   summary: (startDate?: string, endDate?: string) =>
     [...recordQueryKeys.summaries(), { startDate, endDate }] as const,
+  wantMarks: () => [...recordQueryKeys.all, 'want-marks'] as const,
 };
 
 export const useRecords = (startDate?: string, endDate?: string) => {
@@ -198,6 +202,7 @@ export const useFilteredRecords = (filter: RecordFilter) => {
     queryFn: () => recordApi.getAllFiltered(filter),
     staleTime: 0,
     gcTime: 0,
+    refetchOnWindowFocus: true,
     enabled: !!filter.categoryId,
   });
 };
@@ -252,4 +257,48 @@ export const useDeleteRecord = () => {
       queryClient.invalidateQueries({ queryKey: challengeQueryKeys.all });
     },
   });
+};
+
+interface WantMark {
+  recordId: number;
+  isWant: boolean;
+}
+
+const pendingWantMarks = { mutationKey: recordQueryKeys.wantMarks(), status: 'pending' } as const;
+
+/** Marks that are still being saved, by record. They go before the loaded ones, so that a refetch in between cannot undo a tap on screen. */
+export const usePendingWants = (): ReadonlyMap<number, boolean> => {
+  const marks = useMutationState({ filters: pendingWantMarks, select: ({ state }) => state.variables as WantMark });
+
+  return useMemo(() => new Map(marks.map(({ recordId, isWant }) => [recordId, isWant])), [marks]);
+};
+
+/** Marks a record as a want or takes the mark away, one save after the other for each record. Offline it fails at once instead of waiting unnoticed. */
+export const useToggleWant = ({ id: recordId, isWant: savedIsWant }: FinancialRecord, onError: () => void) => {
+  const queryClient = useQueryClient();
+  const changedKeys = [recordQueryKeys.all, categoryStatisticsQueryKeys.all];
+
+  const { mutate } = useMutation({
+    mutationKey: recordQueryKeys.wantMarks(),
+    scope: { id: `want-mark-${recordId}` },
+    networkMode: 'always',
+    mutationFn: ({ isWant }: WantMark) => recordApi.update(recordId, { isWant }),
+    onSuccess: (_, { isWant }) =>
+      queryClient.setQueriesData<FinancialRecord[]>({ queryKey: recordQueryKeys.filteredLists() }, (records) =>
+        records?.map((record) => (record.id === recordId ? { ...record, isWant } : record))),
+    onError,
+    onSettled: async () => {
+      const isLastPending = queryClient.isMutating(pendingWantMarks) === 1;
+      await Promise.all(changedKeys.map((queryKey) => queryClient.cancelQueries({ queryKey })));
+      if (isLastPending) {
+        changedKeys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
+      }
+    },
+  });
+
+  return () => {
+    const pending = queryClient.getMutationCache().findAll(pendingWantMarks).map(({ state }) => state.variables as WantMark);
+    const latest = pending.filter((mark) => mark.recordId === recordId).at(-1);
+    mutate({ recordId, isWant: !(latest?.isWant ?? savedIsWant) });
+  };
 };

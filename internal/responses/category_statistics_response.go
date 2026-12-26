@@ -9,6 +9,8 @@ type CategoryStatItem struct {
 	Color        *string            `json:"color"`
 	RecordCount  int                `json:"recordCount"`
 	TotalAmount  float64            `json:"totalAmount"`
+	WantCount    int                `json:"wantCount"`
+	WantAmount   float64            `json:"wantAmount"`
 }
 
 type CategoryStatisticsResponse struct {
