@@ -100,6 +100,7 @@ const typedTextWithoutZoom = {
 };
 
 const TOUCH_TARGET = 44;
+const LIST_HEIGHT_ABOVE_KEYBOARD = '25vh';
 const GROUPED_BORDER_OVERLAP = 1;
 
 const onHover = <Styles extends object>(styles: Styles) => ({
@@ -532,6 +533,7 @@ const theme = createTheme({
           borderRadius: borderRadius.sm,
           boxShadow: shadows.floating,
         },
+        listbox: onTouch({ maxHeight: LIST_HEIGHT_ABOVE_KEYBOARD }),
         option: {
           [PHONE]: { '&.MuiAutocomplete-option': { minHeight: TOUCH_TARGET, paddingLeft: 14 } },
         },

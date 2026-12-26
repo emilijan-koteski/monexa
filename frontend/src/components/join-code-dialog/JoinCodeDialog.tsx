@@ -42,6 +42,7 @@ function JoinCodeDialog({ open, onClose }: JoinCodeDialogProps) {
             label={t('GROUP_INVITE_CODE')}
             placeholder="XXXX-XXXX"
             fullWidth
+            margin="dense"
             autoFocus
             slotProps={{ htmlInput: { autoComplete: 'off', autoCapitalize: 'characters', style: { letterSpacing: '0.2em', fontSize: '1.4rem', textAlign: 'center' } } }}
           />
