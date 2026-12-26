@@ -46,7 +46,8 @@ export const listRecurringExpenses = defineTool({
   title: "List recurring expenses",
   description:
     "Lists the user's recurring expenses (e.g. rent or subscriptions) with amount, currency, frequency, start and end dates, " +
-    "whether each is active and nextRunDate, the next day a record will be added for it.",
+    "whether each is active and nextRunDate, the next day a record will be added for it. " +
+    "nextRunDate only applies while isActive is true: a paused recurring expense adds no records.",
   inputSchema: z.object({}),
   outputSchema: z.object({ recurringExpenses: z.array(recurringExpenseSchema) }),
   annotations: READ,

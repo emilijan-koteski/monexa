@@ -4,6 +4,10 @@ All notable changes to the Monexa MCP server are recorded here. The format follo
 
 ## [Unreleased]
 
+### Changed
+
+- `list_recurring_expenses` says that `nextRunDate` only applies while a recurring expense is active.
+
 ## [2.1.0] - 2026-12-26
 
 ### Added
