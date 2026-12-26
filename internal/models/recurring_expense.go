@@ -20,7 +20,7 @@ type RecurringExpense struct {
 	Frequency       types.FrequencyType `gorm:"not null" json:"frequency"`
 	StartDate       time.Time           `gorm:"not null" json:"startDate"`
 	EndDate         *time.Time          `json:"endDate"`
-	IsActive        bool                `gorm:"not null;default:true" json:"isActive"`
+	IsActive        bool                `gorm:"not null" json:"isActive"`
 	NextRunDate     time.Time           `gorm:"not null;index" json:"nextRunDate"`
 	LastGeneratedAt *time.Time          `json:"lastGeneratedAt"`
 }
