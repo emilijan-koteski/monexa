@@ -1,7 +1,8 @@
 import { z } from "zod/v4";
 import type { ApiClient } from "../api/client.js";
-import type { Category, Currency, FinancialRecord, PaymentMethod, Setting } from "../api/types.js";
+import type { Category, Currency, FinancialRecord, PaymentMethod } from "../api/types.js";
 import { defineTool } from "./definition.js";
+import { displayCurrency } from "./settings.js";
 import {
   amountSchema,
   categoryTypeSchema,
@@ -226,10 +227,6 @@ export const deleteRecord = defineTool({
     return deletedReply(id);
   },
 });
-
-async function displayCurrency(api: ApiClient): Promise<Currency> {
-  return (await api.get<Setting>("/settings")).currency;
-}
 
 interface DefaultPaymentMethod {
   id: number;

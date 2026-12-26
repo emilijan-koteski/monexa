@@ -19,8 +19,11 @@ Once connected, ask in plain language:
 - "Pause my monthly rent expense."
 - "Switch my display currency to EUR."
 - "What does my 2026 trend report show for expenses?"
+- "Set a monthly budget of 200 EUR for eating out."
+- "How much can I still spend this week?"
+- "Challenge me to at most 3 coffees a week."
 
-The assistant can work with your records, categories, payment methods, recurring expenses, trend reports and settings. Amounts keep their own currency, and summaries use your display currency.
+The assistant can work with your records, categories, payment methods, recurring expenses, budgets, challenges, trend reports and settings. Amounts keep their own currency, and summaries use your display currency.
 
 ## Connect an assistant
 
@@ -88,12 +91,12 @@ Select Approve to connect or Deny to cancel. Nothing is shared until you approve
 
 | Permission | Scope | Allows |
 | --- | --- | --- |
-| Read | `monexa.read` | Viewing records, categories, payment methods, recurring expenses, trend reports and settings. |
-| Read & write | `monexa.read` and `monexa.write` | Everything in Read, plus creating, editing and deleting records, categories, payment methods and recurring expenses and changing your settings. Trend reports are read-only for connected apps. |
+| Read | `monexa.read` | Viewing records, categories, payment methods, recurring expenses, budgets, challenges, trend reports and settings. |
+| Read & write | `monexa.read` and `monexa.write` | Everything in Read, plus creating, editing and deleting records, categories, payment methods, recurring expenses, budgets, challenges and trend reports and changing your settings. |
 
 An app asks for the permissions it needs, and the consent screen lists them. If you want an agent to only look at your data, create a read-only [access token](#access-tokens-for-your-own-agents). A read-only connection that tries to change something gets the message "This connection doesn't have permission for that (it may be read-only)."
 
-Connected apps can never sign in on your behalf, change your password, edit your profile, export your data, delete your account, or manage other connections and tokens. Those actions exist only in the Monexa app.
+Connected apps cannot see your shared groups, because those hold other people's data too, or which expenses you marked as a want. They can never sign in on your behalf, change your password, edit your profile, export your data, delete your account, or manage other connections and tokens. Those actions exist only in the Monexa app.
 
 ## Disconnect an app
 
@@ -170,7 +173,7 @@ Any MCP client that supports Streamable HTTP can use a token: set the server URL
 
 ## Tools
 
-The server offers 23 tools:
+The server offers 37 tools:
 
 | Area | Read | Write |
 | --- | --- | --- |
@@ -179,7 +182,9 @@ The server offers 23 tools:
 | Categories | `list_categories` | `create_category`, `update_category`, `delete_category` |
 | Payment methods | `list_payment_methods` | `create_payment_method`, `update_payment_method`, `delete_payment_method` |
 | Recurring expenses | `list_recurring_expenses` | `create_recurring_expense`, `update_recurring_expense`, `delete_recurring_expense` |
-| Reports | `get_spending_summary`, `get_place_summary`, `list_trend_reports`, `get_trend_report_data` | |
+| Budgets | `list_budgets`, `get_budget`, `suggest_budget_amount` | `create_budget`, `update_budget`, `delete_budget` |
+| Challenges | `list_challenges`, `get_challenge` | `create_challenge`, `update_challenge`, `delete_challenge` |
+| Reports | `get_spending_summary`, `get_place_summary`, `list_trend_reports`, `get_trend_report_data` | `create_trend_report`, `update_trend_report`, `delete_trend_report` |
 
 Read tools only look at your data; write tools need the Read & write permission. [TOOLS.md](../mcp-server/TOOLS.md) lists every tool with its REST endpoints and the version that introduced it, and the routes that are deliberately not exposed. Tool names and schemas follow semantic versioning; see the [changelog](../mcp-server/CHANGELOG.md).
 
@@ -197,7 +202,8 @@ Read tools only look at your data; write tools need the Read & write permission.
 - Supported currencies are MKD, EUR, USD, AUD, CHF, GBP, HUF and RSD.
 - A place, such as a shop, is text the user typed, not a location. A place that differs from an existing one only in capital letters is saved in the existing spelling.
 - Records synced from a shared group (they carry a `groupId`) keep their amount, currency and date in step with the group. Change those in the Monexa app; the category, payment method, description and place can be changed from here. Deleting such a record removes it from the user's records only, and it comes back the next time the group expense changes.
-- Trend reports are read-only for connected apps. Creating, editing and deleting them is planned for a later release.
+- The current week, month or year of a budget or challenge follows your own date when the assistant passes it, and otherwise the date in UTC.
+- The period and currency of a budget, and the category and period of a challenge, cannot be changed after they are created. Deleting a budget or challenge is permanent.
 - Dates are `YYYY-MM-DD` or full RFC 3339 timestamps. A date-only record date is stored as 12:00 UTC that day.
 - You can have 10 active access tokens, and each expires after 30, 90 or 365 days.
 

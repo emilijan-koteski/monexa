@@ -16,6 +16,11 @@ Generated from the tool registry in `src/tools` by `npm run docs`. `npm run chec
 | `list_recurring_expenses` | List recurring expenses | read | `GET /api/v1/recurring-expenses` | 2.0.0 |
 | `list_trend_reports` | List trend reports | read | `GET /api/v1/trend-reports` | 2.0.0 |
 | `get_trend_report_data` | Get trend report data | read | `GET /api/v1/trend-reports/:id/monthly-data`<br>`GET /api/v1/trend-reports/:id/monthly-details` | 2.0.0 |
+| `list_budgets` | List budgets | read | `GET /api/v1/budgets`<br>`GET /api/v1/categories` | 2.1.0 |
+| `get_budget` | Get budget | read | `GET /api/v1/budgets/:id`<br>`GET /api/v1/categories` | 2.1.0 |
+| `suggest_budget_amount` | Suggest budget amount | read | `GET /api/v1/budgets/suggestion`<br>`GET /api/v1/settings` | 2.1.0 |
+| `list_challenges` | List challenges | read | `GET /api/v1/challenges`<br>`GET /api/v1/categories` | 2.1.0 |
+| `get_challenge` | Get challenge | read | `GET /api/v1/challenges/:id`<br>`GET /api/v1/categories` | 2.1.0 |
 | `create_record` | Create record | write | `POST /api/v1/records`<br>`GET /api/v1/settings`<br>`GET /api/v1/records`<br>`GET /api/v1/payment-methods` | 2.0.0 |
 | `update_record` | Update record | write | `PATCH /api/v1/records/:id` | 2.0.0 |
 | `delete_record` | Delete record | write | `DELETE /api/v1/records/:id` | 2.0.0 |
@@ -28,6 +33,15 @@ Generated from the tool registry in `src/tools` by `npm run docs`. `npm run chec
 | `create_recurring_expense` | Create recurring expense | write | `POST /api/v1/recurring-expenses` | 2.0.0 |
 | `update_recurring_expense` | Update recurring expense | write | `PATCH /api/v1/recurring-expenses/:id` | 2.0.0 |
 | `delete_recurring_expense` | Delete recurring expense | write | `DELETE /api/v1/recurring-expenses/:id` | 2.0.0 |
+| `create_trend_report` | Create trend report | write | `POST /api/v1/trend-reports` | 2.1.0 |
+| `update_trend_report` | Update trend report | write | `PATCH /api/v1/trend-reports/:id`<br>`GET /api/v1/trend-reports/:id` | 2.1.0 |
+| `delete_trend_report` | Delete trend report | write | `DELETE /api/v1/trend-reports/:id` | 2.1.0 |
+| `create_budget` | Create budget | write | `POST /api/v1/budgets`<br>`GET /api/v1/categories`<br>`GET /api/v1/settings` | 2.1.0 |
+| `update_budget` | Update budget | write | `PATCH /api/v1/budgets/:id`<br>`GET /api/v1/categories` | 2.1.0 |
+| `delete_budget` | Delete budget | write | `DELETE /api/v1/budgets/:id` | 2.1.0 |
+| `create_challenge` | Create challenge | write | `POST /api/v1/challenges`<br>`GET /api/v1/categories` | 2.1.0 |
+| `update_challenge` | Update challenge | write | `PATCH /api/v1/challenges/:id`<br>`GET /api/v1/categories` | 2.1.0 |
+| `delete_challenge` | Delete challenge | write | `DELETE /api/v1/challenges/:id` | 2.1.0 |
 | `update_settings` | Update settings | write | `PATCH /api/v1/settings` | 2.0.0 |
 
 ## Intentionally not exposed
@@ -47,43 +61,32 @@ Generated from the tool registry in `src/tools` by `npm run docs`. `npm run chec
 | `POST /api/v1/auth/reset-password` | Sign-in and session management of the Monexa app; connected apps authenticate with OAuth. |
 | `POST /api/v1/auth/sessions/revoke` | Sign-in and session management of the Monexa app; connected apps authenticate with OAuth. |
 | `POST /api/v1/auth/tokens/renew` | Sign-in and session management of the Monexa app; connected apps authenticate with OAuth. |
-| `GET /api/v1/budgets` | Budgets are planned for a minor release. |
-| `POST /api/v1/budgets` | Budgets are planned for a minor release. |
-| `DELETE /api/v1/budgets/:id` | Budgets are planned for a minor release. |
-| `GET /api/v1/budgets/:id` | Budgets are planned for a minor release. |
-| `PATCH /api/v1/budgets/:id` | Budgets are planned for a minor release. |
-| `GET /api/v1/budgets/suggestion` | Budgets are planned for a minor release. |
 | `GET /api/v1/categories/:id` | list_categories returns the same data. |
-| `GET /api/v1/challenges` | Challenges are planned for a minor release. |
-| `POST /api/v1/challenges` | Challenges are planned for a minor release. |
-| `DELETE /api/v1/challenges/:id` | Challenges are planned for a minor release. |
-| `GET /api/v1/challenges/:id` | Challenges are planned for a minor release. |
-| `PATCH /api/v1/challenges/:id` | Challenges are planned for a minor release. |
 | `GET /api/v1/exchange-rates/rate` | UI helper for the shared-group expense form. |
-| `GET /api/v1/groups` | Shared groups are planned for a minor release. |
-| `POST /api/v1/groups` | Shared groups are planned for a minor release. |
-| `DELETE /api/v1/groups/:id` | Shared groups are planned for a minor release. |
-| `GET /api/v1/groups/:id` | Shared groups are planned for a minor release. |
-| `PATCH /api/v1/groups/:id` | Shared groups are planned for a minor release. |
-| `GET /api/v1/groups/:id/balances` | Shared groups are planned for a minor release. |
-| `GET /api/v1/groups/:id/expenses` | Shared groups are planned for a minor release. |
-| `POST /api/v1/groups/:id/expenses` | Shared groups are planned for a minor release. |
-| `DELETE /api/v1/groups/:id/expenses/:expenseId` | Shared groups are planned for a minor release. |
-| `PATCH /api/v1/groups/:id/expenses/:expenseId` | Shared groups are planned for a minor release. |
-| `DELETE /api/v1/groups/:id/invite-code` | Shared groups are planned for a minor release. |
-| `POST /api/v1/groups/:id/invite-code` | Shared groups are planned for a minor release. |
-| `DELETE /api/v1/groups/:id/me` | Shared groups are planned for a minor release. |
-| `PATCH /api/v1/groups/:id/me` | Shared groups are planned for a minor release. |
-| `POST /api/v1/groups/:id/members` | Shared groups are planned for a minor release. |
-| `DELETE /api/v1/groups/:id/members/:memberId` | Shared groups are planned for a minor release. |
-| `PATCH /api/v1/groups/:id/members/:memberId` | Shared groups are planned for a minor release. |
-| `DELETE /api/v1/groups/:id/members/:memberId/link` | Shared groups are planned for a minor release. |
-| `GET /api/v1/groups/:id/settlements` | Shared groups are planned for a minor release. |
-| `POST /api/v1/groups/:id/settlements` | Shared groups are planned for a minor release. |
-| `DELETE /api/v1/groups/:id/settlements/:settlementId` | Shared groups are planned for a minor release. |
-| `GET /api/v1/groups/:id/stats` | Shared groups are planned for a minor release. |
-| `GET /api/v1/groups/join/:code` | Shared groups are planned for a minor release. |
-| `POST /api/v1/groups/join/:code` | Shared groups are planned for a minor release. |
+| `GET /api/v1/groups` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `POST /api/v1/groups` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `DELETE /api/v1/groups/:id` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `GET /api/v1/groups/:id` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `PATCH /api/v1/groups/:id` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `GET /api/v1/groups/:id/balances` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `GET /api/v1/groups/:id/expenses` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `POST /api/v1/groups/:id/expenses` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `DELETE /api/v1/groups/:id/expenses/:expenseId` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `PATCH /api/v1/groups/:id/expenses/:expenseId` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `DELETE /api/v1/groups/:id/invite-code` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `POST /api/v1/groups/:id/invite-code` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `DELETE /api/v1/groups/:id/me` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `PATCH /api/v1/groups/:id/me` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `POST /api/v1/groups/:id/members` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `DELETE /api/v1/groups/:id/members/:memberId` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `PATCH /api/v1/groups/:id/members/:memberId` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `DELETE /api/v1/groups/:id/members/:memberId/link` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `GET /api/v1/groups/:id/settlements` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `POST /api/v1/groups/:id/settlements` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `DELETE /api/v1/groups/:id/settlements/:settlementId` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `GET /api/v1/groups/:id/stats` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `GET /api/v1/groups/join/:code` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
+| `POST /api/v1/groups/join/:code` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
 | `GET /api/v1/health` | Infrastructure health check. |
 | `GET /api/v1/health/restricted` | Infrastructure health check. |
 | `GET /api/v1/legal-documents` | Legal documents are reviewed and accepted in the Monexa app. |
@@ -102,10 +105,6 @@ Generated from the tool registry in `src/tools` by `npm run docs`. `npm run chec
 | `GET /api/v1/records/summary` | get_spending_summary covers totals. |
 | `GET /api/v1/records/usual` | UI shortcut for filling in a new record. |
 | `GET /api/v1/recurring-expenses/:id` | list_recurring_expenses returns the same data. |
-| `POST /api/v1/trend-reports` | Creating and editing trend reports is planned for a minor release. |
-| `DELETE /api/v1/trend-reports/:id` | Creating and editing trend reports is planned for a minor release. |
-| `GET /api/v1/trend-reports/:id` | list_trend_reports returns the same data. |
-| `PATCH /api/v1/trend-reports/:id` | Creating and editing trend reports is planned for a minor release. |
 | `PATCH /api/v1/users` | Profile changes are made in the Monexa app. |
 | `GET /api/v1/users/data/export` | Data export produces a downloadable file in the Monexa app. |
 | `GET /healthz` | Infrastructure health check. |

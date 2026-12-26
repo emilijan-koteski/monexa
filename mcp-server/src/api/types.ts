@@ -148,3 +148,72 @@ export interface RecordSummary {
   amount: number;
   currency: Currency;
 }
+
+export type BudgetPeriodType = "WEEKLY" | "MONTHLY" | "YEARLY";
+export type BudgetStatus = "OK" | "LOW" | "OVER";
+export type ChallengePeriodType = Exclude<BudgetPeriodType, "YEARLY">;
+export type ChallengeStatus = "OK" | "REACHED" | "OVER";
+
+/** A calendar day as YYYY-MM-DD. */
+export type Day = string;
+
+export interface BudgetPeriodTotals {
+  periodStart: Day;
+  periodEnd: Day;
+  limit: number;
+  spent: number;
+  left: number;
+  percentLeft: number;
+  status: BudgetStatus;
+}
+
+export interface Budget {
+  id: number;
+  name: string | null;
+  allCategories: boolean;
+  categoryIds: number[];
+  period: BudgetPeriodType;
+  currency: Currency;
+  current: BudgetPeriodTotals & {
+    daysLeft: number;
+    spentToday: number;
+    dailyAllowance: number | null;
+    allowanceFromTomorrow: boolean;
+  };
+}
+
+export interface BudgetDetails extends Budget {
+  selected: BudgetPeriodTotals & {
+    series: { date: Day; spent: number }[];
+    categories: { categoryId: number; spent: number }[];
+  };
+  history: BudgetPeriodTotals[];
+}
+
+export interface BudgetSuggestion {
+  periods: { periodStart: Day; spent: number }[];
+  average: number | null;
+}
+
+export interface ChallengePeriodCount {
+  periodStart: Day;
+  periodEnd: Day;
+  count: number;
+  limit: number | null;
+  left: number | null;
+  status: ChallengeStatus | null;
+}
+
+export interface Challenge {
+  id: number;
+  categoryId: number;
+  period: ChallengePeriodType;
+  reminders: boolean;
+  current: ChallengePeriodCount & { daysLeft: number };
+}
+
+export interface ChallengeDetails extends Challenge {
+  startedOn: Day;
+  history: ChallengePeriodCount[];
+  results: { finished: number; kept: number };
+}

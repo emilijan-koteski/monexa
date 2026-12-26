@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import type { ApiClient } from "../api/client.js";
 import type { Category } from "../api/types.js";
 import { defineTool } from "./definition.js";
 import {
@@ -31,12 +32,19 @@ const categoryResultSchema = z.object({ category: categorySchema });
 
 const categoryIdSchema = idSchema("Category ID from list_categories.");
 
-const colorSchema = z.string().regex(HEX_COLOR_PATTERN, HEX_COLOR_MESSAGE).describe("Display color as a hex code, e.g. #1976d2.");
+export const colorSchema = z.string().regex(HEX_COLOR_PATTERN, HEX_COLOR_MESSAGE).describe("Display color as a hex code, e.g. #1976d2.");
 
-const newColorSchema = z
-  .string()
-  .regex(HEX_COLOR_OR_EMPTY_PATTERN, `${HEX_COLOR_MESSAGE} or an empty string`)
-  .describe("New display color as a hex code, e.g. #1976d2; an empty string removes it.");
+/** A color that an empty string resets; the description says what the reset does. */
+export function resettableColorSchema(description: string) {
+  return z.string().regex(HEX_COLOR_OR_EMPTY_PATTERN, `${HEX_COLOR_MESSAGE} or an empty string`).describe(description);
+}
+
+/** Looks up category names, so that results that refer to categories by ID can be read without another call. */
+export async function categoryNames(api: ApiClient): Promise<(categoryId: number) => string | null> {
+  const categories = await api.get<Category[]>("/categories");
+  const namesById = new Map(categories.map((category) => [category.id, category.name]));
+  return (categoryId) => namesById.get(categoryId) ?? null;
+}
 
 export const listCategories = defineTool({
   name: "list_categories",
@@ -88,7 +96,7 @@ export const updateCategory = defineTool({
       name: nameSchema("New name.").optional(),
       type: categoryTypeSchema.optional().describe("New type: INCOME or EXPENSE."),
       description: z.string().optional().describe("New description; an empty string removes it."),
-      color: newColorSchema.optional(),
+      color: resettableColorSchema("New display color as a hex code, e.g. #1976d2; an empty string removes it.").optional(),
     }),
   ),
   outputSchema: categoryResultSchema,

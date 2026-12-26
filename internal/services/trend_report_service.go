@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -409,15 +410,18 @@ func (s *TrendReportService) GetMonthlyDetails(ctx context.Context, req requests
 	}, nil
 }
 
+// loadCategories refuses unknown categories instead of leaving them out, so a report never covers less than was asked for.
 func (s *TrendReportService) loadCategories(ctx context.Context, userID uint, categoryIDs []uint) ([]models.Category, error) {
+	uniqueIDs := slices.Compact(slices.Sorted(slices.Values(categoryIDs)))
+
 	var categories []models.Category
 	if err := s.db.WithContext(ctx).
-		Where("id IN ? AND user_id = ?", categoryIDs, userID).
+		Where("id IN ? AND user_id = ?", uniqueIDs, userID).
 		Find(&categories).Error; err != nil {
 		return nil, fmt.Errorf("failed to load categories: %w", err)
 	}
-	if len(categories) == 0 {
-		return nil, fmt.Errorf("%w: no valid categories found", ErrReferenceNotFound)
+	if len(categories) != len(uniqueIDs) {
+		return nil, fmt.Errorf("%w: some of the chosen categories do not exist", ErrReferenceNotFound)
 	}
 	return categories, nil
 }

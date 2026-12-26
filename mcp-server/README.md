@@ -1,6 +1,6 @@
 # Monexa MCP server
 
-Remote [Model Context Protocol](https://modelcontextprotocol.io) server for [Monexa](https://monexa.world), served over Streamable HTTP at `https://mcp.monexa.world/mcp`. It lets AI assistants read and manage a user's records, categories, payment methods, recurring expenses, trend reports and settings.
+Remote [Model Context Protocol](https://modelcontextprotocol.io) server for [Monexa](https://monexa.world), served over Streamable HTTP at `https://mcp.monexa.world/mcp`. It lets AI assistants read and manage a user's records, categories, payment methods, recurring expenses, budgets, challenges, trend reports and settings.
 
 This README is for developers and self-hosters. To connect an assistant, see the [user guide](../docs/MCP.md). The tools are listed in [TOOLS.md](TOOLS.md). Released under the MIT license.
 
@@ -106,7 +106,7 @@ When the backend gains a route or its delegated allowlist changes, `go run ./cmd
 
 ## Tools
 
-23 tools cover 25 of the backend's 104 API routes; the other 79 are intentionally excluded, such as sign-in, session and account-security routes, OAuth endpoints, legal documents, data export and trend report editing (see `src/tools/excluded.ts` and the end of [TOOLS.md](TOOLS.md)). Tool names are snake_case, input names are camelCase (for example `includeDetails`), and inputs are validated with zod before any API call. Every tool declares `title`, `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint: false`, and returns both `structuredContent` and a JSON text block.
+37 tools cover 40 of the backend's 104 API routes; the other 64 are intentionally excluded, such as sign-in, session and account-security routes, OAuth endpoints, legal documents, data export and shared groups (see `src/tools/excluded.ts` and the end of [TOOLS.md](TOOLS.md)). Tool names are snake_case, input names are camelCase (for example `includeDetails`), and inputs are validated with zod before any API call. Every tool declares `title`, `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint: false`, and returns both `structuredContent` and a JSON text block.
 
 ## Operations
 

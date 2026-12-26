@@ -4,8 +4,13 @@ All notable changes to the Monexa MCP server are recorded here. The format follo
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-26
+
 ### Added
 
+- Budgets: `list_budgets`, `get_budget`, `suggest_budget_amount`, `create_budget`, `update_budget` and `delete_budget`.
+- Challenges, which limit how many expenses a category may get per week or month: `list_challenges`, `get_challenge`, `create_challenge`, `update_challenge` and `delete_challenge`.
+- `create_trend_report`, `update_trend_report` and `delete_trend_report`. Trend reports were read-only before.
 - Currencies `HUF` and `RSD` in every currency parameter and result.
 - `place` on records and recurring expenses: a shop, restaurant or other place the user typed. It can be set when creating and updating them, and `list_records` and `get_spending_summary` can filter by it.
 - `get_place_summary`, which totals expenses, or the records of one category, by place.
@@ -53,6 +58,7 @@ All notable changes to the Monexa MCP server are recorded here. The format follo
 
 - Initial release: a local stdio MCP server published to npm as `monexa-mcp-server`, signing in with a Monexa email and password.
 
-[Unreleased]: https://github.com/emilijan-koteski/monexa/compare/mcp-v2.0.0...HEAD
+[Unreleased]: https://github.com/emilijan-koteski/monexa/compare/mcp-v2.1.0...HEAD
+[2.1.0]: https://github.com/emilijan-koteski/monexa/compare/mcp-v2.0.0...mcp-v2.1.0
 [2.0.0]: https://github.com/emilijan-koteski/monexa/releases/tag/mcp-v2.0.0
 [1.0.0]: https://github.com/emilijan-koteski/monexa/commit/25d2113
