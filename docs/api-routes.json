@@ -67,32 +67,32 @@
   {
     "method": "GET",
     "path": "/api/v1/budgets",
-    "delegated": false
+    "delegated": true
   },
   {
     "method": "POST",
     "path": "/api/v1/budgets",
-    "delegated": false
+    "delegated": true
   },
   {
     "method": "DELETE",
     "path": "/api/v1/budgets/:id",
-    "delegated": false
+    "delegated": true
   },
   {
     "method": "GET",
     "path": "/api/v1/budgets/:id",
-    "delegated": false
+    "delegated": true
   },
   {
     "method": "PATCH",
     "path": "/api/v1/budgets/:id",
-    "delegated": false
+    "delegated": true
   },
   {
     "method": "GET",
     "path": "/api/v1/budgets/suggestion",
-    "delegated": false
+    "delegated": true
   },
   {
     "method": "GET",
@@ -127,27 +127,27 @@
   {
     "method": "GET",
     "path": "/api/v1/challenges",
-    "delegated": false
+    "delegated": true
   },
   {
     "method": "POST",
     "path": "/api/v1/challenges",
-    "delegated": false
+    "delegated": true
   },
   {
     "method": "DELETE",
     "path": "/api/v1/challenges/:id",
-    "delegated": false
+    "delegated": true
   },
   {
     "method": "GET",
     "path": "/api/v1/challenges/:id",
-    "delegated": false
+    "delegated": true
   },
   {
     "method": "PATCH",
     "path": "/api/v1/challenges/:id",
-    "delegated": false
+    "delegated": true
   },
   {
     "method": "GET",
@@ -452,12 +452,12 @@
   {
     "method": "POST",
     "path": "/api/v1/trend-reports",
-    "delegated": false
+    "delegated": true
   },
   {
     "method": "DELETE",
     "path": "/api/v1/trend-reports/:id",
-    "delegated": false
+    "delegated": true
   },
   {
     "method": "GET",
@@ -467,7 +467,7 @@
   {
     "method": "PATCH",
     "path": "/api/v1/trend-reports/:id",
-    "delegated": false
+    "delegated": true
   },
   {
     "method": "GET",

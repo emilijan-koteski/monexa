@@ -12,10 +12,7 @@ const CONSENT = "OAuth consent screen; only the user may approve or deny an app 
 const LEGAL_DOCUMENTS = "Legal documents are reviewed and accepted in the Monexa app.";
 const LEGAL_DOCUMENT_HASHING = "Integrity tooling for publishing legal documents; not user data.";
 const INFRASTRUCTURE = "Infrastructure health check.";
-const TREND_REPORT_EDITING = "Creating and editing trend reports is planned for a minor release.";
-const SHARED_GROUPS = "Shared groups are planned for a minor release.";
-const BUDGETS = "Budgets are planned for a minor release.";
-const CHALLENGES = "Challenges are planned for a minor release.";
+const SHARED_GROUPS = "Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone.";
 
 export const excludedRoutes: readonly ExcludedRoute[] = [
   { route: "GET /.well-known/oauth-authorization-server", reason: OAUTH_PROTOCOL },
@@ -31,18 +28,7 @@ export const excludedRoutes: readonly ExcludedRoute[] = [
   { route: "POST /api/v1/auth/reset-password", reason: APP_AUTHENTICATION },
   { route: "POST /api/v1/auth/sessions/revoke", reason: APP_AUTHENTICATION },
   { route: "POST /api/v1/auth/tokens/renew", reason: APP_AUTHENTICATION },
-  { route: "GET /api/v1/budgets", reason: BUDGETS },
-  { route: "POST /api/v1/budgets", reason: BUDGETS },
-  { route: "DELETE /api/v1/budgets/:id", reason: BUDGETS },
-  { route: "GET /api/v1/budgets/:id", reason: BUDGETS },
-  { route: "PATCH /api/v1/budgets/:id", reason: BUDGETS },
-  { route: "GET /api/v1/budgets/suggestion", reason: BUDGETS },
   { route: "GET /api/v1/categories/:id", reason: "list_categories returns the same data." },
-  { route: "GET /api/v1/challenges", reason: CHALLENGES },
-  { route: "POST /api/v1/challenges", reason: CHALLENGES },
-  { route: "DELETE /api/v1/challenges/:id", reason: CHALLENGES },
-  { route: "GET /api/v1/challenges/:id", reason: CHALLENGES },
-  { route: "PATCH /api/v1/challenges/:id", reason: CHALLENGES },
   { route: "GET /api/v1/exchange-rates/rate", reason: "UI helper for the shared-group expense form." },
   { route: "GET /api/v1/groups", reason: SHARED_GROUPS },
   { route: "POST /api/v1/groups", reason: SHARED_GROUPS },
@@ -86,10 +72,6 @@ export const excludedRoutes: readonly ExcludedRoute[] = [
   { route: "GET /api/v1/records/summary", reason: "get_spending_summary covers totals." },
   { route: "GET /api/v1/records/usual", reason: "UI shortcut for filling in a new record." },
   { route: "GET /api/v1/recurring-expenses/:id", reason: "list_recurring_expenses returns the same data." },
-  { route: "POST /api/v1/trend-reports", reason: TREND_REPORT_EDITING },
-  { route: "DELETE /api/v1/trend-reports/:id", reason: TREND_REPORT_EDITING },
-  { route: "GET /api/v1/trend-reports/:id", reason: "list_trend_reports returns the same data." },
-  { route: "PATCH /api/v1/trend-reports/:id", reason: TREND_REPORT_EDITING },
   { route: "PATCH /api/v1/users", reason: "Profile changes are made in the Monexa app." },
   { route: "GET /api/v1/users/data/export", reason: "Data export produces a downloadable file in the Monexa app." },
   { route: "GET /healthz", reason: INFRASTRUCTURE },

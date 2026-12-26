@@ -34,9 +34,11 @@ export function deletedReply(id: number) {
 
 const UNEXPECTED_FAILURE_MESSAGE = "Something went wrong while talking to Monexa; try again.";
 const NO_CHANGES_MESSAGE = "Provide at least one field to change.";
+const NOT_A_CHANGE: ReadonlySet<string> = new Set(["id", "today"]);
 const DATE_FORMAT = "YYYY-MM-DD or an RFC 3339 timestamp such as 2026-03-05T14:30:00Z";
 const DATE_INPUT_PATTERN =
   /^\d{4}-\d{2}-\d{2}(T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d{1,9})?(Z|[+-]([01]\d|2[0-3]):[0-5]\d))?$/;
+const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const DATE_ONLY_LENGTH = "YYYY-MM-DD".length;
 const DAY_TIME = "T12:00:00Z";
 const START_OF_DAY = "T00:00:00Z";
@@ -137,10 +139,25 @@ function isCalendarDate(value: string): boolean {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
+/** A calendar day without a time, for the routes that count in the user's own days. */
+export function calendarDayInput(description: string) {
+  return z
+    .string()
+    .trim()
+    .regex(DAY_PATTERN, "must be YYYY-MM-DD")
+    .refine(isCalendarDate, "is not a valid calendar date")
+    .describe(`${description} Format: YYYY-MM-DD.`);
+}
+
+export const localTodayInput = calendarDayInput(
+  "The user's local date today, which decides the current period; defaults to today in UTC, so pass it when you know it.",
+);
+
 /** Rejects an update that changes nothing, so the model gets a clear error instead of a no-op call. */
 export function requireChanges<Schema extends z.ZodObject>(schema: Schema): Schema {
   return schema.refine(
-    (input: Record<string, unknown>) => Object.entries(input).some(([key, value]) => key !== "id" && value !== undefined),
+    (input: Record<string, unknown>) =>
+      Object.entries(input).some(([key, value]) => !NOT_A_CHANGE.has(key) && value !== undefined),
     NO_CHANGES_MESSAGE,
   );
 }

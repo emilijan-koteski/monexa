@@ -2,7 +2,9 @@ import type { CallToolResult, McpServer, ServerContext } from "@modelcontextprot
 import type { ApiClient } from "../api/client.js";
 import { apiClientFor, type AppContext } from "../context.js";
 import { log } from "../log.js";
+import { createBudget, deleteBudget, getBudget, listBudgets, suggestBudgetAmount, updateBudget } from "./budgets.js";
 import { createCategory, deleteCategory, listCategories, updateCategory } from "./categories.js";
+import { createChallenge, deleteChallenge, getChallenge, listChallenges, updateChallenge } from "./challenges.js";
 import type { ToolDefinition } from "./definition.js";
 import { createPaymentMethod, deletePaymentMethod, listPaymentMethods, updatePaymentMethod } from "./payment-methods.js";
 import { getPlaceSummary } from "./places.js";
@@ -17,7 +19,13 @@ import {
 import { updateSettings } from "./settings.js";
 import { toError, toResult, ToolError } from "./shared.js";
 import { getSpendingSummary } from "./summary.js";
-import { getTrendReportData, listTrendReports } from "./trend-reports.js";
+import {
+  createTrendReport,
+  deleteTrendReport,
+  getTrendReportData,
+  listTrendReports,
+  updateTrendReport,
+} from "./trend-reports.js";
 
 export type { ToolDefinition } from "./definition.js";
 
@@ -35,6 +43,11 @@ export const toolDefinitions: readonly ToolDefinition[] = [
   listRecurringExpenses,
   listTrendReports,
   getTrendReportData,
+  listBudgets,
+  getBudget,
+  suggestBudgetAmount,
+  listChallenges,
+  getChallenge,
   createRecord,
   updateRecord,
   deleteRecord,
@@ -47,6 +60,15 @@ export const toolDefinitions: readonly ToolDefinition[] = [
   createRecurringExpense,
   updateRecurringExpense,
   deleteRecurringExpense,
+  createTrendReport,
+  updateTrendReport,
+  deleteTrendReport,
+  createBudget,
+  updateBudget,
+  deleteBudget,
+  createChallenge,
+  updateChallenge,
+  deleteChallenge,
   updateSettings,
 ];
 
