@@ -117,6 +117,11 @@ func (s *RecurringExpenseService) Create(ctx context.Context, req requests.Recur
 		if err := ensurePaymentMethodOwned(tx, recurringExpense.UserID, recurringExpense.PaymentMethodID); err != nil {
 			return err
 		}
+		isWant, err := staysWant(tx, recurringExpense.IsWant, recurringExpense.CategoryID)
+		if err != nil {
+			return err
+		}
+		recurringExpense.IsWant = isWant
 		if err := tx.Create(&recurringExpense).Error; err != nil {
 			return err
 		}
@@ -203,6 +208,11 @@ func applyRecurringExpenseChanges(tx *gorm.DB, recurringExpense *models.Recurrin
 	if req.IsWant != nil {
 		recurringExpense.IsWant = *req.IsWant
 	}
+	isWant, err := staysWant(tx, recurringExpense.IsWant, recurringExpense.CategoryID)
+	if err != nil {
+		return err
+	}
+	recurringExpense.IsWant = isWant
 	if req.IsActive != nil {
 		recurringExpense.IsActive = *req.IsActive
 	}

@@ -134,6 +134,11 @@ func (s *RecordService) Create(ctx context.Context, req requests.RecordRequest) 
 		if err := ensurePaymentMethodOwned(tx, record.UserID, record.PaymentMethodID); err != nil {
 			return err
 		}
+		isWant, err := staysWant(tx, record.IsWant, record.CategoryID)
+		if err != nil {
+			return err
+		}
+		record.IsWant = isWant
 		return tx.Create(&record).Error
 	}); err != nil {
 		return nil, err
@@ -174,12 +179,14 @@ func (s *RecordService) Update(ctx context.Context, req requests.RecordRequest) 
 func recordChanges(tx *gorm.DB, record *models.Record, req requests.RecordRequest) (map[string]any, error) {
 	managed := record.GroupExpenseShareID != nil && record.GroupSyncDetachedAt == nil
 	updates := map[string]any{}
+	categoryID := record.CategoryID
 
 	if req.CategoryID != nil && *req.CategoryID != record.CategoryID {
 		if err := ensureCategoryOwned(tx, *req.UserID, *req.CategoryID); err != nil {
 			return nil, err
 		}
-		updates["category_id"] = *req.CategoryID
+		categoryID = *req.CategoryID
+		updates["category_id"] = categoryID
 	}
 	if req.PaymentMethodID != nil && *req.PaymentMethodID != record.PaymentMethodID {
 		if err := ensurePaymentMethodOwned(tx, *req.UserID, *req.PaymentMethodID); err != nil {
@@ -209,8 +216,16 @@ func recordChanges(tx *gorm.DB, record *models.Record, req requests.RecordReques
 			updates["description"] = *req.Description
 		}
 	}
+	isWant := record.IsWant
 	if req.IsWant != nil {
-		updates["is_want"] = *req.IsWant
+		isWant = *req.IsWant
+	}
+	isWant, err := staysWant(tx, isWant, categoryID)
+	if err != nil {
+		return nil, err
+	}
+	if req.IsWant != nil || isWant != record.IsWant {
+		updates["is_want"] = isWant
 	}
 	if req.Date != nil && !req.Date.Equal(record.Date) {
 		if managed {

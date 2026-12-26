@@ -105,6 +105,9 @@ func (s *CategoryService) Update(ctx context.Context, req requests.CategoryReque
 			if err := ensureNotNeededAsExpense(tx, category.ID); err != nil {
 				return err
 			}
+			if err := tx.Model(&models.Record{}).Where("category_id = ? AND is_want", category.ID).Update("is_want", false).Error; err != nil {
+				return fmt.Errorf("failed to clear want marks: %w", err)
+			}
 		}
 		return tx.Save(&category).Error
 	}); err != nil {

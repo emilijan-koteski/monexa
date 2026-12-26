@@ -191,7 +191,7 @@ func (s *ExportService) exportRecords(ctx context.Context, userID uint, startDat
 
 	query := s.db.WithContext(ctx).
 		Table("records").
-		Select("payment_methods.name as payment_method_name, categories.name as category_name, records.amount, records.currency, records.date, records.description, records.is_want and coalesce(categories.type = ?, false) as is_want", types.Expense).
+		Select("payment_methods.name as payment_method_name, categories.name as category_name, records.amount, records.currency, records.date, records.description, records.is_want").
 		Joins("LEFT JOIN categories ON categories.id = records.category_id").
 		Joins("LEFT JOIN payment_methods ON payment_methods.id = records.payment_method_id").
 		Where("records.user_id = ? AND records.deleted_at IS NULL", userID)
