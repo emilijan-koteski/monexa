@@ -1046,6 +1046,19 @@ func Migrate(db *gorm.DB) {
 				`).Error
 			},
 		},
+		{
+			ID: "20261226180000_let_records_outlive_recurring_expenses",
+			Migrate: func(tx *gorm.DB) error {
+				return tx.Exec("alter table records drop constraint if exists fk_records_recurring_expense").Error
+			},
+			Rollback: func(tx *gorm.DB) error {
+				return tx.Exec(`
+					update records set recurring_expense_id = null
+					where not exists (select 1 from recurring_expenses where recurring_expenses.id = records.recurring_expense_id);
+					alter table records add constraint fk_records_recurring_expense foreign key (recurring_expense_id) references recurring_expenses(id);
+				`).Error
+			},
+		},
 	})
 
 	if err := m.Migrate(); err != nil {
