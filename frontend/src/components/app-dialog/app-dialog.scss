@@ -1,0 +1,43 @@
+@use '../../styles/colors' as *;
+
+$short-area: 280px;
+$min-content-height: 64px;
+
+.app-dialog {
+  padding-top: var(--covered-top, 0);
+  padding-bottom: var(--covered-bottom, 0);
+
+  .MuiDialogContent-root {
+    overscroll-behavior: contain;
+  }
+
+  &.full-screen > .MuiBackdrop-root {
+    background-color: $color-background-lighter;
+  }
+
+  > .MuiDialog-container {
+    container: dialog-area / size;
+  }
+
+  @container dialog-area (max-height: #{$short-area}) {
+    .MuiDialog-paper {
+      margin-block: 0;
+      max-height: 100%;
+    }
+
+    .MuiDialogTitle-root,
+    .help-dialog-title {
+      position: absolute;
+      visibility: hidden;
+    }
+
+    .MuiDialogContent-root {
+      min-height: $min-content-height;
+      padding-block: 8px;
+    }
+
+    .MuiDialogActions-root {
+      padding-block: 8px;
+    }
+  }
+}
