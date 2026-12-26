@@ -8,6 +8,7 @@ import EmptyState from '../../../components/empty-state/EmptyState';
 import HelpHint from '../../../components/help-hint/HelpHint';
 import { BudgetPeriod } from '../../../enums/BudgetPeriod';
 import { useToday } from '../../../hooks/useToday';
+import { categorySource } from '../../../services/categoryStatisticsService';
 import type { PeriodComparison } from '../../../types/periods';
 import { formatExactAmount } from '../../../utils/budgets';
 import { formatPreviousCount, getCategoryUsage, rankByFrequency } from '../../../utils/frequency';
@@ -72,7 +73,7 @@ const FrequencyRanking = () => {
         <Typography variant="overline" component="h2" color="text.secondary">{t('FREQUENCY_TITLE')}</Typography>
         <HelpHint about={t('FREQUENCY_TITLE')}>{t('FREQUENCY_HELP')}</HelpHint>
       </Box>
-      <PeriodComparisonView periods={PERIODS}>
+      <PeriodComparisonView source={categorySource} periods={PERIODS}>
         {(comparison) => <FrequencyRows comparison={comparison} />}
       </PeriodComparisonView>
     </Box>

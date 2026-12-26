@@ -41,6 +41,10 @@ $add-button-height: 40.5px;
 
   .insights-tabs {
     @include page-tabs;
+
+    .MuiTab-root {
+      flex-basis: auto;
+    }
   }
 
   .year-filter {

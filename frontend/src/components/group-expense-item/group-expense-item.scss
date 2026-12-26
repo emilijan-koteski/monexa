@@ -49,6 +49,17 @@
     white-space: nowrap;
   }
 
+  .expense-place {
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+    color: $color-info;
+
+    svg {
+      margin-right: 5px;
+      font-size: 0.7rem;
+    }
+  }
+
   .expense-caption {
     font-size: 0.8rem;
     color: $color-text-soft;

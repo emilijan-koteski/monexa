@@ -1,3 +1,2 @@
-/** Truncate a string to a maximum length and append a suffix. */
-export const truncateText = (text: string, maxLength: number, suffix = '...'): string =>
-  text.length > maxLength ? `${text.slice(0, maxLength)}${suffix}` : text;
+/** The same for texts that differ only in case or spaces, which the server treats as one. */
+export const textKey = (text: string): string => text.trim().replace(/\s+/g, ' ').toLowerCase();

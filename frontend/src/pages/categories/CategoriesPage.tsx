@@ -7,6 +7,7 @@ import PeriodStepper from '../../components/period-stepper/PeriodStepper';
 import { FilterPeriod } from '../../enums/FilterPeriod';
 import { useCategoryFilters, type ChangeFilters } from '../../hooks/useCategoryFilters';
 import { useCategoryStatistics } from '../../services/categoryStatisticsService';
+import { usePlaces } from '../../services/placeService';
 import { includeCategories, isCalendarPeriod, toStatisticsFilter } from '../../utils/categoryFilters';
 import { getExcluded, toSections } from '../../utils/categoryView';
 import { combineLoads, describeKeptData } from '../../utils/queryLoads';
@@ -24,11 +25,11 @@ const CategoriesPage = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const statisticsQuery = useCategoryStatistics(toStatisticsFilter(filters), isReady);
-  const load = combineLoads(statisticsQuery, paymentMethodsQuery);
+  const load = combineLoads(statisticsQuery, paymentMethodsQuery, usePlaces());
   const { data: statistics } = statisticsQuery;
   const { isOffline, isUpdating } = describeKeptData(statisticsQuery);
 
-  const { view, period, days, search, paymentMethodIds, excludedIds } = filters;
+  const { view, period, days, search, place, paymentMethodIds, excludedIds } = filters;
   const isOutdated = isUpdating || (hasWrongDates && period === FilterPeriod.CUSTOM);
   const paymentMethods = paymentMethodsQuery.data ?? [];
   const sections = useMemo(() => toSections(statistics?.categories ?? [], view, excludedIds), [statistics, view, excludedIds]);
@@ -71,7 +72,7 @@ const CategoriesPage = () => {
               <CategoryBreakdown
                 sections={sections}
                 currency={statistics.currency}
-                hasRecordFilters={search !== '' || paymentMethodIds.length > 0}
+                hasRecordFilters={search !== '' || place !== '' || paymentMethodIds.length > 0}
                 onChange={changeFilters}
               />
               {filteredView}

@@ -48,7 +48,7 @@ function CategoryDialog({
     control,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<CategoryFormData>({
     resolver: zodResolver(categorySchema),
     defaultValues: {
@@ -94,6 +94,7 @@ function CategoryDialog({
       open={open}
       onClose={handleClose}
       id="category-dialog"
+      hasUnsavedInput={isDirty}
       maxWidth="sm"
       fullWidth
       fullScreen={isMobile}

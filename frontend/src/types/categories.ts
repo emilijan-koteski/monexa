@@ -11,6 +11,7 @@ export interface CategoryFilters {
   days: PeriodDays | null;
   paymentMethodIds: number[];
   search: string;
+  place: string;
   excludedIds: number[];
 }
 

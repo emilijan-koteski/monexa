@@ -20,66 +20,6 @@
         gap: $phone-field-gap;
       }
 
-      .quick-create-link {
-        @include touch-area;
-
-        display: inline-flex;
-        align-items: center;
-        align-self: flex-start;
-        gap: 4px;
-        margin-top: -6px;
-        padding: 0 14px;
-        border-radius: $border-radius-xs;
-        color: $color-text-secondary;
-        transition: color $transition-fast;
-
-        @include sm-down {
-          min-height: 16px;
-        }
-
-        .quick-create-icon {
-          font-size: 10px;
-        }
-
-        &:hover {
-          color: $color-text-primary;
-        }
-      }
-
-      .description-suggestions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: -4px;
-        margin-bottom: 8px;
-        padding: 0 14px;
-
-        .suggestion-skeleton {
-          border-radius: $border-radius-lg;
-        }
-
-        .suggestion-chip {
-          background-color: $color-input-background;
-          border-color: $color-border-control;
-          color: $color-text-secondary;
-          cursor: pointer;
-
-          @include hover-border;
-
-          @include touch {
-            height: 32px;
-          }
-
-          &:hover {
-            color: $color-text-primary;
-          }
-        }
-
-        @include touch {
-          row-gap: 12px;
-        }
-      }
-
       .amount-currency-row {
         display: flex;
         gap: 1rem;

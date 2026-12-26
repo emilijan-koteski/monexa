@@ -10,7 +10,7 @@ import type { CategoryStatItem } from '../../../types/responses';
 import { includeCategories } from '../../../utils/categoryFilters';
 
 const MAX_NAMED_CATEGORIES = 2;
-const NO_FILTERS = { excludedIds: [], search: '', paymentMethodIds: [] };
+const NO_FILTERS = { excludedIds: [], search: '', place: '', paymentMethodIds: [] };
 
 interface FilterToken {
   label: string;
@@ -32,12 +32,13 @@ const toExcludedTokens = (excluded: CategoryStatItem[], t: TFunction): FilterTok
 /** Says that the numbers below are not everything, and why, with a way to take each filter off. */
 const FilteredViewBar = ({ filters, excluded, paymentMethods, onChange }: FilteredViewBarProps) => {
   const { t } = useTranslation();
-  const { search, paymentMethodIds } = filters;
+  const { search, place, paymentMethodIds } = filters;
   const methodNames = paymentMethods.filter(({ id }) => paymentMethodIds.includes(id)).map(({ name }) => name).join(', ');
 
   const tokens = [
     ...toExcludedTokens(excluded, t),
     ...(search ? [{ label: t('QUOTED', { text: search }), remove: () => ({ search: '' }) }] : []),
+    ...(place ? [{ label: place, remove: () => ({ place: '' }) }] : []),
     ...(methodNames ? [{ label: methodNames, remove: () => ({ paymentMethodIds: [] }) }] : []),
   ];
 

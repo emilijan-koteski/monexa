@@ -50,9 +50,11 @@ import {
   rememberCurrency,
 } from '../../utils/groups';
 import { groupErrorMessage } from '../../utils/groupErrors';
+import { mergeTexts } from '../../utils/suggestions';
 import AmountField from '../amount-field/AmountField';
 import MemberChips from '../member-chips/MemberChips';
 import MemberAvatar from '../member-avatar/MemberAvatar';
+import PlaceField from '../place-field/PlaceField';
 
 interface GroupExpenseDialogProps {
   open: boolean;
@@ -88,6 +90,13 @@ function clampToTrip(group: Group, day: Date): Date {
 
 const centsToInput = (cents: number) => formatAmount(fromCents(cents).toFixed(2).replace(/\.00$/, ''));
 
+const savedAmountInput = (value?: number | null) => (value != null ? centsToInput(Math.round(value * 100)) : '');
+
+const savedExactInputs = (expense?: GroupExpense | null): Record<number, string> =>
+  expense?.splitType === SplitType.EXACT
+    ? Object.fromEntries(expense.shares.map((share) => [share.memberId, savedAmountInput(share.amount)]))
+    : {};
+
 function GroupExpenseDialog({ open, onClose, group, expenses, expense, fillAmount = false, onDelete }: GroupExpenseDialogProps) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -105,6 +114,7 @@ function GroupExpenseDialog({ open, onClose, group, expenses, expense, fillAmoun
   const [pending, setPending] = useState(false);
   const [manualRate, setManualRate] = useState<string | null>(null);
   const [title, setTitle] = useState('');
+  const [place, setPlace] = useState('');
   const [category, setCategory] = useState<GroupExpenseCategory>(GroupExpenseCategory.OTHER);
   const [categoryTouched, setCategoryTouched] = useState(false);
   const [payer, setPayer] = useState(meId);
@@ -120,19 +130,18 @@ function GroupExpenseDialog({ open, onClose, group, expenses, expense, fillAmoun
     }
     setClientId(newClientId());
     if (expense) {
-      setAmount(expense.amount != null ? centsToInput(Math.round(expense.amount * 100)) : '');
+      setAmount(savedAmountInput(expense.amount));
       setCurrency(expense.currency);
       setPending(fillAmount ? false : expense.pending);
       setManualRate(expense.rateIsManual ? String(expense.exchangeRate) : null);
       setTitle(expense.title);
+      setPlace(expense.place ?? '');
       setCategory(expense.category);
       setCategoryTouched(true);
       setPayer(expense.paidByMemberId);
       setSelected(expense.shares.map((share) => share.memberId));
       setMode(expense.splitType);
-      setExactValues(expense.splitType === SplitType.EXACT
-        ? Object.fromEntries(expense.shares.map((share) => [share.memberId, share.amount != null ? centsToInput(Math.round(share.amount * 100)) : '']))
-        : {});
+      setExactValues(savedExactInputs(expense));
       setDate(fromApiDay(expense.date));
       setNote(expense.note ?? '');
       return;
@@ -142,6 +151,7 @@ function GroupExpenseDialog({ open, onClose, group, expenses, expense, fillAmoun
     setPending(false);
     setManualRate(null);
     setTitle('');
+    setPlace('');
     setCategory(GroupExpenseCategory.OTHER);
     setCategoryTouched(false);
     setPayer(meId);
@@ -152,20 +162,8 @@ function GroupExpenseDialog({ open, onClose, group, expenses, expense, fillAmoun
     setNote('');
   }, [open, expense, fillAmount, group, members, meId]);
 
-  const titleSuggestions = useMemo(() => {
-    const seen = new Set<string>();
-    return expenses
-      .map((item) => item.title)
-      .filter((value) => {
-        const key = value.toLowerCase();
-        if (seen.has(key)) {
-          return false;
-        }
-        seen.add(key);
-        return true;
-      })
-      .slice(0, 20);
-  }, [expenses]);
+  const titleSuggestions = useMemo(() => mergeTexts(expenses.map((item) => item.title)).slice(0, 20), [expenses]);
+  const groupPlaces = useMemo(() => expenses.flatMap((item) => item.place ?? []), [expenses]);
 
   const foreign = currency !== group.baseCurrency;
   const day = toApiDay(date);
@@ -308,6 +306,12 @@ function GroupExpenseDialog({ open, onClose, group, expenses, expense, fillAmoun
     return t('GROUP_RATE_LINE', { from: currency, rate: quote.rate.toFixed(4).replace(/0+$/, '').replace(/\.$/, ''), to: group.baseCurrency });
   };
 
+  const hasUnsavedInput = amount !== savedAmountInput(expense?.amount)
+    || title !== (expense?.title ?? '')
+    || place !== (expense?.place ?? '')
+    || note !== (expense?.note ?? '')
+    || JSON.stringify(exactValues) !== JSON.stringify(savedExactInputs(expense));
+
   const save = async () => {
     if (!title.trim()) {
       toast.error(t('GROUP_TITLE_REQUIRED'));
@@ -330,6 +334,7 @@ function GroupExpenseDialog({ open, onClose, group, expenses, expense, fillAmoun
       : sortedSelected.map((memberId) => ({ memberId }));
     const payload: GroupExpenseRequest = {
       title: title.trim(),
+      place,
       pending,
       amount: pending || !total ? undefined : fromCents(total),
       currency,
@@ -360,7 +365,7 @@ function GroupExpenseDialog({ open, onClose, group, expenses, expense, fillAmoun
   };
 
   return (
-    <AppDialog open={open} onClose={() => !isSaving && onClose()} id="group-expense-dialog" maxWidth="sm" fullWidth fullScreen={isMobile}>
+    <AppDialog open={open} onClose={() => !isSaving && onClose()} id="group-expense-dialog" hasUnsavedInput={hasUnsavedInput} maxWidth="sm" fullWidth fullScreen={isMobile}>
       <DialogTitle className="expense-dialog-title">
         <span>{expense ? t('GROUP_EDIT_EXPENSE') : t('GROUP_NEW_EXPENSE')}</span>
         {expense && onDelete && (
@@ -453,6 +458,7 @@ function GroupExpenseDialog({ open, onClose, group, expenses, expense, fillAmoun
                 );
               })}
             </Box>
+            <PlaceField value={place} onChange={setPlace} nearbyPlaces={groupPlaces} />
           </Box>
 
           <Box className="section">

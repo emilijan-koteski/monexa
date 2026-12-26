@@ -1,4 +1,3 @@
-import type { FinancialRecord } from './models';
 import { CategoryType } from '../enums/CategoryType.ts';
 
 // Generic API Response Wrapper
@@ -19,12 +18,6 @@ export interface AuthResponse {
 export interface RecordSummary {
   amount: number;
   currency: string;
-}
-
-export interface RecordGroup {
-  date: string;
-  formattedDate: string;
-  records: FinancialRecord[];
 }
 
 // Category Responses

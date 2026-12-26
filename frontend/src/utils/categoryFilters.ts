@@ -41,6 +41,7 @@ export function readCategoryFilters(params: URLSearchParams, today: string, paym
     days: readDays(period, params, today),
     paymentMethodIds: readIds(params.get('payment')).filter(isKnown),
     search: (params.get('search') ?? '').trim(),
+    place: (params.get('place') ?? '').trim(),
     excludedIds: readIds(params.get('without')),
   };
 }
@@ -58,12 +59,13 @@ const writePeriod = (period: FilterPeriod, days: PeriodDays | null, today: strin
 
 /** Writes changed filters as address parameters, null for those at their default; a period always comes with its days. */
 export function toFilterParams(changes: Partial<CategoryFilters>, today: string): Record<string, string | null> {
-  const { view, period, days = null, paymentMethodIds, search, excludedIds } = changes;
+  const { view, period, days = null, paymentMethodIds, search, place, excludedIds } = changes;
   return {
     ...(view && { type: view === DEFAULT_VIEW ? null : view }),
     ...(period && writePeriod(period, days, today)),
     ...(paymentMethodIds && { payment: writeIds(paymentMethodIds) }),
     ...(search !== undefined && { search: search || null }),
+    ...(place !== undefined && { place: place || null }),
     ...(excludedIds && { without: writeIds(excludedIds) }),
   };
 }
@@ -76,10 +78,11 @@ export function startPeriod(period: FilterPeriod, shownDays: PeriodDays | null, 
 }
 
 /** The filters that the server applies; excluded categories are left out on the page. */
-export const toStatisticsFilter = ({ days, paymentMethodIds, search }: CategoryFilters) => ({
+export const toStatisticsFilter = ({ days, paymentMethodIds, search, place }: CategoryFilters) => ({
   ...(days && toRecordRange(days)),
   paymentMethodIds: paymentMethodIds.length > 0 ? paymentMethodIds : undefined,
   search: search || undefined,
+  place: place || undefined,
 });
 
 export const toggleId = (ids: number[], id: number): number[] =>
@@ -100,4 +103,10 @@ export function formatFilterPeriod({ period, days }: CategoryFilters, today: str
 export function categoryRecordsPath(categoryId: number, { periodStart, periodEnd }: PeriodDays): string {
   const params = new URLSearchParams({ period: FilterPeriod.CUSTOM, from: periodStart, to: periodEnd });
   return `/categories/${categoryId}?${params}`;
+}
+
+/** Link to the categories in which money was spent at a place during a period. */
+export function placeCategoriesPath(place: string, period: BudgetPeriod, days: PeriodDays, today: string): string {
+  const filters = Object.entries(toFilterParams({ period, days, place }, today));
+  return `/categories?${new URLSearchParams(filters.flatMap(([name, value]) => (value === null ? [] : [[name, value]])))}`;
 }

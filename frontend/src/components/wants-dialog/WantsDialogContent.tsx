@@ -3,7 +3,8 @@ import { Box, Button, CircularProgress, DialogActions, DialogContent, DialogTitl
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { useToday } from '../../hooks/useToday';
-import { usePeriodComparison } from '../../services/categoryStatisticsService';
+import { categorySource } from '../../services/categoryStatisticsService';
+import { usePeriodComparison } from '../../services/periodComparison';
 import { usePaymentMethods } from '../../services/paymentMethodService';
 import { useFilteredRecords, usePendingWants } from '../../services/recordService';
 import { formatExactAmount } from '../../utils/budgets';
@@ -28,7 +29,7 @@ function WantsDialogContent({ categoryId, categoryName, period, days, hintId, on
   const today = useToday();
   const recordsQuery = useFilteredRecords({ categoryId, ...toRecordRange(days), sortBy: 'date', sortOrder: 'desc' });
   const paymentMethodsQuery = usePaymentMethods();
-  const comparisonQuery = usePeriodComparison(period, days.periodStart);
+  const comparisonQuery = usePeriodComparison(categorySource, period, days.periodStart);
   const load = combineLoads(recordsQuery, paymentMethodsQuery, comparisonQuery);
   const { data: records } = recordsQuery;
   const { data: paymentMethods } = paymentMethodsQuery;

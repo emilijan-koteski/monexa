@@ -11,6 +11,7 @@ import type { PaymentMethod } from '../../../types/models';
 import { startPeriod } from '../../../utils/categoryFilters';
 import CustomDays from './CustomDays';
 import PaymentMethodMenu from './PaymentMethodMenu';
+import PlaceFilter from './PlaceFilter';
 import SearchField from './SearchField';
 
 const VIEWS = [
@@ -38,7 +39,7 @@ interface CategoryFilterPanelProps {
 const CategoryFilterPanel = ({ filters, paymentMethods, onChange, onWrongDates }: CategoryFilterPanelProps) => {
   const { t } = useTranslation();
   const today = useToday();
-  const { view, period, days, paymentMethodIds, search } = filters;
+  const { view, period, days, paymentMethodIds, search, place } = filters;
 
   const choosePeriod = (chosen: FilterPeriod) => {
     if (chosen !== period) {
@@ -72,6 +73,7 @@ const CategoryFilterPanel = ({ filters, paymentMethods, onChange, onWrongDates }
 
       <Box className="record-filters">
         <SearchField value={search} onChange={(text) => onChange(() => ({ search: text }))} />
+        <PlaceFilter value={place} onChange={(chosen) => onChange(() => ({ place: chosen }))} />
         <PaymentMethodMenu
           paymentMethods={paymentMethods}
           selectedIds={paymentMethodIds}

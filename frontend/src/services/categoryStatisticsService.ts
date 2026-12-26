@@ -1,11 +1,9 @@
 import { useIsFetching, useQuery } from '@tanstack/react-query';
 import { ENV } from '../config/env';
-import type { BudgetPeriod } from '../enums/BudgetPeriod';
-import type { PeriodComparison } from '../types/periods';
 import type { ApiResponse, CategoryStatistics } from '../types/responses';
 import { apiClient, createAuthHeaders } from '../api/apiClient';
 import { liveQuery } from '../api/liveQuery';
-import { periodAround, shiftPeriod, toRecordRange } from '../utils/periods';
+import type { PeriodSource } from './periodComparison';
 
 const API_BASE_URL = ENV.API_BASE_URL;
 
@@ -14,6 +12,7 @@ export interface CategoryStatisticsFilter {
   endDate?: string;
   paymentMethodIds?: number[];
   search?: string;
+  place?: string;
 }
 
 export const categoryStatisticsApi = {
@@ -25,6 +24,7 @@ export const categoryStatisticsApi = {
       filter.paymentMethodIds.forEach(id => params.append('paymentMethodIds', id.toString()));
     }
     if (filter.search) params.append('search', filter.search);
+    if (filter.place) params.append('place', filter.place);
 
     const response = await apiClient(`${API_BASE_URL}/categories/statistics?${params.toString()}`, {
       method: 'GET',
@@ -45,8 +45,7 @@ export const categoryStatisticsQueryKeys = {
   all: ['categoryStatistics'] as const,
   statistics: (filter: CategoryStatisticsFilter) =>
     [...categoryStatisticsQueryKeys.all, filter] as const,
-  comparison: (period: BudgetPeriod, periodStart: string) =>
-    [...categoryStatisticsQueryKeys.all, 'comparison', period, periodStart] as const,
+  comparison: () => [...categoryStatisticsQueryKeys.all, 'comparison'] as const,
 };
 
 /** Loads statistics and keeps showing the last ones until those for newly chosen filters have arrived. */
@@ -63,22 +62,7 @@ export const useCategoryStatistics = (filter: CategoryStatisticsFilter, enabled 
 export const useIsReloadingStatistics = (): boolean =>
   useIsFetching({ queryKey: categoryStatisticsQueryKeys.all, predicate: ({ state }) => state.isInvalidated }) > 0;
 
-const comparePeriods = async (period: BudgetPeriod, periodStart: string): Promise<PeriodComparison> => {
-  const days = periodAround(period, periodStart);
-  const previousDays = shiftPeriod(period, periodStart, -1);
-  const [statistics, previousStatistics] = await Promise.all([
-    categoryStatisticsApi.getStatistics(toRecordRange(days)),
-    categoryStatisticsApi.getStatistics(toRecordRange(previousDays)),
-  ]);
-  return { period, days, statistics, previousDays, previousStatistics };
+export const categorySource: PeriodSource<CategoryStatistics> = {
+  queryKey: categoryStatisticsQueryKeys.comparison(),
+  load: categoryStatisticsApi.getStatistics,
 };
-
-/** Loads a period together with the one before it, and keeps showing the last result until a newly chosen period has arrived. */
-export const usePeriodComparison = (period: BudgetPeriod, periodStart: string, enabled = true) =>
-  useQuery({
-    queryKey: categoryStatisticsQueryKeys.comparison(period, periodStart),
-    queryFn: () => comparePeriods(period, periodStart),
-    enabled,
-    placeholderData: (previous) => previous,
-    ...liveQuery,
-  });

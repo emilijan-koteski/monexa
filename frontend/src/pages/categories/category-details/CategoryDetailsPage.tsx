@@ -14,7 +14,7 @@ import {
   ToggleButton,
 } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faArrowUp, faArrowDown, faCalendar, faDollarSign } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faArrowUp, faArrowDown, faCalendar, faDollarSign, faLocationDot } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
 import { toast } from 'react-toastify';
@@ -25,10 +25,12 @@ import { useCategoryStatistics } from '../../../services/categoryStatisticsServi
 import { useFilteredRecords, useUpdateRecord, useDeleteRecord } from '../../../services/recordService';
 import { useCategory } from '../../../services/categoryService';
 import { isManagedRecord } from '../../../services/groupService';
+import { usePlaceStatistics } from '../../../services/placeService';
 import { formatFilterPeriod, toStatisticsFilter } from '../../../utils/categoryFilters';
-import { formatRecordAmount } from '../../../utils/currency';
+import { formatCurrencyAmount, formatRecordAmount } from '../../../utils/currency';
 import { fromApiDateTime, fromApiDay, toApiDateTime, toApiDay } from '../../../utils/date';
 import { dateLocale } from '../../../utils/groups';
+import { groupByPlace } from '../../../utils/places';
 import { combineLoads } from '../../../utils/queryLoads';
 import RecordItem from '../../../components/record-item/RecordItem';
 import RecordDialog, { type RecordFormData } from '../../../components/record-dialog/RecordDialog';
@@ -36,10 +38,16 @@ import ConfirmationDialog from '../../../components/confirmation-dialog/Confirma
 import LoadError from '../../../components/load-error/LoadError';
 import EmptyState from '../../../components/empty-state/EmptyState';
 import type { FinancialRecord } from '../../../types/models';
-import type { RecordGroup } from '../../../types/responses.ts';
 
-type SortBy = 'date' | 'amount';
+type SortBy = 'date' | 'amount' | 'place';
 type SortOrder = 'asc' | 'desc';
+
+interface RecordSection {
+  key: string;
+  title?: string;
+  summary?: string;
+  records: FinancialRecord[];
+}
 
 const CategoryDetailsPage = () => {
   const { t, i18n } = useTranslation();
@@ -58,37 +66,51 @@ const CategoryDetailsPage = () => {
 
   const { filters, paymentMethodsQuery, isReady } = useCategoryFilters();
   const recordFilter = toStatisticsFilter(filters);
-  const recordsQuery = useFilteredRecords({ categoryId: isReady ? id : undefined, ...recordFilter, sortBy, sortOrder });
+  const isByPlace = sortBy === 'place';
+  const recordOrder = isByPlace ? { sortBy: 'date', sortOrder: 'desc' } as const : { sortBy, sortOrder };
+  const recordsQuery = useFilteredRecords({ categoryId: isReady ? id : undefined, ...recordFilter, ...recordOrder });
+  const placesQuery = usePlaceStatistics({ categoryId: id, ...recordFilter }, isReady && isByPlace);
   const statisticsQuery = useCategoryStatistics(recordFilter, isReady);
   const categoryQuery = useCategory(id);
-  const load = combineLoads(recordsQuery, statisticsQuery, paymentMethodsQuery, categoryQuery);
+  const load = combineLoads(recordsQuery, statisticsQuery, paymentMethodsQuery, categoryQuery, ...(isByPlace ? [placesQuery] : []));
   const { data: records, isLoading: recordsLoading } = recordsQuery;
   const { data: paymentMethods } = paymentMethodsQuery;
   const { data: category, isLoading: categoryLoading } = categoryQuery;
+  const { data: placeStatistics, isLoading: placesLoading } = placesQuery;
   const totals = statisticsQuery.data?.categories.find((entry) => entry.categoryId === id);
 
   const updateRecordMutation = useUpdateRecord();
   const deleteRecordMutation = useDeleteRecord();
 
-  const groupedRecords = useMemo((): RecordGroup[] => {
-    if (!records || sortBy !== 'date') return [];
+  const sections = useMemo((): RecordSection[] => {
+    if (!records) return [];
+    if (sortBy === 'amount') return [{ key: sortBy, records }];
 
-    const groups = new Map<string, FinancialRecord[]>();
+    if (sortBy === 'place') {
+      return placeStatistics
+        ? groupByPlace(records, placeStatistics, sortOrder === 'asc').map(({ place, totalAmount, records: atPlace }) => ({
+          key: place ?? '',
+          title: place ?? t('NO_PLACE'),
+          summary: [
+            t('RECORD_COUNT', { count: atPlace.length }),
+            totalAmount !== undefined && formatCurrencyAmount(totalAmount, placeStatistics.currency),
+          ].filter(Boolean).join(' · '),
+          records: atPlace,
+        }))
+        : [];
+    }
 
-    records.forEach(record => {
-      const dateKey = toApiDay(fromApiDateTime(record.date));
-      if (!groups.has(dateKey)) {
-        groups.set(dateKey, []);
-      }
-      groups.get(dateKey)!.push(record);
+    const days = new Map<string, FinancialRecord[]>();
+    records.forEach((record) => {
+      const day = toApiDay(fromApiDateTime(record.date));
+      days.set(day, [...(days.get(day) ?? []), record]);
     });
-
-    return Array.from(groups.entries()).map(([date, recs]) => ({
-      date,
-      formattedDate: format(fromApiDay(date), 'EEEE, d MMMM yyyy', { locale: dateLocale(i18n.language) }),
-      records: recs,
+    return [...days].map(([day, onDay]) => ({
+      key: day,
+      title: format(fromApiDay(day), 'EEEE, d MMMM yyyy', { locale: dateLocale(i18n.language) }),
+      records: onDay,
     }));
-  }, [records, sortBy, i18n.language]);
+  }, [records, placeStatistics, sortBy, sortOrder, i18n.language, t]);
 
   const handleBack = () => {
     goBack(`/categories${window.location.search}`);
@@ -101,6 +123,7 @@ const CategoryDetailsPage = () => {
   const activeFilters = [
     formatFilterPeriod(filters, today, i18n.language, t),
     filters.paymentMethodIds.map(getPaymentMethodName).join(', '),
+    filters.place,
     filters.search && t('QUOTED', { text: filters.search }),
   ].filter(Boolean).join(' · ');
 
@@ -126,7 +149,6 @@ const CategoryDetailsPage = () => {
 
   const handleDialogClose = () => {
     setDialogOpen(false);
-    setSelectedRecord(null);
   };
 
   const handleDialogSubmit = async (data: RecordFormData) => {
@@ -138,7 +160,8 @@ const CategoryDetailsPage = () => {
         paymentMethodId: data.paymentMethodId,
         amount: data.amount,
         currency: data.currency,
-        description: data.description ?? undefined,
+        description: data.description,
+        place: data.place,
         date: toApiDateTime(data.date),
         isWant: data.isWant,
       };
@@ -174,7 +197,7 @@ const CategoryDetailsPage = () => {
     setRecordToDelete(null);
   };
 
-  const isLoading = !isReady || recordsLoading || categoryLoading;
+  const isLoading = !isReady || recordsLoading || placesLoading || categoryLoading;
   const isAnyMutationLoading = updateRecordMutation.isPending || deleteRecordMutation.isPending;
 
   return (
@@ -216,6 +239,10 @@ const CategoryDetailsPage = () => {
               <FontAwesomeIcon icon={faDollarSign} />
               <span className="toggle-label">{t('AMOUNT')}</span>
             </ToggleButton>
+            <ToggleButton value="place" aria-label={t('PLACE')}>
+              <FontAwesomeIcon icon={faLocationDot} />
+              <span className="toggle-label">{t('PLACE')}</span>
+            </ToggleButton>
           </ToggleButtonGroup>
 
           <IconButton
@@ -236,46 +263,32 @@ const CategoryDetailsPage = () => {
               <CircularProgress />
             </Box>
           ) : records && records.length > 0 ? (
-            sortBy === 'date' ? (
-              <Stack gap={2}>
-                {groupedRecords.map(group => (
-                  <Box key={group.date} className="date-group">
-                    <Typography variant="overline" component="h2" className="date-header">
-                      {group.formattedDate}
-                    </Typography>
-                    <Stack gap={{ xs: 1, sm: 1.5 }}>
-                      {group.records.map(record => (
-                        <RecordItem
-                          key={record.id}
-                          record={record}
-                          categoryName={category?.name}
-                          categoryColor={category?.color}
-                          categoryType={category?.type}
-                          paymentMethodName={getPaymentMethodName(record.paymentMethodId)}
-                          onEdit={handleEditRecord}
-                          onDelete={handleDeleteClick}
-                        />
-                      ))}
-                    </Stack>
-                  </Box>
-                ))}
-              </Stack>
-            ) : (
-              <Stack gap={{ xs: 1, sm: 1.5 }}>
-                {records.map(record => (
-                  <RecordItem
-                    key={record.id}
-                    record={record}
-                    categoryName={category?.name}
-                    categoryColor={category?.color}
-                    categoryType={category?.type}
-                    paymentMethodName={getPaymentMethodName(record.paymentMethodId)}
-                    onEdit={handleEditRecord}
-                    onDelete={handleDeleteClick}
-                  />
-                ))}
-              </Stack>
-            )
+            <Stack gap={2}>
+              {sections.map(({ key, title, summary, records: inSection }) => (
+                <Box key={key} className="record-section">
+                  {title && (
+                    <Box className="section-header">
+                      <Typography variant={isByPlace ? 'subtitle1' : 'overline'} component="h2" className="section-title">{title}</Typography>
+                      {summary && <span className="section-summary">{summary}</span>}
+                    </Box>
+                  )}
+                  <Stack gap={{ xs: 1, sm: 1.5 }}>
+                    {inSection.map((record) => (
+                      <RecordItem
+                        key={record.id}
+                        record={record}
+                        categoryName={category?.name}
+                        categoryColor={category?.color}
+                        categoryType={category?.type}
+                        paymentMethodName={getPaymentMethodName(record.paymentMethodId)}
+                        onEdit={handleEditRecord}
+                        onDelete={handleDeleteClick}
+                      />
+                    ))}
+                  </Stack>
+                </Box>
+              ))}
+            </Stack>
           ) : (
             <EmptyState title={t('NO_RECORDS_FOUND')} message={t('NO_RECORDS_FOR_CATEGORY')} />
           )}

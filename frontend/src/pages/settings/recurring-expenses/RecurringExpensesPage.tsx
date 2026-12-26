@@ -64,7 +64,6 @@ const RecurringExpensesPage = () => {
 
   const handleDialogClose = () => {
     setDialogOpen(false);
-    setSelectedRecurringExpense(null);
   };
 
   const handleDialogSubmit = async (data: RecurringExpenseFormData) => {
@@ -74,7 +73,8 @@ const RecurringExpensesPage = () => {
         paymentMethodId: data.paymentMethodId,
         amount: data.amount,
         currency: data.currency,
-        description: data.description ?? undefined,
+        description: data.description,
+        place: data.place,
         frequency: data.frequency,
         startDate: toApiDateTime(data.startDate),
         endDate: data.endDate ? toApiDateTime(data.endDate) : undefined,

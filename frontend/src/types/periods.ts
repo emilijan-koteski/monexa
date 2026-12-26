@@ -6,11 +6,11 @@ export interface PeriodDays {
   periodEnd: string;
 }
 
-/** What was spent in each category in a period and in the one before it. */
-export interface PeriodComparison {
+/** The statistics of a period and of the one before it, for each category unless another kind is given. */
+export interface PeriodComparison<Statistics = CategoryStatistics> {
   period: BudgetPeriod;
   days: PeriodDays;
-  statistics: CategoryStatistics;
+  statistics: Statistics;
   previousDays: PeriodDays;
-  previousStatistics: CategoryStatistics;
+  previousStatistics: Statistics;
 }

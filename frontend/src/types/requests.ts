@@ -45,6 +45,7 @@ export interface RecordRequest {
   amount: number;
   currency: string;
   description?: string;
+  place?: string;
   date: string;
   isWant?: boolean;
 }
@@ -55,6 +56,7 @@ export interface RecordFilter {
   categoryId?: number;
   paymentMethodIds?: number[];
   search?: string;
+  place?: string;
   sortBy?: 'date' | 'amount';
   sortOrder?: 'asc' | 'desc';
 }
@@ -66,6 +68,7 @@ export interface RecurringExpenseRequest {
   amount: number;
   currency: string;
   description?: string;
+  place?: string;
   frequency: string;
   startDate: string;
   endDate?: string | null;

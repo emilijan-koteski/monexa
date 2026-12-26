@@ -8,6 +8,7 @@ import type { RecurringExpense } from '../../types/models';
 import { CategoryType } from '../../enums/CategoryType';
 import { formatRecordAmount } from '../../utils/currency';
 import { fromApiDateTime } from '../../utils/date';
+import PlaceTag from '../place-tag/PlaceTag';
 
 interface RecurringExpenseItemProps {
   recurringExpense: RecurringExpense;
@@ -33,7 +34,8 @@ function RecurringExpenseItem({
   disabled = false,
 }: RecurringExpenseItemProps) {
   const { t } = useTranslation();
-  const displayName = recurringExpense.description || categoryName || `Category #${recurringExpense.categoryId}`;
+  const { description, place } = recurringExpense;
+  const displayName = description || place || categoryName || `Category #${recurringExpense.categoryId}`;
   const isExpense = categoryType === CategoryType.EXPENSE;
 
   const schedule = recurringExpense.isActive
@@ -57,6 +59,7 @@ function RecurringExpenseItem({
               {paymentMethodName && (
                 <Chip label={paymentMethodName} size="small" variant="outlined" className="payment-method-chip" />
               )}
+              {place && description && <PlaceTag place={place} />}
             </Box>
           </Box>
           <Typography variant="h5" className={`recurring-amount ${isExpense ? 'expense' : 'income'}`}>

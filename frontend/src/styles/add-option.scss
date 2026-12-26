@@ -1,0 +1,30 @@
+@use './colors' as *;
+
+$list-padding: 8px;
+
+.MuiAutocomplete-listbox .MuiAutocomplete-option.add-option,
+.MuiMenu-list .MuiMenuItem-root.add-option {
+  position: sticky;
+  bottom: -$list-padding;
+  gap: 10px;
+  margin-bottom: -$list-padding;
+  border-top: 1px solid $color-border;
+  color: $color-text-link;
+
+  &,
+  &:hover,
+  &.Mui-focused,
+  &.Mui-focusVisible {
+    background-color: $color-background-lighter;
+  }
+
+  &:hover,
+  &.Mui-focused,
+  &.Mui-focusVisible {
+    background-image: linear-gradient($color-primary-alpha-20, $color-primary-alpha-20);
+  }
+
+  svg {
+    font-size: 0.8rem;
+  }
+}
