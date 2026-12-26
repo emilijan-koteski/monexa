@@ -43,4 +43,5 @@ type RecordExportRow struct {
 	Date              time.Time          `json:"date"`
 	Description       *string            `json:"description"`
 	IsWant            bool               `json:"isWant"`
+	Place             *string            `json:"place"`
 }

@@ -81,21 +81,24 @@ func (s *RecurringExpenseService) Create(ctx context.Context, req requests.Recur
 		return nil, invalidInput("start date cannot be in the past")
 	}
 
+	place, err := cleanPlace(req.Place)
+	if err != nil {
+		return nil, invalidInput(err.Error())
+	}
+
 	recurringExpense := models.RecurringExpense{
 		UserID:          *req.UserID,
 		CategoryID:      *req.CategoryID,
 		PaymentMethodID: *req.PaymentMethodID,
 		Amount:          *req.Amount,
 		Currency:        *req.Currency,
+		Description:     cleanDescription(req.Description),
 		Frequency:       *req.Frequency,
 		StartDate:       startDate,
 		NextRunDate:     startDate,
 		IsActive:        true,
 	}
 
-	if req.Description != nil && *req.Description != "" {
-		recurringExpense.Description = req.Description
-	}
 	if req.IsWant != nil {
 		recurringExpense.IsWant = *req.IsWant
 	}
@@ -122,6 +125,10 @@ func (s *RecurringExpenseService) Create(ctx context.Context, req requests.Recur
 			return err
 		}
 		recurringExpense.IsWant = isWant
+		recurringExpense.Place, err = usualSpelling(tx, recurringExpense.UserID, place)
+		if err != nil {
+			return err
+		}
 		if err := tx.Create(&recurringExpense).Error; err != nil {
 			return err
 		}
@@ -199,11 +206,14 @@ func applyRecurringExpenseChanges(tx *gorm.DB, recurringExpense *models.Recurrin
 		recurringExpense.Frequency = *req.Frequency
 	}
 	if req.Description != nil {
-		if *req.Description == "" {
-			recurringExpense.Description = nil
-		} else {
-			recurringExpense.Description = req.Description
+		recurringExpense.Description = cleanDescription(req.Description)
+	}
+	if req.Place != nil {
+		place, err := changedPlace(tx, recurringExpense.UserID, recurringExpense.Place, req.Place)
+		if err != nil {
+			return err
 		}
+		recurringExpense.Place = place
 	}
 	if req.IsWant != nil {
 		recurringExpense.IsWant = *req.IsWant
@@ -331,6 +341,7 @@ func generateDueRecordsTx(tx *gorm.DB, recurringExpense *models.RecurringExpense
 			Amount:             recurringExpense.Amount,
 			Currency:           recurringExpense.Currency,
 			Description:        recurringExpense.Description,
+			Place:              recurringExpense.Place,
 			Date:               nextRun,
 			IsWant:             recurringExpense.IsWant,
 			RecurringExpenseID: &recurringExpense.ID,

@@ -14,6 +14,7 @@ import (
 	dtotypes "github.com/emilijan-koteski/monexa/internal/dtos/types"
 	"github.com/emilijan-koteski/monexa/internal/models/types"
 	"github.com/emilijan-koteski/monexa/internal/requests"
+	"github.com/emilijan-koteski/monexa/internal/utils"
 	"gorm.io/gorm"
 )
 
@@ -32,8 +33,8 @@ func NewExportService(db *gorm.DB, settingService *SettingService, legalComplian
 }
 
 var recordCSVHeaders = map[types.LanguageType][]string{
-	types.EnglishLanguage:    {"Payment Method", "Category", "Amount", "Currency", "Date", "Description", "Want"},
-	types.MacedonianLanguage: {"Начин на плаќање", "Категорија", "Износ", "Валута", "Датум", "Опис", "Желба"},
+	types.EnglishLanguage:    {"Payment Method", "Category", "Amount", "Currency", "Date", "Description", "Want", "Place"},
+	types.MacedonianLanguage: {"Начин на плаќање", "Категорија", "Износ", "Валута", "Датум", "Опис", "Желба", "Место"},
 }
 
 var wantCSVMarks = map[types.LanguageType]string{
@@ -191,7 +192,7 @@ func (s *ExportService) exportRecords(ctx context.Context, userID uint, startDat
 
 	query := s.db.WithContext(ctx).
 		Table("records").
-		Select("payment_methods.name as payment_method_name, categories.name as category_name, records.amount, records.currency, records.date, records.description, records.is_want").
+		Select("payment_methods.name as payment_method_name, categories.name as category_name, records.amount, records.currency, records.date, records.description, records.is_want, records.place").
 		Joins("LEFT JOIN categories ON categories.id = records.category_id").
 		Joins("LEFT JOIN payment_methods ON payment_methods.id = records.payment_method_id").
 		Where("records.user_id = ? AND records.deleted_at IS NULL", userID)
@@ -220,10 +221,6 @@ func (s *ExportService) exportRecords(ctx context.Context, userID uint, startDat
 	headers := getHeaders(recordCSVHeaders, lang)
 	csvRows := make([][]string, 0, len(rows))
 	for _, row := range rows {
-		description := ""
-		if row.Description != nil {
-			description = *row.Description
-		}
 		want := ""
 		if row.IsWant {
 			want = wantCSVMarks[lang]
@@ -234,8 +231,9 @@ func (s *ExportService) exportRecords(ctx context.Context, userID uint, startDat
 			fmt.Sprintf("%.2f", row.Amount),
 			string(row.Currency),
 			row.Date.Format("2006-01-02"),
-			description,
+			utils.EmptyIfNil(row.Description),
 			want,
+			utils.EmptyIfNil(row.Place),
 		})
 	}
 	return buildCSV(headers, csvRows)

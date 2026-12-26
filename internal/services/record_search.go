@@ -32,13 +32,15 @@ func (s recordSearch) isEmpty() bool {
 	return s.text == ""
 }
 
-// matches reports whether the category name or description contains the text, or the amount starts with it.
+// matches reports whether the category name, place or description contains the text, or the amount starts with it.
 func (s recordSearch) matches(record models.Record, categoryName string) bool {
 	if strings.Contains(strings.ToLower(categoryName), s.text) {
 		return true
 	}
-	if record.Description != nil && strings.Contains(strings.ToLower(*record.Description), s.text) {
-		return true
+	for _, text := range []*string{record.Place, record.Description} {
+		if text != nil && strings.Contains(strings.ToLower(*text), s.text) {
+			return true
+		}
 	}
 	return s.amount != "" && strings.HasPrefix(strconv.FormatFloat(record.Amount, 'f', 2, 64), s.amount)
 }

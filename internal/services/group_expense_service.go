@@ -44,6 +44,7 @@ type preparedShare struct {
 
 type preparedExpense struct {
 	Title       string
+	Place       *string
 	Pending     bool
 	AmountCents int64
 	Currency    types.CurrencyType
@@ -83,6 +84,18 @@ func cleanNote(note *string) (*string, error) {
 		return nil, validationError("the note can be at most %d characters", maxNoteLength)
 	}
 	return &trimmed, nil
+}
+
+// expensePlace returns the place to save; a request that leaves it out keeps the current one.
+func expensePlace(typed *string, existing *models.GroupExpense) (*string, error) {
+	if typed == nil && existing != nil {
+		return existing.Place, nil
+	}
+	place, err := cleanPlace(typed)
+	if err != nil {
+		return nil, validationError("%s", err.Error())
+	}
+	return place, nil
 }
 
 func cleanClientID(clientID *string) (*string, error) {
@@ -126,6 +139,10 @@ func (s *GroupExpenseService) prepareExpense(ctx context.Context, tx *gorm.DB, g
 		return nil, validationError("title is required")
 	}
 	title, err := cleanName(*req.Title, "title", maxExpenseTitleLength)
+	if err != nil {
+		return nil, err
+	}
+	place, err := expensePlace(req.Place, existing)
 	if err != nil {
 		return nil, err
 	}
@@ -199,6 +216,7 @@ func (s *GroupExpenseService) prepareExpense(ctx context.Context, tx *gorm.DB, g
 
 	prepared := &preparedExpense{
 		Title:      title,
+		Place:      place,
 		Pending:    req.Pending,
 		Currency:   currency,
 		Rate:       rate,
@@ -262,6 +280,7 @@ func centsPtrToFloat(cents *int64) *float64 {
 func expenseColumns(p *preparedExpense) map[string]any {
 	columns := map[string]any{
 		"title":             p.Title,
+		"place":             p.Place,
 		"currency":          p.Currency,
 		"exchange_rate":     p.Rate,
 		"rate_is_manual":    p.RateManual,
@@ -364,14 +383,6 @@ func detachChangedTicksTx(tx *gorm.DB, expense *models.GroupExpense, shares []mo
 	return detached, nil
 }
 
-func previousDescriptions(group *models.Group, expense *models.GroupExpense, shares []models.GroupExpenseShare) map[uint]string {
-	out := map[uint]string{}
-	for _, share := range shares {
-		out[share.MemberID] = syncDescription(group, expense)
-	}
-	return out
-}
-
 func loadExpense(tx *gorm.DB, groupID, expenseID uint) (*models.GroupExpense, error) {
 	var expense models.GroupExpense
 	err := tx.Preload("Shares", func(db *gorm.DB) *gorm.DB { return db.Order("member_id") }).
@@ -417,6 +428,7 @@ func (s *GroupExpenseService) Create(ctx context.Context, groupID, userID uint, 
 			GroupID:           group.ID,
 			ClientID:          clientID,
 			Title:             prepared.Title,
+			Place:             prepared.Place,
 			Currency:          prepared.Currency,
 			ExchangeRate:      prepared.Rate,
 			RateIsManual:      prepared.RateManual,
@@ -444,7 +456,7 @@ func (s *GroupExpenseService) Create(ctx context.Context, groupID, userID uint, 
 		if err != nil {
 			return err
 		}
-		if err := syncExpenseRecordsTx(tx, group, saved, shares, members, nil); err != nil {
+		if err := syncExpenseRecordsTx(tx, group, saved, shares, members, nil, newPlaceSpellings(tx)); err != nil {
 			return err
 		}
 		result, err = expenseResponse(tx, group.ID, saved.ID, 0)
@@ -477,7 +489,6 @@ func (s *GroupExpenseService) Update(ctx context.Context, groupID, expenseID, us
 		if err != nil {
 			return err
 		}
-		previous := previousDescriptions(group, current, current.Shares)
 
 		columns := expenseColumns(prepared)
 		columns["version"] = current.Version + 1
@@ -502,7 +513,7 @@ func (s *GroupExpenseService) Update(ctx context.Context, groupID, expenseID, us
 		if err != nil {
 			return err
 		}
-		if err := syncExpenseRecordsTx(tx, group, saved, shares, members, previous); err != nil {
+		if err := syncExpenseRecordsTx(tx, group, saved, shares, members, current, newPlaceSpellings(tx)); err != nil {
 			return err
 		}
 		result, err = expenseResponse(tx, group.ID, saved.ID, detached)
@@ -574,6 +585,7 @@ func toExpenseResponse(expense *models.GroupExpense, ticks map[uint]uint, detach
 		CreatedAt:         expense.CreatedAt,
 		UpdatedAt:         expense.UpdatedAt,
 		Title:             expense.Title,
+		Place:             expense.Place,
 		Pending:           expense.Amount == nil,
 		Amount:            expense.Amount,
 		Currency:          expense.Currency,

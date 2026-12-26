@@ -19,6 +19,7 @@ type GroupExpenseResponse struct {
 	CreatedAt         time.Time                    `json:"createdAt"`
 	UpdatedAt         *time.Time                   `json:"updatedAt"`
 	Title             string                       `json:"title"`
+	Place             *string                      `json:"place"`
 	Pending           bool                         `json:"pending"`
 	Amount            *float64                     `json:"amount"`
 	Currency          types.CurrencyType           `json:"currency"`

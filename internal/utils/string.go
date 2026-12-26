@@ -6,3 +6,10 @@ func NilIfEmpty(s *string) *string {
 	}
 	return s
 }
+
+func EmptyIfNil(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}

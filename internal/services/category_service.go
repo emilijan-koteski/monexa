@@ -222,7 +222,7 @@ func (s *CategoryService) GetStatistics(ctx context.Context, req requests.Catego
 		}, nil
 	}
 
-	records = newRecordSearch(req.Search).filter(records, categories)
+	records = atPlace(newRecordSearch(req.Search).filter(records, categories), req.Place)
 	records, err = s.currencyService.ConvertRecords(ctx, records, userCurrency)
 	if err != nil {
 		return nil, err

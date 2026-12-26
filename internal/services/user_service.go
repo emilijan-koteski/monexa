@@ -539,6 +539,8 @@ func (s *UserService) FinalizeUserDeletion(ctx context.Context, userID uint) err
 
 	if err := tx.Unscoped().Model(&models.Record{}).Where("user_id = ?", userID).Updates(map[string]any{
 		"description":            gorm.Expr("CONCAT('[Deleted Record #', id, ']')"),
+		"place":                  nil,
+		"synced_place":           nil,
 		"amount":                 0,
 		"is_want":                false,
 		"group_id":               nil,
@@ -552,6 +554,7 @@ func (s *UserService) FinalizeUserDeletion(ctx context.Context, userID uint) err
 
 	if err := tx.Unscoped().Model(&models.RecurringExpense{}).Where("user_id = ?", userID).Updates(map[string]any{
 		"description": gorm.Expr("CONCAT('[Deleted Recurring Expense #', id, ']')"),
+		"place":       nil,
 		"amount":      0,
 		"is_want":     false,
 		"is_active":   false,

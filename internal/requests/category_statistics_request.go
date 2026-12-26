@@ -8,4 +8,5 @@ type CategoryStatisticsRequest struct {
 	EndDate          *time.Time `query:"endDate"`
 	PaymentMethodIDs []uint     `query:"paymentMethodIds"`
 	Search           *string    `query:"search"`
+	Place            *string    `query:"place"`
 }
