@@ -1,10 +1,13 @@
 package database
 
 import (
+	"context"
 	"log"
 	"os"
 	"time"
 
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/stdlib"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
@@ -20,7 +23,11 @@ func ConnectDB() *gorm.DB {
 		logLevel = logger.Warn
 	}
 
-	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{
+	dialector := postgres.New(postgres.Config{
+		DSN:          dsn,
+		OptionOpenDB: []stdlib.OptionOpenDB{stdlib.OptionBeforeConnect(describeEveryQuery)},
+	})
+	db, err := gorm.Open(dialector, &gorm.Config{
 		Logger: logger.Default.LogMode(logLevel),
 	})
 	if err != nil {
@@ -42,4 +49,10 @@ func ConnectDB() *gorm.DB {
 	}
 
 	return db
+}
+
+// describeEveryQuery stops pgx from keeping prepared statements. They fail once in the old container when a deploy adds a column.
+func describeEveryQuery(_ context.Context, config *pgx.ConnConfig) error {
+	config.DefaultQueryExecMode = pgx.QueryExecModeDescribeExec
+	return nil
 }
