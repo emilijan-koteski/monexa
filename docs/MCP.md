@@ -26,13 +26,15 @@ The assistant can work with your records, categories, payment methods, recurring
 
 Connecting uses OAuth: the assistant opens a Monexa page where you sign in and approve access. Your password is never shared with the assistant; it receives a token that you can revoke at any time under Connected apps.
 
+Monexa is not listed in the app directories of these assistants, so you add it as a custom app by its URL. The app has the same steps in plain language at [monexa.world/connect-chatbot](https://monexa.world/connect-chatbot).
+
 ### Claude (web, desktop and mobile)
 
-1. In Claude, open Customize, then Connectors, then Add custom connector.
-2. Enter `Monexa` as the name and `https://mcp.monexa.world/mcp` as the URL.
+1. In Claude, open [Customize, then Connectors](https://claude.ai/customize/connectors), select Add and choose Add custom connector.
+2. Enter `https://mcp.monexa.world/mcp` as the URL, and `Monexa` if it asks for a name.
 3. Sign in to Monexa when the page opens, review the permissions and select Approve.
 
-Add the connector on claude.ai or Claude Desktop; it is then available in the mobile apps on the same account. On Team and Enterprise plans an organization owner adds the connector first.
+Add the connector on claude.ai or Claude Desktop; it is then available in the mobile apps on the same account. The Free plan allows one custom connector. On Team and Enterprise plans an organization owner adds the connector first.
 
 ### Claude Code
 
@@ -44,11 +46,12 @@ Start Claude Code, run `/mcp`, choose `monexa` and sign in. To skip the browser 
 
 ### ChatGPT
 
-1. Open Settings, then Apps & Connectors, then Advanced settings, and turn on Developer mode.
-2. Create a connector, enter `https://mcp.monexa.world/mcp` as the MCP server URL and choose OAuth for authentication.
-3. Sign in to Monexa and approve access.
+1. In ChatGPT on the web, open Plugins, select the plus button and choose Add custom MCP server.
+2. Enter `Monexa` as the name and `https://mcp.monexa.world/mcp` as the server URL, and choose OAuth for authentication.
+3. Accept the risk warning and select Create as a plugin.
+4. Sign in to Monexa and approve access. In a chat, type `@` and choose Monexa.
 
-Availability of custom connectors depends on your ChatGPT plan and workspace settings.
+OpenAI documents custom MCP servers for Business, Enterprise and Edu workspaces, so the option may not appear for a personal account.
 
 ### Gemini (web and mobile)
 
@@ -56,7 +59,7 @@ Availability of custom connectors depends on your ChatGPT plan and workspace set
 2. Enter `https://mcp.monexa.world/mcp` as the MCP server URL. Leave Client ID and Client secret empty and select Next.
 3. Sign in to Monexa and approve access.
 
-Gemini registers itself, so the consent screen shows it as an unverified app named Google that sends you to `oauth-redirect.googleusercontent.com`. Custom apps can only be added on the web; once added, Monexa is also available in the Gemini mobile app on the same Google account. Google limits custom apps to some accounts and regions, so the option may not appear for yours.
+Gemini registers itself, so the consent screen shows it as an unverified app named Google that sends you to `oauth-redirect.googleusercontent.com`. Custom apps can only be added on the web; once added, Monexa is also available in the Gemini mobile app on the same Google account. Google limits custom apps to adults in the US with a personal Google Account, in English and with History turned on.
 
 ### Grok
 

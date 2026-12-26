@@ -1,0 +1,25 @@
+@use '../../../../styles/variables' as *;
+
+#connected-apps-guide-page {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-bottom: 32px;
+
+  @include sm-down {
+    gap: $phone-gutter;
+    padding-inline: 0;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    @include page-title-row;
+
+    .back-button svg {
+      font-size: 1.25rem;
+    }
+  }
+}

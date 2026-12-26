@@ -1,7 +1,7 @@
 import './chatbot.scss';
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink } from 'react-router';
 
-const CONNECT_GUIDE_URL = 'https://github.com/emilijan-koteski/monexa/blob/master/docs/MCP.md';
 const EXAMPLES = ['ADD', 'ASK', 'BIGGEST', 'PAUSE'];
 
 interface ChatbotProps {
@@ -26,7 +26,7 @@ function Chatbot({ foodSpent }: ChatbotProps) {
       </ul>
       <p className="landing-lead">
         {t('LANDING_CHAT_WORKS_WITH')}{' '}
-        <a href={CONNECT_GUIDE_URL} className="landing-link">{t('LANDING_CHAT_GUIDE')}</a>
+        <RouterLink to="/connect-chatbot" className="landing-link">{t('LANDING_CHAT_GUIDE')}</RouterLink>
       </p>
     </section>
   );

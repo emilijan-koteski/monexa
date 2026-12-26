@@ -1,0 +1,8 @@
+@use 'sass:string';
+
+$wave-height: 22px;
+$wave-length: 480px;
+
+@function wave-shape($color) {
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 22' preserveAspectRatio='none'%3E%3Cpath d='M0 11C60 -3 180 -3 240 11S420 25 480 11V22H0Z' fill='%23#{string.slice("#{$color}", 2)}'/%3E%3C/svg%3E");
+}
