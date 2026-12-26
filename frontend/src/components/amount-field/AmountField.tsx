@@ -1,25 +1,25 @@
 import type { ChangeEvent, FocusEvent } from 'react';
 import { TextField, type TextFieldProps } from '@mui/material';
-import { formatAmount, stripCommas } from '../../utils/amount';
+import { readAmountInput, trimAmount } from '../../utils/amount';
 
 type AmountFieldProps = Omit<TextFieldProps, 'value' | 'onChange'> & {
   value: string;
   onChange: (value: string) => void;
 };
 
-/** Amount input that keeps thousands separators, allows two decimals and selects everything on focus. */
+/** Amount input that keeps thousands separators, takes a comma or a dot before the two decimals and selects everything on focus. */
 function AmountField({ value, onChange, onBlur, slotProps, 'aria-label': ariaLabel, ...rest }: AmountFieldProps) {
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const raw = stripCommas(event.target.value);
-    if (raw === '' || /^\d*\.?\d{0,2}$/.test(raw)) {
-      onChange(formatAmount(raw.replace(/^0+(\d)/, '$1')));
+    const amount = readAmountInput(value, event.target.value);
+    if (amount !== null) {
+      onChange(amount);
     }
   };
 
   const handleBlur = (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const raw = stripCommas(event.target.value);
-    if (raw.includes('.')) {
-      onChange(formatAmount(raw.replace(/\.?0+$/, '')));
+    const trimmed = trimAmount(event.target.value);
+    if (trimmed !== value) {
+      onChange(trimmed);
     }
     onBlur?.(event);
   };
