@@ -45,7 +45,7 @@ const LanguageChange = () => {
         <IconButton onClick={handleClick} className="language-button">
           <Box className="button-content">
             <FontAwesomeIcon icon={faLanguage} size="sm" />
-            <Typography variant="body2" fontWeight={600}>
+            <Typography variant="body2" component="span" fontWeight={600}>
               {currentLanguage.displayCode}
             </Typography>
             <FontAwesomeIcon icon={faChevronDown} size="xs" />
