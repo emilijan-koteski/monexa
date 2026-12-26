@@ -1,6 +1,6 @@
 # Monexa
 
-Personal finance and expense tracking app with multi-currency support. Go backend + React frontend.
+Free expense tracker and budget app with multi-currency support, shared groups and a connection to AI chatbots. Use it at **[monexa.world](https://monexa.world/)**. Go backend + React frontend.
 
 ## What you need
 

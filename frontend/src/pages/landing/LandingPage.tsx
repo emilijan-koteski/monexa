@@ -1,12 +1,14 @@
 import './landing-page.scss';
-import { useMemo, useRef, useState } from 'react';
+import { type MouseEvent, useMemo, useRef, useState } from 'react';
 import { Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 import LanguageChange from '../../components/language-change/LanguageChange';
 import { ENV } from '../../config/env';
+import { publicPath } from '../../config/publicPages';
 import type { Currency } from '../../enums/Currency';
 import { Language } from '../../enums/Language';
+import { changeLanguage } from '../../i18n';
 import { formatExactAmount, formatRoundedAmount } from '../../utils/budgets';
 import Balance from './balance/Balance';
 import Chatbot from './chatbot/Chatbot';
@@ -18,6 +20,7 @@ import { usePassedCount } from './usePassedCount';
 const SOURCE_CODE_URL = 'https://github.com/emilijan-koteski/monexa';
 const FACTS = ['BANK', 'PRICE', 'FRIENDS', 'AI', 'DATA', 'STORE'];
 const MINUS = '\u2212';
+const LANGUAGE_NAMES: Record<Language, string> = { [Language.EN]: 'English', [Language.MK]: 'Македонски' };
 
 function SignUpActions() {
   const { t } = useTranslation();
@@ -29,6 +32,24 @@ function SignUpActions() {
       </Button>
       <RouterLink to="/login" className="landing-link">{t('LANDING_HAVE_ACCOUNT')}</RouterLink>
     </div>
+  );
+}
+
+/** A plain link to the page in the other language, which search engines can follow. */
+function OtherLanguageLink() {
+  const { i18n } = useTranslation();
+  const other = i18n.language === Language.MK ? Language.EN : Language.MK;
+  const code = other.toLowerCase();
+
+  const openInOtherLanguage = (event: MouseEvent) => {
+    event.preventDefault();
+    changeLanguage(other);
+  };
+
+  return (
+    <a href={publicPath('LANDING', other)} hrefLang={code} lang={code} className="landing-link" onClick={openInOtherLanguage}>
+      {LANGUAGE_NAMES[other]}
+    </a>
   );
 }
 
@@ -138,6 +159,7 @@ function LandingPage() {
         <h2>{t('LANDING_NEXT_TITLE')}</h2>
         <SignUpActions />
         <div className="landing-bottom">
+          <OtherLanguageLink />
           {ENV.LEGAL_COMPLIANCE_ENABLED && (
             <>
               <RouterLink to="/privacy-policy" className="landing-link">{t('PRIVACY_POLICY')}</RouterLink>

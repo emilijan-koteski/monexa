@@ -1015,5 +1015,11 @@
   "CHATBOT_GUIDE_CAN": "It can see your name and email, read your trend reports, and see and change your records, categories, payment methods, recurring expenses and settings.",
   "CHATBOT_GUIDE_CANNOT": "It can’t see your groups, budgets or challenges, change your password or delete your account.",
   "CHATBOT_GUIDE_STOP": "To stop it, open Settings, then Connected apps, and choose Disconnect. Removing Monexa only in the chatbot isn’t enough.",
-  "CHATBOT_GUIDE_OTHER": "Using something else? The <guide>technical guide</guide> covers other apps and access tokens."
+  "CHATBOT_GUIDE_OTHER": "Using something else? The <guide>technical guide</guide> covers other apps and access tokens.",
+  "PAGE_LANDING_TITLE": "Monexa: free expense tracker and budget app",
+  "PAGE_LANDING_DESCRIPTION": "Write down what you spend, set budgets and split costs with friends. Free, in 8 currencies and without a bank login. You can even just tell your chatbot.",
+  "PAGE_CHATBOT_GUIDE_TITLE": "Connect Monexa to Claude, ChatGPT, Gemini or Grok",
+  "PAGE_CHATBOT_GUIDE_DESCRIPTION": "Tell your chatbot what you spent and it writes it down in Monexa. Short steps for Claude, ChatGPT, Gemini and Grok, and what a chatbot can and can’t do.",
+  "PAGE_INVITE_TITLE": "Join my group on Monexa",
+  "PAGE_INVITE_DESCRIPTION": "We share the costs and Monexa keeps track of who owes whom. Open the link to join."
 }

@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef } from 'react';
 import { NavigationType, useLocation, useNavigationType } from 'react-router';
 import { currentIndex } from './appHistory';
-import { keepScroll, resetScroll, restoreScroll } from './scrollMemory';
+import { keepScroll, resetScroll, restoreScroll, wasLeft } from './scrollMemory';
 
-/** Starts every newly opened screen at the top and returns to the old position when going back. */
+/** Opens new screens at the top and old ones where they were left. The first screen stays where people scrolled it while the app loaded. */
 export function useScrollMemory() {
   const location = useLocation();
   const navigationType = useNavigationType();
@@ -11,8 +11,9 @@ export function useScrollMemory() {
 
   useLayoutEffect(() => {
     const isSameScreen = previousPathname.current === location.pathname;
+    const isFirstVisit = previousPathname.current === null && !wasLeft(currentIndex());
     previousPathname.current = location.pathname;
-    if (isSameScreen) {
+    if (isSameScreen || isFirstVisit) {
       keepScroll(currentIndex());
     } else if (navigationType === NavigationType.Pop) {
       restoreScroll(currentIndex());

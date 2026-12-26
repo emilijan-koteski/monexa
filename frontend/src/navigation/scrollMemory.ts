@@ -28,6 +28,9 @@ export function startScrollMemory(): void {
   document.addEventListener('visibilitychange', savePositions);
 }
 
+/** Tells whether a screen was left somewhere before, as when the page is reloaded. */
+export const wasLeft = (index: number): boolean => typeof positions[index] === 'number';
+
 /** Follows the history when the screen stays the same, as when a dialog opens or a filter changes. */
 export function keepScroll(index: number): void {
   activeIndex = index;
