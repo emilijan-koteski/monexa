@@ -541,6 +541,7 @@ func (s *UserService) FinalizeUserDeletion(ctx context.Context, userID uint) err
 		"description":            gorm.Expr("CONCAT('[Deleted Record #', id, ']')"),
 		"place":                  nil,
 		"synced_place":           nil,
+		"synced_description":     nil,
 		"amount":                 0,
 		"is_want":                false,
 		"group_id":               nil,

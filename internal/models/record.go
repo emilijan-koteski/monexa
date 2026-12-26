@@ -25,4 +25,5 @@ type Record struct {
 	GroupExpenseShareID *uint              `json:"groupExpenseShareId"`
 	GroupSyncDetachedAt *time.Time         `json:"groupSyncDetachedAt"`
 	SyncedPlace         *string            `json:"-"`
+	SyncedDescription   *string            `json:"-"`
 }

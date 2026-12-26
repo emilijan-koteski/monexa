@@ -456,7 +456,7 @@ func (s *GroupExpenseService) Create(ctx context.Context, groupID, userID uint, 
 		if err != nil {
 			return err
 		}
-		if err := syncExpenseRecordsTx(tx, group, saved, shares, members, nil, newPlaceSpellings(tx)); err != nil {
+		if err := syncExpenseRecordsTx(tx, group, saved, shares, members, newPlaceSpellings(tx)); err != nil {
 			return err
 		}
 		result, err = expenseResponse(tx, group.ID, saved.ID, 0)
@@ -513,7 +513,7 @@ func (s *GroupExpenseService) Update(ctx context.Context, groupID, expenseID, us
 		if err != nil {
 			return err
 		}
-		if err := syncExpenseRecordsTx(tx, group, saved, shares, members, current, newPlaceSpellings(tx)); err != nil {
+		if err := syncExpenseRecordsTx(tx, group, saved, shares, members, newPlaceSpellings(tx)); err != nil {
 			return err
 		}
 		result, err = expenseResponse(tx, group.ID, saved.ID, detached)

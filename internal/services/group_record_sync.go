@@ -31,6 +31,7 @@ func asPlainRecord() map[string]any {
 		"group_expense_share_id": nil,
 		"group_sync_detached_at": nil,
 		"synced_place":           nil,
+		"synced_description":     nil,
 	}
 }
 
@@ -94,7 +95,7 @@ func shareCents(value *float64) int64 {
 }
 
 // upsertShareRecordTx creates or refreshes the member's record for one share; a description or place the member changed is kept.
-func upsertShareRecordTx(tx *gorm.DB, group *models.Group, member *models.GroupMember, expense *models.GroupExpense, share *models.GroupExpenseShare, previous *models.GroupExpense, spellings *placeSpellings) error {
+func upsertShareRecordTx(tx *gorm.DB, group *models.Group, member *models.GroupMember, expense *models.GroupExpense, share *models.GroupExpenseShare, spellings *placeSpellings) error {
 	description := syncDescription(group, expense)
 	amount := utils.FromCents(shareCents(share.Amount))
 
@@ -120,9 +121,7 @@ func upsertShareRecordTx(tx *gorm.DB, group *models.Group, member *models.GroupM
 			"date":     expense.Date,
 			"group_id": group.ID,
 		}
-		if existing.Description == nil || *existing.Description == description || (previous != nil && *existing.Description == syncDescription(group, previous)) {
-			updates["description"] = description
-		}
+		updates["description"], updates["synced_description"] = followedDescription(&existing, description), description
 		place, err := followedPlace(&existing, expense.Place, spellings)
 		if err != nil {
 			return err
@@ -150,11 +149,20 @@ func upsertShareRecordTx(tx *gorm.DB, group *models.Group, member *models.GroupM
 		GroupID:             &group.ID,
 		GroupExpenseShareID: &share.ID,
 		SyncedPlace:         expense.Place,
+		SyncedDescription:   &description,
 	}
 	if err := tx.Create(&record).Error; err != nil {
 		return fmt.Errorf("failed to create synced record: %w", err)
 	}
 	return nil
+}
+
+// followedDescription returns the description of a synced record: the expense's, unless the member wrote another.
+func followedDescription(record *models.Record, description string) *string {
+	if utils.EmptyIfNil(record.Description) != utils.EmptyIfNil(record.SyncedDescription) {
+		return record.Description
+	}
+	return &description
 }
 
 // followedPlace returns the place of a synced record: the expense's new one, unless it did not change or the member wrote another.
@@ -197,8 +205,8 @@ func dropShareRecordsTx(tx *gorm.DB, shareIDs []uint) error {
 	return nil
 }
 
-// syncExpenseRecordsTx brings every synced member's record in line with the expense; previous is the expense before an edit.
-func syncExpenseRecordsTx(tx *gorm.DB, group *models.Group, expense *models.GroupExpense, shares []models.GroupExpenseShare, members map[uint]*models.GroupMember, previous *models.GroupExpense, spellings *placeSpellings) error {
+// syncExpenseRecordsTx brings every synced member's record in line with the expense.
+func syncExpenseRecordsTx(tx *gorm.DB, group *models.Group, expense *models.GroupExpense, shares []models.GroupExpenseShare, members map[uint]*models.GroupMember, spellings *placeSpellings) error {
 	pending := expense.Amount == nil
 	for i := range shares {
 		share := &shares[i]
@@ -213,7 +221,7 @@ func syncExpenseRecordsTx(tx *gorm.DB, group *models.Group, expense *models.Grou
 			}
 			continue
 		}
-		if err := upsertShareRecordTx(tx, group, member, expense, share, previous, spellings); err != nil {
+		if err := upsertShareRecordTx(tx, group, member, expense, share, spellings); err != nil {
 			return err
 		}
 	}
@@ -234,7 +242,7 @@ func backfillMemberRecordsTx(tx *gorm.DB, group *models.Group, member *models.Gr
 	members := map[uint]*models.GroupMember{member.ID: member}
 	spellings := newPlaceSpellings(tx)
 	for i := range expenses {
-		if err := syncExpenseRecordsTx(tx, group, &expenses[i], expenses[i].Shares, members, nil, spellings); err != nil {
+		if err := syncExpenseRecordsTx(tx, group, &expenses[i], expenses[i].Shares, members, spellings); err != nil {
 			return err
 		}
 	}
