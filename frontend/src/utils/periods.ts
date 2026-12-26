@@ -51,10 +51,6 @@ export const toRecordRange = ({ periodStart, periodEnd }: PeriodDays) => ({
   endDate: `${periodEnd}T23:59:59Z`,
 });
 
-/** Link to a category's records on exactly the days of a period. */
-export const categoryRecordsPath = (categoryId: number, days: PeriodDays): string =>
-  `/categories/${categoryId}?${new URLSearchParams(toRecordRange(days))}`;
-
 const formatDays = (start: Date, end: Date, monthPattern: string, today: Date, language: string): string => {
   const locale = dateLocale(language);
   const yearPattern = end.getFullYear() === today.getFullYear() ? '' : ' yyyy';
@@ -82,4 +78,24 @@ export function formatPeriodName(period: BudgetPeriod, { periodStart, periodEnd 
     case BudgetPeriod.YEARLY:
       return periodStart.slice(0, 4);
   }
+}
+
+const isSamePeriod = (a: PeriodDays, b: PeriodDays): boolean => a.periodStart === b.periodStart && a.periodEnd === b.periodEnd;
+
+/** Writes any range of days, e.g. "5 December", "5–20 December" or "5 December 2025 – 4 January 2026"; a whole week, month or year goes by its name. */
+export function formatDayRange(days: PeriodDays, today: string, language: string): string {
+  const named = Object.values(BudgetPeriod).find((period) => isSamePeriod(periodAround(period, days.periodStart), days));
+  if (named) {
+    return formatPeriodName(named, days, today, language);
+  }
+  const start = fromApiDay(days.periodStart);
+  const end = fromApiDay(days.periodEnd);
+  const locale = dateLocale(language);
+  if (start.getFullYear() !== end.getFullYear()) {
+    return `${format(start, 'd MMMM yyyy', { locale })} – ${format(end, 'd MMMM yyyy', { locale })}`;
+  }
+  if (days.periodStart === days.periodEnd) {
+    return format(end, end.getFullYear() === fromApiDay(today).getFullYear() ? 'd MMMM' : 'd MMMM yyyy', { locale });
+  }
+  return formatDays(start, end, 'MMMM', fromApiDay(today), language);
 }

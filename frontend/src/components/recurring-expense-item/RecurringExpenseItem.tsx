@@ -24,7 +24,7 @@ interface RecurringExpenseItemProps {
 function RecurringExpenseItem({
   recurringExpense,
   categoryName,
-  categoryColor = '#e63573',
+  categoryColor,
   categoryType,
   paymentMethodName,
   onEdit,
@@ -45,7 +45,7 @@ function RecurringExpenseItem({
 
   return (
     <Card id="recurring-expense-item" className={recurringExpense.isActive ? '' : 'inactive'}>
-      <Box className="category-indicator" sx={{ backgroundColor: categoryColor }} />
+      <Box className="category-indicator" sx={{ backgroundColor: categoryColor ?? 'secondary.main' }} />
       <CardContent className="recurring-content">
         <Box className="recurring-info">
           <Box className="recurring-header">

@@ -1,0 +1,216 @@
+@use '../../../styles/colors' as *;
+@use '../../../styles/variables' as *;
+
+$ring-max-width: 270px;
+$ring-max-width-phone: 210px;
+$ring-hole: 62%;
+$legend-width: 300px;
+$side-by-side-width: 600px;
+$side-by-side-width-split: 760px;
+
+.category-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  .breakdown-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    .text-action {
+      margin-right: -8px;
+    }
+  }
+
+  .breakdown-card {
+    container-type: inline-size;
+    background-color: $color-background-lighter;
+    border-radius: $border-radius-md;
+  }
+
+  .breakdown-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 20px 24px;
+
+    @include sm-down {
+      gap: 12px;
+      padding: $phone-card-inset;
+    }
+
+    @container (min-width: #{$side-by-side-width}) {
+      &:not(.split) {
+        grid-template-columns: minmax(0, 1fr) $legend-width;
+      }
+    }
+
+    @container (min-width: #{$side-by-side-width-split}) {
+      &.split {
+        grid-template-columns: minmax(0, 1fr) $legend-width;
+      }
+    }
+  }
+
+  .breakdown-rings {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .breakdown-legends {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .type-heading {
+    padding: 0 4px;
+    font-size: 0.875rem;
+    color: $color-text-secondary;
+  }
+
+  .category-ring {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: $ring-max-width;
+    aspect-ratio: 1;
+    container-type: inline-size;
+
+    @include sm-down {
+      max-width: $ring-max-width-phone;
+    }
+
+    &.empty::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(closest-side, transparent $ring-hole, $color-border calc(#{$ring-hole} + 0.5%));
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 22%;
+    line-height: 1.25;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .ring-label {
+    display: -webkit-box;
+    max-width: 100%;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    font-size: clamp(0.7rem, 7cqi, 0.875rem);
+    color: $color-text-secondary;
+  }
+
+  .ring-amount {
+    font-size: clamp(0.7rem, calc(100cqi / var(--characters)), 1.3rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .category-legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+    column-gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @container (min-width: #{$side-by-side-width}) {
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
+  }
+
+  .legend-item {
+    width: 100%;
+    min-height: 32px;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 4px;
+    border-radius: $border-radius-sm;
+    font-family: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: left;
+    color: $color-text-primary;
+
+    @include sm-down {
+      font-size: 0.9rem;
+    }
+
+    @include touch {
+      min-height: $touch-target;
+    }
+
+    @include hover {
+      background-color: $color-input-background;
+    }
+
+    .legend-dot {
+      flex-shrink: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--category-color);
+      background-color: var(--category-color);
+    }
+
+    .legend-name {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .legend-share {
+      flex-shrink: 0;
+      color: $color-text-secondary;
+      font-variant-numeric: tabular-nums;
+
+      svg {
+        @container (min-width: #{$side-by-side-width}) {
+          display: none;
+        }
+      }
+    }
+
+    .excluded-word {
+      @container (max-width: #{$side-by-side-width - 1px}) {
+        @include visually-hidden;
+      }
+    }
+
+    &[aria-pressed='false'] {
+      color: $color-text-secondary;
+
+      .legend-dot {
+        background-color: transparent;
+      }
+
+      .legend-name {
+        text-decoration: line-through;
+      }
+    }
+  }
+}

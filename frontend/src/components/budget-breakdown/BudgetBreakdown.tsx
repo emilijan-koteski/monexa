@@ -7,7 +7,7 @@ import { Link as RouterLink } from 'react-router';
 import type { SelectedBudgetPeriod } from '../../types/budgets';
 import type { Category } from '../../types/models';
 import { formatExactAmount } from '../../utils/budgets';
-import { categoryRecordsPath } from '../../utils/periods';
+import { categoryRecordsPath } from '../../utils/categoryFilters';
 
 interface BudgetBreakdownProps {
   period: SelectedBudgetPeriod;

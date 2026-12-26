@@ -19,7 +19,7 @@ import { useBudget, useBudgets, useDeleteBudget } from '../../../services/budget
 import { useCategories } from '../../../services/categoryService';
 import { getBudgetTitle } from '../../../utils/budgets';
 import { isApiDay } from '../../../utils/date';
-import { categoryRecordsPath } from '../../../utils/periods';
+import { categoryRecordsPath } from '../../../utils/categoryFilters';
 import { combineLoads } from '../../../utils/queryLoads';
 import BudgetHistory from './BudgetHistory';
 import BudgetOverview from './BudgetOverview';

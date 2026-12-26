@@ -11,7 +11,7 @@ import { useToday } from '../../../hooks/useToday';
 import type { PeriodComparison } from '../../../types/periods';
 import { formatExactAmount } from '../../../utils/budgets';
 import { formatPreviousCount, getCategoryUsage, rankByFrequency } from '../../../utils/frequency';
-import { categoryRecordsPath } from '../../../utils/periods';
+import { categoryRecordsPath } from '../../../utils/categoryFilters';
 import PeriodComparisonView from '../period-comparison/PeriodComparisonView';
 
 const PERIODS = Object.values(BudgetPeriod);

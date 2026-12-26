@@ -89,7 +89,7 @@ func (s *BudgetService) GetDetails(ctx context.Context, userID uint, budgetID ui
 	if err != nil {
 		return nil, err
 	}
-	converted, err := s.convertExpenses(ctx, expenses, budget.Currency)
+	converted, err := s.currencyService.ConvertRecords(ctx, expenses, budget.Currency)
 	if err != nil {
 		return nil, err
 	}
@@ -125,7 +125,7 @@ func (s *BudgetService) Suggest(ctx context.Context, userID uint, req requests.B
 	if err != nil {
 		return nil, err
 	}
-	converted, err := s.convertExpenses(ctx, scope.expensesOf(expenses), req.Currency)
+	converted, err := s.currencyService.ConvertRecords(ctx, scope.expensesOf(expenses), req.Currency)
 	if err != nil {
 		return nil, err
 	}
@@ -298,7 +298,7 @@ func (s *BudgetService) withCurrentPeriod(ctx context.Context, userID uint, budg
 	convertedTo := make(map[types.CurrencyType][]models.Record)
 	for _, budget := range budgets {
 		if _, exists := convertedTo[budget.Currency]; !exists {
-			if convertedTo[budget.Currency], err = s.convertExpenses(ctx, expenses, budget.Currency); err != nil {
+			if convertedTo[budget.Currency], err = s.currencyService.ConvertRecords(ctx, expenses, budget.Currency); err != nil {
 				return nil, err
 			}
 		}
@@ -320,26 +320,6 @@ func (s *BudgetService) loadExpenses(ctx context.Context, userID uint, from, unt
 		return nil, fmt.Errorf("failed to load expenses: %w", err)
 	}
 	return expenses, nil
-}
-
-func (s *BudgetService) convertExpenses(ctx context.Context, expenses []models.Record, target types.CurrencyType) ([]models.Record, error) {
-	rates, err := s.currencyService.GetHistoricalRatesForRecords(ctx, expenses, target)
-	if err != nil {
-		return nil, fmt.Errorf("failed to get historical exchange rates: %w", err)
-	}
-	converted := slices.Clone(expenses)
-	for i, expense := range converted {
-		if expense.Currency == target {
-			continue
-		}
-		rate, exists := rates[fmt.Sprintf("%s_%s_%s", formatDay(expense.Date), expense.Currency, target)]
-		if !exists {
-			return nil, fmt.Errorf("no rate found for %s->%s on %s", expense.Currency, target, formatDay(expense.Date))
-		}
-		converted[i].Amount *= rate
-		converted[i].Currency = target
-	}
-	return converted, nil
 }
 
 // firstRecordDay returns the UTC day of the user's first record, or the fallback when there are no records.

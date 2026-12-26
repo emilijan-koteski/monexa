@@ -1,94 +1,303 @@
 @use '../../styles/colors' as *;
+@use '../../styles/limits' as *;
 @use '../../styles/variables' as *;
 
 #categories-page {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 
   @include sm-down {
     gap: $phone-gutter;
     padding-inline: 0;
   }
 
-  .categories-header {
-    @include page-title-row;
+  .page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 42px;
+
+    @include sm-down {
+      min-height: $phone-button-height;
+    }
+
+    .period-stepper {
+      margin-right: -4px;
+    }
   }
 
-  .filters-section {
+  .category-results {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    outline: none;
 
-    .filter-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-
-      .filter-header {
-        display: block;
-        padding: 0 0.5rem;
-
-        @include sm-down {
-          padding: 0;
-        }
-      }
+    @include sm-down {
+      gap: $phone-gutter;
     }
 
-    .search-icon {
-      color: $color-text-secondary;
+    &.outdated {
+      opacity: 0.5;
+      transition: opacity 0.2s 0.2s;
     }
   }
 
-  .categories-content {
+  .loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 60vh;
+  }
+
+  .text-action {
+    min-width: 0;
+    padding: 4px 8px;
+    font-weight: 400;
+    color: $color-text-link;
+    text-transform: none;
+  }
+
+  .overview-section {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+  }
 
-    .section-title {
-      display: block;
-      padding: 0 0.5rem;
+  .type-heading {
+    font-size: 0.875rem;
+    color: $color-text-secondary;
+  }
+
+  .filtered-view {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 8px 8px 16px;
+    border: 1px solid $color-secondary-alpha-50;
+    border-radius: $border-radius-md;
+    background-color: $color-secondary-alpha-10;
+
+    @include sm-down {
+      row-gap: $phone-chip-row-gap;
+      padding: 8px 6px 8px $phone-card-inset;
+    }
+
+    .filtered-title {
+      margin-right: 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
 
       @include sm-down {
-        padding: 0;
+        flex: 1 0 60%;
       }
     }
 
-    .category-list {
-      padding: 0;
-      background-color: $color-background-lighter;
-      border-radius: $border-radius-md;
-      border: 1px solid $color-border;
-      overflow: hidden;
+    .filter-token {
+      max-width: 100%;
+      height: $phone-chip-height;
 
-      .category-list-item {
-        border-bottom: 1px solid $color-border;
+      @include sm-down {
+        order: 1;
+      }
 
-        &:last-child {
-          border-bottom: none;
-        }
+      .MuiChip-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
 
-        .category-button {
-          padding: 0;
-          transition: background-color $transition-fast;
+      .token-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
 
-          @media (hover: hover) {
-            &:hover {
-              background-color: rgba(255, 255, 255, 0.05);
-            }
+      svg {
+        flex-shrink: 0;
+        font-size: 0.75rem;
+        color: $color-text-secondary;
+      }
+    }
+
+    .text-action {
+      margin-left: auto;
+
+      @include sm-down {
+        margin-block: -6px;
+      }
+    }
+  }
+
+  .category-summary {
+    container-type: inline-size;
+    padding: 16px 24px;
+    background-color: $color-background-lighter;
+    border-radius: $border-radius-md;
+
+    @include sm-down {
+      padding: $phone-card-inset;
+    }
+  }
+
+  .summary-items {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin: 0;
+
+    &.split {
+      @container (max-width: 559px) {
+        grid-auto-flow: row;
+        gap: 0;
+
+        .summary-item {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 8px 0;
+
+          &:not(:last-child) {
+            border-bottom: 1px solid $color-border;
           }
         }
       }
     }
+  }
 
-    .loading-container {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 3rem;
-      background-color: $color-background-lighter;
-      border-radius: $border-radius-md;
-      border: 1px solid $color-border;
+  .summary-item {
+    text-align: center;
+  }
+
+  .summary-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $color-text-secondary;
+
+    @include sm-down {
+      font-size: 0.8rem;
+    }
+  }
+
+  .summary-value {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .summary-note {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid $color-border;
+    font-size: 0.875rem;
+    color: $color-text-secondary;
+    text-align: center;
+  }
+
+  .category-list {
+    overflow: hidden;
+    background-color: $color-background-lighter;
+    border-radius: $border-radius-md;
+
+    .type-heading {
+      padding: 10px 20px 0;
+
+      @include sm-down {
+        padding: 10px $phone-card-inset 0;
+      }
+    }
+
+    .category-group:not(:last-child),
+    .MuiListItem-root:not(:last-child) {
+      border-bottom: 1px solid $color-border;
+    }
+  }
+
+  .category-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px 20px;
+
+    @include sm-down {
+      padding: 10px $phone-card-inset;
+    }
+  }
+
+  .category-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .category-text {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+    min-width: 0;
+  }
+
+  .category-name {
+    overflow-wrap: anywhere;
+  }
+
+  .category-count {
+    font-size: 0.8125rem;
+    color: $color-text-secondary;
+    white-space: nowrap;
+
+    @include sm-down {
+      font-size: 0.9rem;
+    }
+  }
+
+  .category-amount {
+    flex-shrink: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .chevron-icon {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    color: $color-text-secondary;
+  }
+
+  .category-bar {
+    @include share-bar(6px);
+  }
+
+  [data-type='INCOME'] {
+    color: $color-success;
+  }
+
+  [data-type='EXPENSE'] {
+    color: $color-text-error;
+  }
+
+  .excluded-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px 6px 20px;
+    font-size: 0.875rem;
+    color: $color-text-secondary;
+
+    @include sm-down {
+      padding: 6px 4px 6px $phone-card-inset;
+      font-size: 0.95rem;
+    }
+
+    .text-action {
+      margin-left: auto;
     }
   }
 }

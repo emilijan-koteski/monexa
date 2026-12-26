@@ -11,6 +11,7 @@ export interface CurrencyConfig {
 }
 
 const NON_BREAKING_SPACE = '\u00A0';
+const NON_ZERO_DIGIT = /[1-9]/;
 
 const CURRENCY_CONFIGS: Record<string, CurrencyConfig> = {
   [Currency.USD]: { symbol: '$', position: 'before' },
@@ -54,14 +55,16 @@ export function formatCurrencyAmount(
   }
 }
 
-/** Format an amount with its currency symbol, prefixed with - for expenses and + for income. */
+/** Format an amount with its currency symbol, prefixed with - for expenses and + for income; zero has no sign. */
 export function formatRecordAmount(
   amount: number | string,
   currency: string,
   isExpense: boolean,
   decimals?: number
 ): string {
-  const sign = isExpense ? '-' : '+';
   const formattedAmount = formatCurrencyAmount(amount, currency, decimals);
-  return `${sign}${formattedAmount}`;
+  if (!NON_ZERO_DIGIT.test(formattedAmount)) {
+    return formattedAmount;
+  }
+  return `${isExpense ? '-' : '+'}${formattedAmount}`;
 }

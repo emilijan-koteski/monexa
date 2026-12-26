@@ -1,18 +1,17 @@
 import './period-comparison-view.scss';
 import { useRef, useState, type ReactNode } from 'react';
-import { Box, CircularProgress, IconButton, Typography } from '@mui/material';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import { Box, CircularProgress } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import FilterChip from '../../../components/filter-chip/FilterChip';
 import LoadError from '../../../components/load-error/LoadError';
+import PeriodStepper from '../../../components/period-stepper/PeriodStepper';
 import { BudgetPeriod } from '../../../enums/BudgetPeriod';
 import { useMergedSearchParams } from '../../../hooks/useMergedSearchParams';
 import { useToday } from '../../../hooks/useToday';
 import { usePeriodComparison } from '../../../services/categoryStatisticsService';
-import type { PeriodComparison } from '../../../types/periods';
-import { formatPeriodName, periodAround, shiftPeriod, toShownDays } from '../../../utils/periods';
-import { combineLoads } from '../../../utils/queryLoads';
+import type { PeriodComparison, PeriodDays } from '../../../types/periods';
+import { periodAround, toShownDays } from '../../../utils/periods';
+import { combineLoads, describeKeptData } from '../../../utils/queryLoads';
 
 const DEFAULT_PERIOD = BudgetPeriod.MONTHLY;
 
@@ -24,7 +23,7 @@ interface PeriodComparisonViewProps {
 
 /** Lets the user choose a period, which is kept in the address, and shows what was spent in it. */
 const PeriodComparisonView = ({ periods, isOutdated = false, children }: PeriodComparisonViewProps) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const today = useToday();
   const [searchParams, mergeSearchParams] = useMergedSearchParams();
   const resultRef = useRef<HTMLDivElement>(null);
@@ -35,17 +34,16 @@ const PeriodComparisonView = ({ periods, isOutdated = false, children }: PeriodC
   const currentStart = periodAround(period, today).periodStart;
   const comparisonQuery = usePeriodComparison(period, days.periodStart);
   const load = combineLoads(comparisonQuery);
-  const { data: comparison, isPlaceholderData, fetchStatus } = comparisonQuery;
-  const isOffline = isPlaceholderData && fetchStatus === 'paused';
-  const isUpdating = isOutdated || (isPlaceholderData && !isOffline);
+  const { data: comparison } = comparisonQuery;
+  const { isOffline, isUpdating: isLoadingPeriod } = describeKeptData(comparisonQuery);
+  const isUpdating = isOutdated || isLoadingPeriod;
 
   const changePeriod = (changed: BudgetPeriod) => {
     setHeldHeight(0);
     mergeSearchParams({ period: changed === DEFAULT_PERIOD ? null : changed, start: null });
   };
 
-  const step = (steps: number) => {
-    const { periodStart } = shiftPeriod(period, days.periodStart, steps);
+  const step = ({ periodStart }: PeriodDays) => {
     setHeldHeight(resultRef.current?.offsetHeight ?? 0);
     mergeSearchParams({ start: periodStart === currentStart ? null : periodStart });
   };
@@ -55,20 +53,10 @@ const PeriodComparisonView = ({ periods, isOutdated = false, children }: PeriodC
       <Box className="period-controls">
         <Box className="period-chips">
           {periods.map((option) => (
-            <FilterChip key={option} label={t(`FREQUENCY_PERIOD_${option}`)} selected={option === period} onClick={() => changePeriod(option)} />
+            <FilterChip key={option} label={t(`PERIOD_${option}`)} selected={option === period} onClick={() => changePeriod(option)} />
           ))}
         </Box>
-        <Box className="period-stepper">
-          <IconButton size="small" onClick={() => step(-1)} aria-label={t('FREQUENCY_PREVIOUS')}>
-            <FontAwesomeIcon icon={faChevronLeft} />
-          </IconButton>
-          <Typography component="span" className="period-name" aria-live="polite">
-            {formatPeriodName(period, days, today, i18n.language)}
-          </Typography>
-          <IconButton size="small" onClick={() => step(1)} disabled={days.periodStart === currentStart} aria-label={t('FREQUENCY_NEXT')}>
-            <FontAwesomeIcon icon={faChevronRight} />
-          </IconButton>
-        </Box>
+        <PeriodStepper period={period} days={days} onChange={step} />
       </Box>
 
       <Box

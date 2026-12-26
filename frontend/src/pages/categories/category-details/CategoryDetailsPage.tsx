@@ -1,12 +1,13 @@
 import './category-details-page.scss';
 import { useState, useMemo } from 'react';
-import { useParams, useSearchParams } from 'react-router';
+import { useParams } from 'react-router';
 import { useAppNavigation } from '../../../navigation/useAppNavigation';
 import {
   Container,
   Box,
   Typography,
   IconButton,
+  Paper,
   Stack,
   CircularProgress,
   ToggleButtonGroup,
@@ -15,13 +16,19 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faArrowUp, faArrowDown, faCalendar, faDollarSign } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
-import { format, parseISO } from 'date-fns';
+import { format } from 'date-fns';
 import { toast } from 'react-toastify';
+import { CategoryType } from '../../../enums/CategoryType';
+import { useCategoryFilters } from '../../../hooks/useCategoryFilters';
+import { useToday } from '../../../hooks/useToday';
+import { useCategoryStatistics } from '../../../services/categoryStatisticsService';
 import { useFilteredRecords, useUpdateRecord, useDeleteRecord } from '../../../services/recordService';
 import { useCategory } from '../../../services/categoryService';
-import { usePaymentMethods } from '../../../services/paymentMethodService';
 import { isManagedRecord } from '../../../services/groupService';
-import { fromApiDateTime, toApiDateTime } from '../../../utils/date';
+import { formatFilterPeriod, toStatisticsFilter } from '../../../utils/categoryFilters';
+import { formatRecordAmount } from '../../../utils/currency';
+import { fromApiDateTime, fromApiDay, toApiDateTime, toApiDay } from '../../../utils/date';
+import { dateLocale } from '../../../utils/groups';
 import { combineLoads } from '../../../utils/queryLoads';
 import RecordItem from '../../../components/record-item/RecordItem';
 import RecordDialog, { type RecordFormData } from '../../../components/record-dialog/RecordDialog';
@@ -29,17 +36,17 @@ import ConfirmationDialog from '../../../components/confirmation-dialog/Confirma
 import LoadError from '../../../components/load-error/LoadError';
 import EmptyState from '../../../components/empty-state/EmptyState';
 import type { FinancialRecord } from '../../../types/models';
-import type { RecordFilter } from '../../../types/requests';
 import type { RecordGroup } from '../../../types/responses.ts';
 
 type SortBy = 'date' | 'amount';
 type SortOrder = 'asc' | 'desc';
 
 const CategoryDetailsPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { goBack } = useAppNavigation();
   const { categoryId } = useParams<{ categoryId: string }>();
-  const [searchParams] = useSearchParams();
+  const id = Number(categoryId) || 0;
+  const today = useToday();
 
   const [sortBy, setSortBy] = useState<SortBy>('date');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
@@ -49,33 +56,16 @@ const CategoryDetailsPage = () => {
   const [selectedRecord, setSelectedRecord] = useState<FinancialRecord | null>(null);
   const [recordToDelete, setRecordToDelete] = useState<FinancialRecord | null>(null);
 
-  const filters: RecordFilter = useMemo(() => {
-    const startDate = searchParams.get('startDate') || undefined;
-    const endDate = searchParams.get('endDate') || undefined;
-    const paymentMethodIdsStr = searchParams.getAll('paymentMethodIds');
-    const paymentMethodIds = paymentMethodIdsStr.length > 0
-      ? paymentMethodIdsStr.map(id => parseInt(id, 10))
-      : undefined;
-    const search = searchParams.get('search') || undefined;
-
-    return {
-      categoryId: categoryId ? parseInt(categoryId, 10) : undefined,
-      startDate,
-      endDate,
-      paymentMethodIds,
-      search,
-      sortBy,
-      sortOrder,
-    };
-  }, [categoryId, searchParams, sortBy, sortOrder]);
-
-  const recordsQuery = useFilteredRecords(filters);
-  const paymentMethodsQuery = usePaymentMethods();
-  const categoryQuery = useCategory(categoryId ? parseInt(categoryId, 10) : 0);
-  const load = combineLoads(recordsQuery, paymentMethodsQuery, categoryQuery);
+  const { filters, paymentMethodsQuery, isReady } = useCategoryFilters();
+  const recordFilter = toStatisticsFilter(filters);
+  const recordsQuery = useFilteredRecords({ categoryId: isReady ? id : undefined, ...recordFilter, sortBy, sortOrder });
+  const statisticsQuery = useCategoryStatistics(recordFilter, isReady);
+  const categoryQuery = useCategory(id);
+  const load = combineLoads(recordsQuery, statisticsQuery, paymentMethodsQuery, categoryQuery);
   const { data: records, isLoading: recordsLoading } = recordsQuery;
   const { data: paymentMethods } = paymentMethodsQuery;
   const { data: category, isLoading: categoryLoading } = categoryQuery;
+  const totals = statisticsQuery.data?.categories.find((entry) => entry.categoryId === id);
 
   const updateRecordMutation = useUpdateRecord();
   const deleteRecordMutation = useDeleteRecord();
@@ -86,7 +76,7 @@ const CategoryDetailsPage = () => {
     const groups = new Map<string, FinancialRecord[]>();
 
     records.forEach(record => {
-      const dateKey = format(fromApiDateTime(record.date), 'yyyy-MM-dd');
+      const dateKey = toApiDay(fromApiDateTime(record.date));
       if (!groups.has(dateKey)) {
         groups.set(dateKey, []);
       }
@@ -95,18 +85,24 @@ const CategoryDetailsPage = () => {
 
     return Array.from(groups.entries()).map(([date, recs]) => ({
       date,
-      formattedDate: format(parseISO(date), 'EEEE, MMMM d, yyyy'),
+      formattedDate: format(fromApiDay(date), 'EEEE, d MMMM yyyy', { locale: dateLocale(i18n.language) }),
       records: recs,
     }));
-  }, [records, sortBy]);
+  }, [records, sortBy, i18n.language]);
 
   const handleBack = () => {
-    goBack(`/categories?${searchParams.toString()}`);
+    goBack(`/categories${window.location.search}`);
   };
 
   const getPaymentMethodName = (paymentMethodId: number) => {
     return paymentMethods?.find((pm) => pm.id === paymentMethodId)?.name;
   };
+
+  const activeFilters = [
+    formatFilterPeriod(filters, today, i18n.language, t),
+    filters.paymentMethodIds.map(getPaymentMethodName).join(', '),
+    filters.search && t('QUOTED', { text: filters.search }),
+  ].filter(Boolean).join(' · ');
 
   const handleSortByChange = (_: React.MouseEvent<HTMLElement>, newSortBy: SortBy | null) => {
     if (newSortBy) {
@@ -178,7 +174,7 @@ const CategoryDetailsPage = () => {
     setRecordToDelete(null);
   };
 
-  const isLoading = recordsLoading || categoryLoading;
+  const isLoading = !isReady || recordsLoading || categoryLoading;
   const isAnyMutationLoading = updateRecordMutation.isPending || deleteRecordMutation.isPending;
 
   return (
@@ -192,6 +188,17 @@ const CategoryDetailsPage = () => {
             {category?.name || t('CATEGORY_DETAILS')}
           </Typography>
         </Box>
+
+        <Paper className="records-total">
+          {totals && statisticsQuery.data && (
+            <Typography component="span" className="total-amount" data-type={totals.categoryType}>
+              {formatRecordAmount(totals.totalAmount, statisticsQuery.data.currency, totals.categoryType === CategoryType.EXPENSE)}
+            </Typography>
+          )}
+          <Typography component="span" className="total-scope">
+            {[totals && t('RECORD_COUNT', { count: totals.recordCount }), activeFilters].filter(Boolean).join(' · ')}
+          </Typography>
+        </Paper>
 
         <Box className="sort-controls">
           <ToggleButtonGroup
@@ -222,12 +229,12 @@ const CategoryDetailsPage = () => {
         </Box>
 
         <Box className="records-content">
-          {isLoading ? (
+          {load.failed ? (
+            <LoadError onRetry={load.retry} />
+          ) : isLoading ? (
             <Box className="loading-container">
               <CircularProgress />
             </Box>
-          ) : load.failed ? (
-            <LoadError onRetry={load.retry} />
           ) : records && records.length > 0 ? (
             sortBy === 'date' ? (
               <Stack gap={2}>
@@ -270,7 +277,7 @@ const CategoryDetailsPage = () => {
               </Stack>
             )
           ) : (
-            <EmptyState title={t('NO_RECORDS_TITLE')} message={t('NO_RECORDS_FOR_CATEGORY')} />
+            <EmptyState title={t('NO_RECORDS_FOUND')} message={t('NO_RECORDS_FOR_CATEGORY')} />
           )}
         </Box>
       </Container>

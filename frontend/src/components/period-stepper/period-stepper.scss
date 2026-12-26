@@ -1,0 +1,37 @@
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+.period-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+
+  .MuiIconButton-root {
+    width: 32px;
+    height: 32px;
+    font-size: 0.875rem;
+    color: $color-text-primary;
+
+    &.Mui-disabled {
+      opacity: 0.4;
+    }
+  }
+
+  .period-name {
+    display: inline-block;
+    width: 7.75em;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+
+    @include sm-down {
+      width: 5.5em;
+    }
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+}

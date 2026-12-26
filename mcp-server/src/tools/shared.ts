@@ -61,9 +61,14 @@ export const paymentMethodIdsSchema = z
   .array(z.number().int().positive())
   .describe("Only include records paid with one of these payment methods (IDs from list_payment_methods).");
 
-export function searchSchema(description: string) {
-  return z.string().trim().min(1, "must not be empty").describe(description);
-}
+export const searchSchema = z
+  .string()
+  .trim()
+  .min(1, "must not be empty")
+  .describe(
+    "Only include records whose category name or description contains this text (case-insensitive), " +
+      "or whose amount in its own currency starts with this number (e.g. 15500 or 12.5).",
+  );
 
 /** Today's date in UTC as YYYY-MM-DD. */
 export function todayUtc(now: Date = new Date()): string {

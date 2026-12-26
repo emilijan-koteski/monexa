@@ -22,7 +22,7 @@ interface RecordItemProps {
 function RecordItem({
   record,
   categoryName,
-  categoryColor = '#e63573',
+  categoryColor,
   categoryType,
   paymentMethodName,
   onEdit,
@@ -39,7 +39,7 @@ function RecordItem({
     <Card id="record-item">
       <Box
         className="category-indicator"
-        sx={{ backgroundColor: categoryColor }}
+        sx={{ backgroundColor: categoryColor ?? 'secondary.main' }}
       />
       <CardContent className="record-content">
         <Box className="record-info">
