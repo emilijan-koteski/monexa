@@ -106,7 +106,7 @@ When the backend gains a route or its delegated allowlist changes, `go run ./cmd
 
 ## Tools
 
-22 tools cover 24 of the backend's 65 API routes; the other 41 are intentionally excluded, such as sign-in, session and account-security routes, OAuth endpoints, legal documents, data export and trend report editing (see `src/tools/excluded.ts` and the end of [TOOLS.md](TOOLS.md)). Tool names are snake_case, input names are camelCase (for example `includeDetails`), and inputs are validated with zod before any API call. Every tool declares `title`, `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint: false`, and returns both `structuredContent` and a JSON text block.
+23 tools cover 25 of the backend's 104 API routes; the other 79 are intentionally excluded, such as sign-in, session and account-security routes, OAuth endpoints, legal documents, data export and trend report editing (see `src/tools/excluded.ts` and the end of [TOOLS.md](TOOLS.md)). Tool names are snake_case, input names are camelCase (for example `includeDetails`), and inputs are validated with zod before any API call. Every tool declares `title`, `readOnlyHint`, `destructiveHint`, `idempotentHint` and `openWorldHint: false`, and returns both `structuredContent` and a JSON text block.
 
 ## Operations
 

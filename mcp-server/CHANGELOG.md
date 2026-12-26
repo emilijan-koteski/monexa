@@ -7,6 +7,8 @@ All notable changes to the Monexa MCP server are recorded here. The format follo
 ### Added
 
 - Currencies `HUF` and `RSD` in every currency parameter and result.
+- `place` on records and recurring expenses: a shop, restaurant or other place the user typed. It can be set when creating and updating them, and `list_records` and `get_spending_summary` can filter by it.
+- `get_place_summary`, which totals expenses, or the records of one category, by place.
 - `groupId` and `groupExpenseShareId` on records, set when a record is the user's share of a shared-group expense.
 
 ### Changed
@@ -14,7 +16,7 @@ All notable changes to the Monexa MCP server are recorded here. The format follo
 - Updated the MCP TypeScript SDK to 2.6. Request bodies sent with `Content-Encoding` are now refused with 415, and 405 responses carry an `Allow` header.
 - Node 22.12 or newer is required.
 - `delete_category` and `delete_payment_method` describe what blocks a deletion, `delete_category` says that it also deletes budgets for only that category and its challenges, and `update_category` says what blocks a change from expense to income.
-- `search` in `list_records` and `get_spending_summary` finds the same records: by category name, by description, or by an amount that starts with the number.
+- `search` in `list_records` and `get_spending_summary` finds the same records: by category name, by place, by description, or by an amount that starts with the number.
 - `list_records` sorted by amount compares records in different currencies by their worth in the user's currency.
 
 ### Security

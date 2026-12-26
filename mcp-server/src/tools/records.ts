@@ -15,6 +15,8 @@ import {
   idSchema,
   MIN_AMOUNT,
   paymentMethodIdsSchema,
+  placeFilterSchema,
+  placeInput,
   rangeEndInput,
   rangeStartInput,
   READ,
@@ -38,6 +40,7 @@ export const recordSchema = z.object({
   amount: z.number(),
   currency: currencySchema,
   description: z.string().nullable(),
+  place: z.string().nullable().optional(),
   date: z.string(),
   recurringExpenseId: z.number().int().nullable(),
   groupId: z.number().int().nullable().optional(),
@@ -56,7 +59,7 @@ const recordResultSchema = z.object({ record: recordSchema });
 
 const recordIdSchema = idSchema("Record ID from list_records.");
 
-const descriptionInput = z.string().describe("Short description, e.g. the merchant or purpose.");
+const descriptionInput = z.string().describe("Short description, e.g. what was bought or the purpose. The shop or merchant goes in place.");
 
 export const listRecords = defineTool({
   name: "list_records",
@@ -64,7 +67,7 @@ export const listRecords = defineTool({
   description:
     "Lists income and expense records, newest first by default, each with its category name and type and its payment method name. " +
     `Amounts are in each record's own currency. Returns at most limit records (default ${DEFAULT_LIST_LIMIT}) ` +
-    "together with the total number that matched; filter by date range, category, payment methods or text to narrow the result. " +
+    "together with the total number that matched; filter by date range, category, payment methods, place or text to narrow the result. " +
     'Date filters are calendar days in UTC, and "today" from get_profile is the UTC date: for ranges such as today or this month, ' +
     "pass the user's local dates (YYYY-MM-DD) when you know them.",
   inputSchema: z.object({
@@ -73,6 +76,7 @@ export const listRecords = defineTool({
     categoryId: idSchema("Only include records in this category (ID from list_categories).").optional(),
     paymentMethodIds: paymentMethodIdsSchema.optional(),
     search: searchSchema.optional(),
+    place: placeFilterSchema.optional(),
     sortBy: z.enum(["date", "amount"]).optional().describe("Sort field; default date. Amounts in different currencies are compared by their worth in the user's currency."),
     sortOrder: z.enum(["asc", "desc"]).optional().describe("Sort direction; default desc."),
     limit: z
@@ -149,6 +153,7 @@ export const createRecord = defineTool({
       "Payment method ID from list_payment_methods; defaults to the payment method of the most recent record.",
     ).optional(),
     description: descriptionInput.optional(),
+    place: placeInput("Shop, restaurant or other place of the transaction, e.g. \"Vero\"; not an address.").optional(),
   }),
   outputSchema: z.object({
     record: recordSchema,
@@ -194,6 +199,7 @@ export const updateRecord = defineTool({
       amount: amountSchema(`New amount, at least ${MIN_AMOUNT}.`).optional(),
       currency: currencySchema.optional().describe("New currency of the amount."),
       description: z.string().optional().describe("New description; an empty string removes it."),
+      place: placeInput("New place, such as the shop; an empty string removes it.").optional(),
       date: dayInput("New day of the transaction.").optional(),
     }),
   ),

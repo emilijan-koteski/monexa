@@ -47,6 +47,7 @@ export interface FinancialRecord {
   amount: number;
   currency: Currency;
   description: string | null;
+  place?: string | null;
   date: Timestamp;
   recurringExpenseId: number | null;
   groupId?: number | null;
@@ -63,6 +64,7 @@ export interface RecurringExpense {
   amount: number;
   currency: Currency;
   description: string | null;
+  place?: string | null;
   frequency: Frequency;
   startDate: Timestamp;
   endDate: Timestamp | null;
@@ -127,6 +129,19 @@ export interface CategoryStatistics {
   netBalance: number;
   currency: Currency;
   categories: CategoryStatItem[];
+}
+
+export interface PlaceStatItem {
+  place: string;
+  recordCount: number;
+  totalAmount: number;
+}
+
+export interface PlaceStatistics {
+  currency: Currency;
+  totalAmount: number;
+  places: PlaceStatItem[];
+  withoutPlace: Omit<PlaceStatItem, "place">;
 }
 
 export interface RecordSummary {
