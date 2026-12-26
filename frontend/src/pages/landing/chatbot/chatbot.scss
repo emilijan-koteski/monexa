@@ -1,0 +1,38 @@
+@use '../../../styles/variables' as *;
+
+.landing-chatbot {
+  padding-bottom: 24svh;
+
+  .landing-link {
+    display: inline-block;
+  }
+
+  .chatbot-examples {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(32px, 5.5svh, 56px);
+    margin: clamp(48px, 9svh, 96px) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chatbot-said {
+    font-size: clamp(2rem, 3.9vw, 4rem);
+    font-weight: var(--landing-heavy);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-indent: -0.42em;
+    padding-left: 0.42em;
+    text-wrap: balance;
+  }
+
+  .chatbot-reply {
+    padding: 12px 0 0 56px;
+    font-size: 1.25rem;
+    line-height: 1.4;
+
+    @include sm-down {
+      padding: 6px 0 0 34px;
+    }
+  }
+}

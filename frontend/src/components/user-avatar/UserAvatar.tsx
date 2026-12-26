@@ -47,7 +47,7 @@ const UserAvatar = () => {
   const handleLogout = () => {
     logoutMutation.mutate(undefined, {
       onSuccess: () => {
-        navigate('/');
+        navigate('/login');
       },
     });
     handleClose();

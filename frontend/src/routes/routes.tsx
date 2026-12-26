@@ -11,6 +11,7 @@ import RouteErrorBoundary from '../components/route-error-boundary/RouteErrorBou
 import { ENV } from '../config/env';
 import { lazyPage } from '../utils/lazyPage';
 
+const LandingPage = lazyPage(() => import('../pages/landing/LandingPage.tsx'));
 const HomePage = lazyPage(() => import('../pages/home/HomePage.tsx'));
 const LoginPage = lazyPage(() => import('../pages/auth/LoginPage.tsx'));
 const RegisterPage = lazyPage(() => import('../pages/auth/RegisterPage.tsx'));
@@ -58,7 +59,6 @@ function AppRoutes() {
       <RouteErrorBoundary>
         <Suspense fallback={<Loader/>}>
           <Routes>
-            <Route path="/" element={<Navigate to="/home" replace/>}/>
             <Route path="/trends/*" element={<MovedToInsights/>}/>
 
             <Route element={<StandaloneLayout/>}>
@@ -72,6 +72,7 @@ function AppRoutes() {
               <Route path="/oauth/error" element={<OAuthErrorPage/>}/>
 
               <Route element={<AuthRoute/>}>
+                <Route path="/" element={<LandingPage/>}/>
                 <Route path="/login" element={<LoginPage/>}/>
                 <Route path="/register" element={<RegisterPage/>}/>
                 <Route path="/forgot-password" element={<ForgotPasswordPage/>}/>

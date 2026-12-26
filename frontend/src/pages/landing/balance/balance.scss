@@ -1,0 +1,139 @@
+@use '../../../styles/colors' as *;
+@use '../../../styles/variables' as *;
+
+$surface-settle: 1.2s cubic-bezier(0.3, 1.35, 0.5, 1);
+$wave-height: 22px;
+$wave-length: 480px;
+$wave-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 22' preserveAspectRatio='none'%3E%3Cpath d='M0 11C60 -3 180 -3 240 11S420 25 480 11V22H0Z' fill='%23d0275f'/%3E%3C/svg%3E");
+
+@keyframes landing-wave {
+  to {
+    transform: translateX(-$wave-length);
+  }
+}
+
+@keyframes landing-bob {
+  50% {
+    transform: translateY(6px) rotate(-0.8deg);
+  }
+}
+
+.landing-balance {
+  --surface: calc(var(--landing-surface-top) + (1 - var(--level)) * (100svh - var(--landing-surface-top)));
+
+  .balance-liquid {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 130lvh;
+    background-color: $color-primary-accessible;
+    transform: translateY(var(--surface));
+    transition: transform $surface-settle;
+  }
+
+  .balance-splash {
+    position: absolute;
+    inset: (1px - $wave-height) 0 auto;
+    height: $wave-height;
+    transform-origin: bottom;
+    overflow-x: clip;
+  }
+
+  .balance-wave {
+    width: calc(100% + #{$wave-length});
+    height: 100%;
+    background: $wave-shape repeat-x 0 0 / #{$wave-length} 100%;
+    animation: landing-wave 9s linear infinite;
+  }
+
+  .balance-float {
+    position: fixed;
+    z-index: 1;
+    top: 0;
+    right: var(--landing-gutter);
+    transform: translateY(calc(var(--surface) + var(--level) * 40px - (1 - var(--level)) * (100% + 36px)));
+    transition: transform $surface-settle;
+    pointer-events: none;
+  }
+
+  .balance-wordmark {
+    display: none;
+  }
+
+  .balance-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    animation: landing-bob 5s ease-in-out infinite;
+  }
+
+  .balance-amount {
+    font-size: clamp(2.75rem, 5vw, 5.25rem);
+    font-weight: var(--landing-heavy);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .balance-caption {
+    margin-top: 6px;
+    font-size: 1.125rem;
+  }
+
+  @include md-down {
+    .balance-float {
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--landing-header-height);
+      padding-inline: var(--landing-gutter);
+      background-color: $color-background-default;
+      transform: translateY(-100%);
+      visibility: hidden;
+      transition: transform $transition-normal, visibility $transition-normal;
+
+      &.started {
+        transform: none;
+        visibility: visible;
+      }
+    }
+
+    .balance-wordmark {
+      display: block;
+      font-size: 1.5rem;
+    }
+
+    .balance-text {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 8px;
+      animation: none;
+    }
+
+    .balance-amount {
+      font-size: 1.75rem;
+    }
+
+    .balance-caption {
+      margin-top: 0;
+      font-size: 1rem;
+
+      @media (max-width: 379px) {
+        display: none;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .balance-liquid,
+    .balance-float {
+      transition: none;
+    }
+
+    .balance-wave,
+    .balance-text {
+      animation: none;
+    }
+  }
+}
