@@ -17,12 +17,12 @@ interface InvitePanelProps {
 }
 
 function InvitePanel({ group, canManage }: InvitePanelProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [showQr, setShowQr] = useState(false);
   const regenerate = useRegenerateInvite();
   const disable = useDisableInvite();
   const code = group.inviteCode;
-  const link = code ? inviteLink(code) : '';
+  const link = code ? inviteLink(code, i18n.language) : '';
 
   const copyLink = async () => {
     try {

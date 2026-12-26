@@ -21,6 +21,7 @@ import {
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { format } from 'date-fns';
 import { enGB, mk } from 'date-fns/locale';
+import { Language } from '../enums/Language';
 import { GroupExpenseCategory } from '../enums/GroupExpenseCategory';
 import type { GroupBalances, GroupMember, GroupTransfer } from '../types/groups';
 import { stripCommas } from './amount';
@@ -179,7 +180,9 @@ export function formatDateRange(start: string | null, end: string | null, langua
   return format((from ?? to) as Date, 'd MMM yyyy', { locale });
 }
 
-export const inviteLink = (code: string): string => `${window.location.origin}/join/${code}`;
+/** Names the language of a translated link preview, so friends see it in the language of whoever invites them. */
+export const inviteLink = (code: string, language: string): string =>
+  `${window.location.origin}/join/${code}${language === Language.MK ? '?lang=mk' : ''}`;
 
 export function formatInviteInput(value: string): string {
   const raw = value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 8);

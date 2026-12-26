@@ -1,5 +1,6 @@
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 import AppHistoryTracker from '../navigation/AppHistoryTracker';
+import PublicPageTracker from '../navigation/PublicPageTracker';
 import { toCurrentPath } from '../navigation/appHistory';
 import { Suspense } from 'react';
 import Loader from '../components/loader/Loader.tsx';
@@ -56,8 +57,9 @@ function MovedToInsights() {
 
 function AppRoutes() {
   return (
-    <BrowserRouter>
+    <>
       <AppHistoryTracker/>
+      <PublicPageTracker/>
       <RouteErrorBoundary>
         <Suspense fallback={<Loader/>}>
           <Routes>
@@ -71,11 +73,11 @@ function AppRoutes() {
                 </>
               )}
 
-              <Route path="/connect-chatbot" element={<ChatbotGuidePage/>}/>
+              <Route path="/mk?/connect-chatbot" element={<ChatbotGuidePage/>}/>
               <Route path="/oauth/error" element={<OAuthErrorPage/>}/>
 
               <Route element={<AuthRoute/>}>
-                <Route path="/" element={<LandingPage/>}/>
+                <Route path="/mk?" element={<LandingPage/>}/>
                 <Route path="/login" element={<LoginPage/>}/>
                 <Route path="/register" element={<RegisterPage/>}/>
                 <Route path="/forgot-password" element={<ForgotPasswordPage/>}/>
@@ -120,7 +122,7 @@ function AppRoutes() {
           </Routes>
         </Suspense>
       </RouteErrorBoundary>
-    </BrowserRouter>
+    </>
   );
 }
 

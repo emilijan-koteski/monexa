@@ -94,7 +94,16 @@ No runtime environment variables. Values are baked in at build time by `deploy.y
 | `VITE_LEGAL_COMPLIANCE_ENABLED` | repository variable `VITE_LEGAL_COMPLIANCE_ENABLED` (see above), `false` when unset |
 | `VITE_MCP_URL` | repository variable `VITE_MCP_URL` (optional, see above) |
 
-nginx (`nginxinc/nginx-unprivileged`) listens on **8080** as a non-root user and serves the SPA with `index.html` fallback, gzip, `immutable` caching for `/assets/*` and `no-cache` for everything else. TLS is terminated by Traefik.
+nginx (`nginxinc/nginx-unprivileged`) listens on **8080** as a non-root user and serves the files of the build with gzip, `immutable` caching for `/assets/*` and `no-cache` for everything else. TLS is terminated by Traefik.
+
+| Address | File | In search results |
+|---|---|---|
+| `/`, `/mk`, `/connect-chatbot`, `/mk/connect-chatbot` | its own HTML page, written at build time | yes |
+| `/join/<code>` | `join.html`, or `join-mk.html` with `?lang=mk`: the empty app with the preview of an invite | no (`noindex`) |
+| `/assets/*` | the file, or a 404 | – |
+| everything else | `app.html`, the empty app | no (`noindex`) |
+
+`robots.txt` and `sitemap.xml` are served from the build too. Cloudflare's managed `robots.txt` puts its own rules for AI crawlers above ours. The addresses in the pages, the sitemap and the previews are absolute and use `https://monexa.world`, set in [frontend/src/config/publicPages.ts](../frontend/src/config/publicPages.ts).
 
 nginx also sends a `Content-Security-Policy` ([frontend/nginx.conf](../frontend/nginx.conf)) that lets the browser run only the app's own scripts and connect only to the app and the API. The API origin comes from `VITE_API_BASE_URL` at build time. Anything the frontend loads from another origin must be added there first. This includes what Cloudflare injects into the page:
 

@@ -31,7 +31,7 @@ go run ./cmd/routes -write                 # regenerate docs/api-routes.json aft
 # Frontend — http://localhost:5173
 cd frontend && npm ci && npm run dev
 npm run lint                               # eslint — the only frontend gate (no unit tests)
-npm run build                              # tsc -b && vite build
+npm run build                              # tsc, the client build, then the public pages as HTML (scripts/prerender.mjs)
 
 # MCP server — needs a backend with OAuth configured (mcp-server/README.md)
 cd mcp-server && npm ci && npm run dev        # tsx watch src/index.ts
@@ -82,6 +82,9 @@ Strict one-directional layering: **handler → service → GORM model**. Do not 
 - **Failed loads** must not look like empty lists. Pass the page's queries to `combineLoads` ([frontend/src/utils/queryLoads.ts](frontend/src/utils/queryLoads.ts)) and show `LoadError` when it reports `failed`.
 - **Empty lists** use the shared `EmptyState` component with a title, a message or both. Do not style another box for it.
 - **The current day** in a component comes from `useToday`, not from a `new Date()` that is only read once: the installed app stays open for days.
+- **Public pages** are the ones search engines may show: the landing page and the chatbot guide. They are listed in [frontend/src/config/publicPages.ts](frontend/src/config/publicPages.ts) with an address per language (`/` and `/mk`, `/connect-chatbot` and `/mk/connect-chatbot`); link to them with `publicPath`. `PublicPageTracker` keeps the address, title and canonical link in the language on screen. For signed-out visitors an `/mk` address sets the language; on the English address the stored language wins.
+- **Prerendering**: `npm run build` also renders the public pages to HTML (`src/prerender/`, `scripts/prerender.mjs`), and `main.tsx` hydrates them. Their first render must be the same in Node and in the browser of a signed-out visitor, so read `window`, storage and the clock only in effects. `visitorCheck.js` hides the prepared page from people who are signed in or chose another language. Every other address gets `app.html`, which is empty and `noindex`. `npm run dev` does none of this, so check changes to these pages with a build.
+- **Search results and link previews**: titles and descriptions are `PAGE_*` in the locale files, and the rest of the head is in `src/prerender/PageHead.tsx`. The preview images in `public/social/` are 1200×630 and repeat the headings and some amounts of the pages, so replace them when those change. Invite links have their own preview (`join.html`, and `join-mk.html` for `?lang=mk`, which `inviteLink` adds). Do not add ratings or reviews to the structured data that do not exist.
 - **Content-Security-Policy** is set in [frontend/nginx.conf](frontend/nginx.conf) and is not active in `npm run dev`. Loading anything from another origin needs a change there.
 - **Icon-only buttons** need an `aria-label` from the locale files.
 - **Headings** are declared, not implied: a `Typography` variant only sets the size and renders a `<p>`. Give each page one `component="h1"` and its sections `component="h2"`; dialog titles are already `h2`.
