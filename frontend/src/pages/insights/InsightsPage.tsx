@@ -1,29 +1,29 @@
-import './trends-page.scss';
+import './insights-page.scss';
 import { useState } from 'react';
 import { Box, Button, Container, Tab, Tabs, Typography } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
-import ChallengeDialog from '../../components/challenge-dialog/ChallengeDialog';
 import TrendReportDialog, { type TrendReportFormData } from '../../components/trend-report-dialog/TrendReportDialog';
 import { useMergedSearchParams } from '../../hooks/useMergedSearchParams';
 import { useCreateTrendReport } from '../../services/trendReportService';
 import FrequencyTab from './frequency/FrequencyTab';
-import ReportsTab from './reports/ReportsTab';
+import TrendsTab from './trends/TrendsTab';
+import WantsTab from './wants/WantsTab';
 
-const REPORTS = 'reports';
+const TRENDS = 'trends';
 const FREQUENCY = 'frequency';
+const WANTS = 'wants';
+const TABS = [TRENDS, FREQUENCY, WANTS];
 
-const TrendsPage = () => {
+const InsightsPage = () => {
   const { t } = useTranslation();
   const [searchParams, mergeSearchParams] = useMergedSearchParams();
   const [reportDialogOpen, setReportDialogOpen] = useState(false);
-  const [challengeDialogOpen, setChallengeDialogOpen] = useState(false);
   const createMutation = useCreateTrendReport();
 
-  const isFrequency = searchParams.get('tab') === FREQUENCY;
-  const openChallengeDialog = () => setChallengeDialogOpen(true);
+  const shownTab = TABS.find((tab) => tab === searchParams.get('tab')) ?? TRENDS;
 
   const handleDialogSubmit = async (data: TrendReportFormData) => {
     try {
@@ -42,37 +42,41 @@ const TrendsPage = () => {
 
   return (
     <>
-      <Container maxWidth="md" id="trends-page">
+      <Container maxWidth="md" id="insights-page">
         <Box className="page-header">
           <Typography variant="h5" component="h1" color="text.primary" fontWeight="600" className="page-title">
-            {t('TRENDS')}
+            {t('INSIGHTS')}
           </Typography>
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={isFrequency ? openChallengeDialog : () => setReportDialogOpen(true)}
-            className="add-button"
-            startIcon={<FontAwesomeIcon icon={faPlus} />}
-            aria-label={t(isFrequency ? 'CHALLENGE_NEW' : 'NEW_TREND_REPORT')}
-          >
-            {t('NEW')}
-          </Button>
+          {shownTab === TRENDS && (
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={() => setReportDialogOpen(true)}
+              className="add-button"
+              startIcon={<FontAwesomeIcon icon={faPlus} />}
+            >
+              {t('NEW_TREND_REPORT')}
+            </Button>
+          )}
         </Box>
 
         <Tabs
-          value={isFrequency ? FREQUENCY : REPORTS}
-          onChange={(_, tab: string) => mergeSearchParams({ tab: tab === FREQUENCY ? FREQUENCY : null })}
+          value={shownTab}
+          onChange={(_, tab: string) => mergeSearchParams({ tab: tab === TRENDS ? null : tab })}
           variant="fullWidth"
-          className="trends-tabs"
+          className="insights-tabs"
           textColor="inherit"
           indicatorColor="primary"
-          aria-label={t('TRENDS')}
+          aria-label={t('INSIGHTS')}
         >
-          <Tab value={REPORTS} label={t('TRENDS_TAB_REPORTS')} />
-          <Tab value={FREQUENCY} label={t('TRENDS_TAB_FREQUENCY')} />
+          <Tab value={TRENDS} label={t('INSIGHTS_TAB_TRENDS')} />
+          <Tab value={FREQUENCY} label={t('INSIGHTS_TAB_FREQUENCY')} />
+          <Tab value={WANTS} label={t('INSIGHTS_TAB_WANTS')} />
         </Tabs>
 
-        {isFrequency ? <FrequencyTab onNewChallenge={openChallengeDialog} /> : <ReportsTab />}
+        {shownTab === TRENDS && <TrendsTab />}
+        {shownTab === FREQUENCY && <FrequencyTab />}
+        {shownTab === WANTS && <WantsTab />}
       </Container>
 
       <TrendReportDialog
@@ -81,10 +85,8 @@ const TrendsPage = () => {
         onSubmit={handleDialogSubmit}
         isLoading={createMutation.isPending}
       />
-
-      <ChallengeDialog open={challengeDialogOpen} onClose={() => setChallengeDialogOpen(false)} />
     </>
   );
 };
 
-export default TrendsPage;
+export default InsightsPage;

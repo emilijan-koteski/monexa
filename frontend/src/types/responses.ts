@@ -35,6 +35,8 @@ export interface CategoryStatItem {
   color?: string;
   recordCount: number;
   totalAmount: number;
+  wantCount: number;
+  wantAmount: number;
 }
 
 export interface CategoryStatistics {

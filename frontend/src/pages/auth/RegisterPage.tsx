@@ -6,19 +6,21 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink, useNavigate } from 'react-router';
+import { Link as RouterLink } from 'react-router';
 import { authErrorKey, useRegister } from '../../services/authService.ts';
 import { isPasswordWithinLimit } from '../../utils/password.ts';
 import { useActiveDocuments } from '../../services/legalDocumentService.ts';
 import { DocumentType } from '../../enums/DocumentType.ts';
+import { HOME_PATH } from '../../navigation/appHistory.ts';
+import { useAppNavigation } from '../../navigation/useAppNavigation.ts';
 import LanguageChange from '../../components/language-change/LanguageChange.tsx';
 import { localStorageUtils, sessionStorageUtils } from '../../utils/storage.ts';
 import { ENV } from '../../config/env.ts';
 import './register-page.scss';
 
 const RegisterPage = () => {
+  const { openAfterSignIn } = useAppNavigation();
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
 
@@ -96,11 +98,7 @@ const RegisterPage = () => {
     };
 
     registerMutation.mutate(registerData, {
-      onSuccess: () => {
-        const returnTo = sessionStorageUtils.getReturnTo() ?? '/';
-        sessionStorageUtils.clearReturnTo();
-        navigate(returnTo, { replace: true });
-      },
+      onSuccess: () => openAfterSignIn(sessionStorageUtils.getReturnTo() ?? HOME_PATH),
     });
   };
 

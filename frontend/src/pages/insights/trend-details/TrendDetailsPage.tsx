@@ -141,7 +141,7 @@ const TrendDetailsPage = () => {
   };
 
   const handleBack = () => {
-    goBack(`/trends?yearPreset=${yearPresetParam}&year=${activeYear}`);
+    goBack(`/insights?yearPreset=${yearPresetParam}&year=${activeYear}`);
   };
 
   const handleEditSubmit = async (data: TrendReportFormData) => {
@@ -167,7 +167,7 @@ const TrendDetailsPage = () => {
       await deleteMutation.mutateAsync(id);
       toast.success(t('TREND_REPORT_DELETED_SUCCESS'));
       setDeleteDialogOpen(false);
-      goBackTo('/trends');
+      goBackTo('/insights');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t('TREND_REPORT_DELETE_ERROR'));
     }
@@ -193,7 +193,7 @@ const TrendDetailsPage = () => {
         <Box className="page-header">
           {backButton}
           <Typography variant="h5" component="h1" color="text.primary" fontWeight="600" className="page-title">
-            {t('TRENDS')}
+            {t('INSIGHTS')}
           </Typography>
         </Box>
         <LoadError onRetry={reportQuery.refetch}/>

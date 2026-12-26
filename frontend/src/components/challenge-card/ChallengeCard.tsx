@@ -23,7 +23,7 @@ const ChallengeCard = ({ challenge, categories }: ChallengeCardProps) => {
 
   return (
     <Card className="challenge-card">
-      <CardActionArea component={RouterLink} to={`/trends/challenges/${id}`} className="card-action">
+      <CardActionArea component={RouterLink} to={`/insights/challenges/${id}`} className="card-action">
         <Box className="card-stripe" sx={{ backgroundColor: color }} />
         <Box className="card-head">
           <Typography variant="subtitle1" component="h3" fontWeight={600} className="card-title">

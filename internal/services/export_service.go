@@ -32,8 +32,13 @@ func NewExportService(db *gorm.DB, settingService *SettingService, legalComplian
 }
 
 var recordCSVHeaders = map[types.LanguageType][]string{
-	types.EnglishLanguage:    {"Payment Method", "Category", "Amount", "Currency", "Date", "Description"},
-	types.MacedonianLanguage: {"Начин на плаќање", "Категорија", "Износ", "Валута", "Датум", "Опис"},
+	types.EnglishLanguage:    {"Payment Method", "Category", "Amount", "Currency", "Date", "Description", "Want"},
+	types.MacedonianLanguage: {"Начин на плаќање", "Категорија", "Износ", "Валута", "Датум", "Опис", "Желба"},
+}
+
+var wantCSVMarks = map[types.LanguageType]string{
+	types.EnglishLanguage:    "Yes",
+	types.MacedonianLanguage: "Да",
 }
 
 var profileCSVHeaders = map[types.LanguageType][]string{
@@ -186,7 +191,7 @@ func (s *ExportService) exportRecords(ctx context.Context, userID uint, startDat
 
 	query := s.db.WithContext(ctx).
 		Table("records").
-		Select("payment_methods.name as payment_method_name, categories.name as category_name, records.amount, records.currency, records.date, records.description").
+		Select("payment_methods.name as payment_method_name, categories.name as category_name, records.amount, records.currency, records.date, records.description, records.is_want").
 		Joins("LEFT JOIN categories ON categories.id = records.category_id").
 		Joins("LEFT JOIN payment_methods ON payment_methods.id = records.payment_method_id").
 		Where("records.user_id = ? AND records.deleted_at IS NULL", userID)
@@ -219,6 +224,10 @@ func (s *ExportService) exportRecords(ctx context.Context, userID uint, startDat
 		if row.Description != nil {
 			description = *row.Description
 		}
+		want := ""
+		if row.IsWant {
+			want = wantCSVMarks[lang]
+		}
 		csvRows = append(csvRows, []string{
 			row.PaymentMethodName,
 			row.CategoryName,
@@ -226,6 +235,7 @@ func (s *ExportService) exportRecords(ctx context.Context, userID uint, startDat
 			string(row.Currency),
 			row.Date.Format("2006-01-02"),
 			description,
+			want,
 		})
 	}
 	return buildCSV(headers, csvRows)

@@ -2,10 +2,10 @@ import type { NavigateFunction } from 'react-router';
 import { tokenUtils } from '../utils/tokenUtils';
 
 export const HOME_PATH = '/home';
-export const FREQUENCY_PATH = '/trends?tab=frequency';
+export const FREQUENCY_PATH = '/insights?tab=frequency';
 
-const CHALLENGES_PATH = '/trends/challenges';
-const SECTION_PATHS = ['/groups', '/categories', '/budgets', '/trends', '/settings', '/profile'];
+const CHALLENGES_PATH = '/insights/challenges';
+const SECTION_PATHS = ['/groups', '/categories', '/budgets', '/insights', '/settings', '/profile'];
 
 interface RouterHistoryState {
   usr?: unknown;
@@ -23,7 +23,10 @@ let traversalPending = false;
 
 const newEntryKey = () => Math.random().toString(36).slice(2, 10);
 
-const normalize = (address: string) => address.split('?')[0].replace(/\/+$/, '') || '/';
+/** The current address of a screen in Insights that was opened with one from when the section was called Trends. */
+export const toCurrentPath = (pathname: string): string => pathname.replace(/^\/trends(?=\/|$)/i, '/insights');
+
+const normalize = (address: string) => address.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
 
 /** Returns the address of the screen one level up from a path, or null for Home and for pages outside the app. */
 export function parentOf(pathname: string): string | null {
@@ -167,8 +170,13 @@ export function seedHistory(): void {
     return;
   }
   const { pathname, search, hash } = window.location;
-  const chain = ancestorsOf(pathname);
-  if (chain.length === 0) {
+  seedHistoryFor(toCurrentPath(pathname) + search + hash);
+}
+
+/** Puts the screens above an address behind it, unless the app already has screens to go back to. */
+export function seedHistoryFor(address: string): void {
+  const chain = ancestorsOf(address);
+  if (chain.length === 0 || currentIndex() > 0) {
     return;
   }
   chain.forEach((path, index) => {
@@ -180,6 +188,6 @@ export function seedHistory(): void {
     }
     entries[index] = normalize(path);
   });
-  window.history.pushState({ usr: null, key: newEntryKey(), idx: chain.length }, '', pathname + search + hash);
-  entries[chain.length] = normalize(pathname);
+  window.history.pushState({ usr: null, key: newEntryKey(), idx: chain.length }, '', address);
+  entries[chain.length] = normalize(address);
 }

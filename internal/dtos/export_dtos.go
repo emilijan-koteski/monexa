@@ -42,4 +42,5 @@ type RecordExportRow struct {
 	Currency          types.CurrencyType `json:"currency"`
 	Date              time.Time          `json:"date"`
 	Description       *string            `json:"description"`
+	IsWant            bool               `json:"isWant"`
 }

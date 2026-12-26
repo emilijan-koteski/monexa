@@ -1031,6 +1031,21 @@ func Migrate(db *gorm.DB) {
 				return nil
 			},
 		},
+		{
+			ID: "20261226120000_add_is_want",
+			Migrate: func(tx *gorm.DB) error {
+				return tx.Exec(`
+					alter table records add column if not exists is_want boolean not null default false;
+					alter table recurring_expenses add column if not exists is_want boolean not null default false;
+				`).Error
+			},
+			Rollback: func(tx *gorm.DB) error {
+				return tx.Exec(`
+					alter table recurring_expenses drop column if exists is_want;
+					alter table records drop column if exists is_want;
+				`).Error
+			},
+		},
 	})
 
 	if err := m.Migrate(); err != nil {

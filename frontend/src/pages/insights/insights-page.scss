@@ -1,7 +1,9 @@
 @use '../../styles/colors' as *;
 @use '../../styles/variables' as *;
 
-#trends-page {
+$add-button-height: 40.5px;
+
+#insights-page {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -15,6 +17,15 @@
     display: flex;
     align-items: center;
     gap: 1rem;
+    min-height: $add-button-height;
+
+    @include touch {
+      min-height: $touch-target;
+    }
+
+    @include sm-down {
+      min-height: $phone-button-height;
+    }
 
     .page-title {
       flex: 1;
@@ -28,7 +39,7 @@
     }
   }
 
-  .trends-tabs {
+  .insights-tabs {
     @include page-tabs;
   }
 

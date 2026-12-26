@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useIsFetching, useQuery } from '@tanstack/react-query';
 import { ENV } from '../config/env';
 import type { BudgetPeriod } from '../enums/BudgetPeriod';
 import type { PeriodComparison } from '../types/periods';
@@ -57,6 +57,10 @@ export const useCategoryStatistics = (filter: CategoryStatisticsFilter) => {
     gcTime: 0,
   });
 };
+
+/** Tells whether statistics on screen are known to be outdated and are loading again. */
+export const useIsReloadingStatistics = (): boolean =>
+  useIsFetching({ queryKey: categoryStatisticsQueryKeys.all, predicate: ({ state }) => state.isInvalidated }) > 0;
 
 const comparePeriods = async (period: BudgetPeriod, periodStart: string): Promise<PeriodComparison> => {
   const days = periodAround(period, periodStart);

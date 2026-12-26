@@ -144,6 +144,7 @@ const CategoryDetailsPage = () => {
         currency: data.currency,
         description: data.description ?? undefined,
         date: toApiDateTime(data.date),
+        isWant: data.isWant,
       };
 
       await updateRecordMutation.mutateAsync({

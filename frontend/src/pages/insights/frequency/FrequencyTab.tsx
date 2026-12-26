@@ -3,9 +3,9 @@ import { Box } from '@mui/material';
 import ChallengeList from './ChallengeList';
 import FrequencyRanking from './FrequencyRanking';
 
-const FrequencyTab = ({ onNewChallenge }: { onNewChallenge: () => void }) => (
+const FrequencyTab = () => (
   <Box id="frequency-tab">
-    <ChallengeList onNew={onNewChallenge} />
+    <ChallengeList />
     <FrequencyRanking />
   </Box>
 );

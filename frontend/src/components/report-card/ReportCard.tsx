@@ -8,7 +8,7 @@ import type { TrendReport } from '../../types/models';
 import TrendBarChart from '../trend-bar-chart/TrendBarChart';
 import { Currency } from '../../enums/Currency';
 import LoadError from '../load-error/LoadError';
-import { getReportDisplayName } from '../../pages/trends/utils/getReportDisplayName';
+import { getReportDisplayName } from '../../pages/insights/utils/getReportDisplayName';
 
 interface ReportCardProps {
   report: TrendReport;
@@ -28,7 +28,7 @@ const ReportCard = ({ report, year, yearPreset }: ReportCardProps) => {
       <CardContent className="report-card-content">
         <ButtonBase
           component={RouterLink}
-          to={`/trends/${report.id}?yearPreset=${yearPreset}&year=${year}`}
+          to={`/insights/${report.id}?yearPreset=${yearPreset}&year=${year}`}
           className="report-card-header"
         >
           <Typography variant="subtitle1" component="h2" fontWeight={600} className="report-title">

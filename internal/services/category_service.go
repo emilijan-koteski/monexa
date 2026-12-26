@@ -105,6 +105,9 @@ func (s *CategoryService) Update(ctx context.Context, req requests.CategoryReque
 			if err := ensureNotNeededAsExpense(tx, category.ID); err != nil {
 				return err
 			}
+			if err := tx.Model(&models.Record{}).Where("category_id = ? AND is_want", category.ID).Update("is_want", false).Error; err != nil {
+				return fmt.Errorf("failed to clear want marks: %w", err)
+			}
 		}
 		return tx.Save(&category).Error
 	}); err != nil {
@@ -240,6 +243,8 @@ func (s *CategoryService) GetStatistics(ctx context.Context, req requests.Catego
 	type categoryAggregation struct {
 		totalAmount float64
 		recordCount int
+		wantAmount  float64
+		wantCount   int
 	}
 	aggregations := make(map[uint]*categoryAggregation)
 
@@ -295,6 +300,10 @@ func (s *CategoryService) GetStatistics(ctx context.Context, req requests.Catego
 			totalIncome += convertedAmount
 		} else if category.Type == types.Expense {
 			totalExpense += convertedAmount
+			if record.IsWant {
+				aggregations[record.CategoryID].wantAmount += convertedAmount
+				aggregations[record.CategoryID].wantCount++
+			}
 		}
 	}
 
@@ -308,6 +317,8 @@ func (s *CategoryService) GetStatistics(ctx context.Context, req requests.Catego
 			Color:        category.Color,
 			RecordCount:  agg.recordCount,
 			TotalAmount:  agg.totalAmount,
+			WantCount:    agg.wantCount,
+			WantAmount:   agg.wantAmount,
 		})
 	}
 

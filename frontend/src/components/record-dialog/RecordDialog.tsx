@@ -16,12 +16,14 @@ import { usePaymentMethods, useCreatePaymentMethod } from '../../services/paymen
 import { useSettings } from '../../services/settingService';
 import { combineLoads } from '../../utils/queryLoads';
 import LoadError from '../load-error/LoadError';
+import WantSwitch from '../want-switch/WantSwitch';
 import { useDescriptionSuggestions } from '../../services/recordService';
 import { isManagedRecord, useGroups } from '../../services/groupService';
 import { useSingleRun } from '../../hooks/useSingleRun';
 import { formatAmount, stripCommas } from '../../utils/amount';
 import { fromApiDateTime } from '../../utils/date';
 import { truncateText } from '../../utils/string';
+import { canBeWant } from '../../utils/wants';
 import { Currency } from '../../enums/Currency';
 import CategoryDialog from '../category-dialog/CategoryDialog';
 import type { CategoryFormData } from '../category-dialog/CategoryDialog';
@@ -44,6 +46,7 @@ export interface RecordFormData {
   currency: string;
   description?: string;
   date: Date;
+  isWant: boolean;
 }
 
 interface RecordFormInput {
@@ -53,6 +56,7 @@ interface RecordFormInput {
   currency: string;
   description?: string;
   date: Date;
+  isWant: boolean;
 }
 
 const recordSchema = z.object({
@@ -68,6 +72,7 @@ const recordSchema = z.object({
   currency: z.string().min(1, 'CURRENCY_REQUIRED'),
   description: z.string().optional(),
   date: z.date(),
+  isWant: z.boolean(),
 });
 
 function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defaultDate }: RecordDialogProps) {
@@ -103,6 +108,7 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
       currency: settings?.currency || Currency.MKD,
       description: '',
       date: defaultDate || new Date(),
+      isWant: false,
     },
   });
 
@@ -116,6 +122,7 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
           currency: record.currency,
           description: record.description || '',
           date: fromApiDateTime(record.date),
+          isWant: record.isWant ?? false,
         });
       } else {
         reset({
@@ -125,6 +132,7 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
           currency: settings?.currency || Currency.MKD,
           description: '',
           date: defaultDate || new Date(),
+          isWant: false,
         });
       }
     }
@@ -136,6 +144,7 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
     submitOnce({
       ...data,
       amount: Number(stripCommas(data.amount)),
+      isWant: data.isWant && canBeWant(categories, data.categoryId),
     });
 
   const handleAmountFocus = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -400,6 +409,13 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
                   ))
                 )}
               </Box>
+            )}
+            {canBeWant(categories, watchedCategoryId) && (
+              <Controller
+                name="isWant"
+                control={control}
+                render={({ field: { value, ...field } }) => <WantSwitch {...field} checked={value} />}
+              />
             )}
           </form>
         )}

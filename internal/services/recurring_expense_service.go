@@ -96,6 +96,9 @@ func (s *RecurringExpenseService) Create(ctx context.Context, req requests.Recur
 	if req.Description != nil && *req.Description != "" {
 		recurringExpense.Description = req.Description
 	}
+	if req.IsWant != nil {
+		recurringExpense.IsWant = *req.IsWant
+	}
 	if req.EndDate != nil {
 		endDate := truncateToDate(*req.EndDate)
 		if endDate.Before(startDate) {
@@ -114,6 +117,11 @@ func (s *RecurringExpenseService) Create(ctx context.Context, req requests.Recur
 		if err := ensurePaymentMethodOwned(tx, recurringExpense.UserID, recurringExpense.PaymentMethodID); err != nil {
 			return err
 		}
+		isWant, err := staysWant(tx, recurringExpense.IsWant, recurringExpense.CategoryID)
+		if err != nil {
+			return err
+		}
+		recurringExpense.IsWant = isWant
 		if err := tx.Create(&recurringExpense).Error; err != nil {
 			return err
 		}
@@ -197,6 +205,14 @@ func applyRecurringExpenseChanges(tx *gorm.DB, recurringExpense *models.Recurrin
 			recurringExpense.Description = req.Description
 		}
 	}
+	if req.IsWant != nil {
+		recurringExpense.IsWant = *req.IsWant
+	}
+	isWant, err := staysWant(tx, recurringExpense.IsWant, recurringExpense.CategoryID)
+	if err != nil {
+		return err
+	}
+	recurringExpense.IsWant = isWant
 	if req.IsActive != nil {
 		recurringExpense.IsActive = *req.IsActive
 	}
@@ -316,6 +332,7 @@ func generateDueRecordsTx(tx *gorm.DB, recurringExpense *models.RecurringExpense
 			Currency:           recurringExpense.Currency,
 			Description:        recurringExpense.Description,
 			Date:               nextRun,
+			IsWant:             recurringExpense.IsWant,
 			RecurringExpenseID: &recurringExpense.ID,
 		}
 		if err := tx.Create(&record).Error; err != nil {

@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/emilijan-koteski/monexa/internal/models"
+	"github.com/emilijan-koteski/monexa/internal/models/types"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -36,6 +37,21 @@ func ensureOwned(tx *gorm.DB, model any, label string, userID uint, id uint) err
 		return fmt.Errorf("%w: %s %d", ErrReferenceNotFound, label, id)
 	}
 	return nil
+}
+
+// staysWant tells whether an expense marked as a want keeps its mark in the category. Income is never a want.
+func staysWant(tx *gorm.DB, isWant bool, categoryID uint) (bool, error) {
+	if !isWant {
+		return false, nil
+	}
+	var found []uint
+	if err := tx.Model(&models.Category{}).
+		Clauses(lockAgainstDeletion).
+		Where("id = ? AND type = ?", categoryID, types.Expense).
+		Pluck("id", &found).Error; err != nil {
+		return false, fmt.Errorf("failed to verify category type: %w", err)
+	}
+	return len(found) > 0, nil
 }
 
 type referenceColumns struct {

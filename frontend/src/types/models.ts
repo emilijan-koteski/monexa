@@ -25,6 +25,7 @@ export interface FinancialRecord {
   currency: string;
   description?: string;
   date: string;
+  isWant: boolean;
   recurringExpenseId?: number | null;
   groupId?: number | null;
   groupExpenseShareId?: number | null;
@@ -47,6 +48,7 @@ export interface RecurringExpense {
   isActive: boolean;
   nextRunDate: string;
   lastGeneratedAt?: string | null;
+  isWant: boolean;
 }
 
 export interface Category {

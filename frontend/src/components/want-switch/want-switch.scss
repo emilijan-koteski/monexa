@@ -1,0 +1,11 @@
+.want-switch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 14px;
+
+  .MuiSwitch-root {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+}

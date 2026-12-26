@@ -1,5 +1,6 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import AppHistoryTracker from '../navigation/AppHistoryTracker';
+import { toCurrentPath } from '../navigation/appHistory';
 import { Suspense } from 'react';
 import Loader from '../components/loader/Loader.tsx';
 import AppLayout from '../layouts/AppLayout.tsx';
@@ -20,9 +21,9 @@ const CategoriesPage = lazyPage(() => import('../pages/categories/CategoriesPage
 const CategoryDetailsPage = lazyPage(() => import('../pages/categories/category-details/CategoryDetailsPage.tsx'));
 const BudgetsPage = lazyPage(() => import('../pages/budgets/BudgetsPage.tsx'));
 const BudgetDetailsPage = lazyPage(() => import('../pages/budgets/budget-details/BudgetDetailsPage.tsx'));
-const TrendsPage = lazyPage(() => import('../pages/trends/TrendsPage.tsx'));
-const TrendDetailsPage = lazyPage(() => import('../pages/trends/trend-details/TrendDetailsPage.tsx'));
-const ChallengeDetailsPage = lazyPage(() => import('../pages/trends/challenge-details/ChallengeDetailsPage.tsx'));
+const InsightsPage = lazyPage(() => import('../pages/insights/InsightsPage.tsx'));
+const TrendDetailsPage = lazyPage(() => import('../pages/insights/trend-details/TrendDetailsPage.tsx'));
+const ChallengeDetailsPage = lazyPage(() => import('../pages/insights/challenge-details/ChallengeDetailsPage.tsx'));
 const SettingsPage = lazyPage(() => import('../pages/settings/SettingsPage.tsx'));
 const AccountPage = lazyPage(() => import('../pages/settings/account/AccountPage.tsx'));
 const ConnectedAppsPage = lazyPage(() => import('../pages/settings/connected-apps/ConnectedAppsPage.tsx'));
@@ -43,6 +44,13 @@ const JoinGroupPage = lazyPage(() => import('../pages/join-group/JoinGroupPage.t
 const OAuthConsentPage = lazyPage(() => import('../pages/oauth-consent/OAuthConsentPage.tsx'));
 const OAuthErrorPage = lazyPage(() => import('../pages/oauth-error/OAuthErrorPage.tsx'));
 
+/** Opens an old address of the Trends section where it is now, in the same history entry. */
+function MovedToInsights() {
+  const { pathname, search, hash, state } = useLocation();
+
+  return <Navigate to={{ pathname: toCurrentPath(pathname), search, hash }} state={state} replace/>;
+}
+
 function AppRoutes() {
   return (
     <BrowserRouter>
@@ -51,6 +59,7 @@ function AppRoutes() {
         <Suspense fallback={<Loader/>}>
           <Routes>
             <Route path="/" element={<Navigate to="/home" replace/>}/>
+            <Route path="/trends/*" element={<MovedToInsights/>}/>
 
             <Route element={<StandaloneLayout/>}>
               {ENV.LEGAL_COMPLIANCE_ENABLED && (
@@ -88,9 +97,9 @@ function AppRoutes() {
                 <Route path="/categories/:categoryId" element={<CategoryDetailsPage/>}/>
                 <Route path="/budgets" element={<BudgetsPage/>}/>
                 <Route path="/budgets/:budgetId" element={<BudgetDetailsPage/>}/>
-                <Route path="/trends" element={<TrendsPage/>}/>
-                <Route path="/trends/:reportId" element={<TrendDetailsPage/>}/>
-                <Route path="/trends/challenges/:challengeId?" element={<ChallengeDetailsPage/>}/>
+                <Route path="/insights" element={<InsightsPage/>}/>
+                <Route path="/insights/:reportId" element={<TrendDetailsPage/>}/>
+                <Route path="/insights/challenges/:challengeId?" element={<ChallengeDetailsPage/>}/>
                 <Route path="/profile" element={<ProfilePage/>}/>
                 <Route path="/settings" element={<SettingsPage/>}/>
                 <Route path="/settings/account" element={<AccountPage/>}/>

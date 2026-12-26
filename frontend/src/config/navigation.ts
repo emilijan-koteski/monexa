@@ -45,10 +45,10 @@ export const navigationItems: NavigationItem[] = [
     path: '/budgets'
   },
   {
-    id: 'trends',
-    label: 'TRENDS',
+    id: 'insights',
+    label: 'INSIGHTS',
     icon: faChartBar,
-    path: '/trends'
+    path: '/insights'
   },
 ];
 

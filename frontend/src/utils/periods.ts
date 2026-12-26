@@ -1,7 +1,7 @@
 import { addMonths, addWeeks, addYears, endOfMonth, endOfWeek, endOfYear, format, startOfMonth, startOfWeek, startOfYear } from 'date-fns';
 import { BudgetPeriod } from '../enums/BudgetPeriod';
 import type { PeriodDays } from '../types/periods';
-import { fromApiDay, toApiDay } from './date';
+import { fromApiDay, isApiDay, toApiDay } from './date';
 import { dateLocale } from './groups';
 
 interface CalendarRules {
@@ -33,6 +33,17 @@ export const periodAround = (period: BudgetPeriod, day: string): PeriodDays => d
 /** The period a number of steps after the one that starts on the given day, or before it when negative. */
 export const shiftPeriod = (period: BudgetPeriod, periodStart: string, steps: number): PeriodDays =>
   daysAround(period, CALENDAR[period].add(fromApiDay(periodStart), steps));
+
+/** The period that starts on the given day, or the current one when no past period starts then. */
+export function toShownDays(period: BudgetPeriod, start: string | null, today: string): PeriodDays {
+  if (isApiDay(start) && start <= today) {
+    const days = periodAround(period, start);
+    if (days.periodStart === start) {
+      return days;
+    }
+  }
+  return periodAround(period, today);
+}
 
 /** The first and last moment of a period, the way record dates are stored. */
 export const toRecordRange = ({ periodStart, periodEnd }: PeriodDays) => ({

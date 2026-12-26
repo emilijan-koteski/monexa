@@ -13,7 +13,7 @@ import { fromApiDay } from '../../../utils/date';
 import { getReportDisplayName } from '../utils/getReportDisplayName';
 import { getYearOptions } from '../utils/getYearOptions';
 
-const ReportsTab = () => {
+const TrendsTab = () => {
   const { t } = useTranslation();
   const [searchParams, mergeSearchParams] = useMergedSearchParams();
   const currentYear = fromApiDay(useToday()).getFullYear();
@@ -114,4 +114,4 @@ const ReportsTab = () => {
   );
 };
 
-export default ReportsTab;
+export default TrendsTab;
