@@ -402,7 +402,7 @@ function GroupExpenseDialog({ open, onClose, group, expenses, expense, fillAmoun
                     <TextField
                       size="small"
                       value={manualRate}
-                      onChange={(event) => setManualRate(event.target.value.replace(/[^0-9.]/g, ''))}
+                      onChange={(event) => setManualRate(event.target.value.replace(',', '.').replace(/[^0-9.]/g, ''))}
                       label={t('GROUP_RATE_FIELD', { from: currency, to: group.baseCurrency })}
                       slotProps={{ htmlInput: { inputMode: 'decimal' } }}
                     />

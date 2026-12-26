@@ -1,6 +1,7 @@
 import './record-dialog.scss';
 import { useEffect, useState } from 'react';
 import { DialogTitle, DialogContent, DialogActions, Button, TextField, Autocomplete, MenuItem, Box, Chip, Skeleton, CircularProgress, Link, useMediaQuery, useTheme } from '@mui/material';
+import AmountField from '../amount-field/AmountField';
 import AppDialog from '../app-dialog/AppDialog';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
@@ -147,33 +148,6 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
       isWant: data.isWant && canBeWant(categories, data.categoryId),
     });
 
-  const handleAmountFocus = (e: React.FocusEvent<HTMLInputElement>) => {
-    e.target.select();
-  };
-
-  const handleAmountChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    field: { onChange: (value: string) => void },
-  ) => {
-    const raw = stripCommas(e.target.value);
-    if (raw === '' || /^\d*\.?\d{0,2}$/.test(raw)) {
-      const cleaned = raw.replace(/^0+(\d)/, '$1');
-      field.onChange(formatAmount(cleaned));
-    }
-  };
-
-  const handleAmountBlur = (
-    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>,
-    field: { onBlur: () => void; onChange: (value: string) => void },
-  ) => {
-    field.onBlur();
-    const raw = stripCommas(e.target.value);
-    if (raw.includes('.')) {
-      const trimmed = raw.replace(/\.?0+$/, '');
-      field.onChange(formatAmount(trimmed));
-    }
-  };
-
   const handleClose = () => {
     if (!isLoading) {
       onClose();
@@ -302,7 +276,7 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
                 name="amount"
                 control={control}
                 render={({ field }) => (
-                  <TextField
+                  <AmountField
                     {...field}
                     label={t('AMOUNT')}
                     fullWidth
@@ -310,14 +284,6 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
                     error={!!errors.amount}
                     helperText={errors.amount ? t(errors.amount.message || '') : managedHint}
                     className="form-field amount-field"
-                    slotProps={{
-                      htmlInput: {
-                        inputMode: 'decimal',
-                      },
-                    }}
-                    onFocus={handleAmountFocus}
-                    onChange={(e) => handleAmountChange(e, field)}
-                    onBlur={(e) => handleAmountBlur(e, field)}
                   />
                 )}
               />
