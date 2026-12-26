@@ -8,21 +8,22 @@ import PeriodStepper from '../../../components/period-stepper/PeriodStepper';
 import { BudgetPeriod } from '../../../enums/BudgetPeriod';
 import { useMergedSearchParams } from '../../../hooks/useMergedSearchParams';
 import { useToday } from '../../../hooks/useToday';
-import { usePeriodComparison } from '../../../services/categoryStatisticsService';
+import { usePeriodComparison, type PeriodSource } from '../../../services/periodComparison';
 import type { PeriodComparison, PeriodDays } from '../../../types/periods';
 import { periodAround, toShownDays } from '../../../utils/periods';
 import { combineLoads, describeKeptData } from '../../../utils/queryLoads';
 
 const DEFAULT_PERIOD = BudgetPeriod.MONTHLY;
 
-interface PeriodComparisonViewProps {
+interface PeriodComparisonViewProps<Statistics> {
+  source: PeriodSource<Statistics>;
   periods: readonly BudgetPeriod[];
   isOutdated?: boolean;
-  children: (comparison: PeriodComparison) => ReactNode;
+  children: (comparison: PeriodComparison<Statistics>) => ReactNode;
 }
 
 /** Lets the user choose a period, which is kept in the address, and shows what was spent in it. */
-const PeriodComparisonView = ({ periods, isOutdated = false, children }: PeriodComparisonViewProps) => {
+const PeriodComparisonView = <Statistics,>({ source, periods, isOutdated = false, children }: PeriodComparisonViewProps<Statistics>) => {
   const { t } = useTranslation();
   const today = useToday();
   const [searchParams, mergeSearchParams] = useMergedSearchParams();
@@ -32,7 +33,7 @@ const PeriodComparisonView = ({ periods, isOutdated = false, children }: PeriodC
   const period = periods.find((option) => option === searchParams.get('period')) ?? DEFAULT_PERIOD;
   const days = toShownDays(period, searchParams.get('start'), today);
   const currentStart = periodAround(period, today).periodStart;
-  const comparisonQuery = usePeriodComparison(period, days.periodStart);
+  const comparisonQuery = usePeriodComparison(source, period, days.periodStart);
   const load = combineLoads(comparisonQuery);
   const { data: comparison } = comparisonQuery;
   const { isOffline, isUpdating: isLoadingPeriod } = describeKeptData(comparisonQuery);

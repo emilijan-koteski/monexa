@@ -3,6 +3,7 @@ import { useMutation, useMutationState, useQuery, useQueryClient, type QueryClie
 import { ENV } from '../config/env';
 import type { FinancialRecord } from '../types/models';
 import type { RecordFilter, RecordRequest } from '../types/requests';
+import type { RecordSuggestions, UsualRecord } from '../types/places';
 import type { ApiResponse, RecordSummary } from '../types/responses';
 import { apiClient, createAuthHeaders } from '../api/apiClient';
 import { budgetQueryKeys } from './budgetService';
@@ -11,6 +12,7 @@ import { challengeQueryKeys } from './challengeService';
 import { trendReportQueryKeys } from './trendReportService';
 
 const API_BASE_URL = ENV.API_BASE_URL;
+const SUGGESTION_STALE_TIME_MS = 30_000;
 
 export const recordApi = {
   getAll: async (startDate?: string, endDate?: string): Promise<FinancialRecord[]> => {
@@ -41,6 +43,7 @@ export const recordApi = {
       filter.paymentMethodIds.forEach(id => params.append('paymentMethodIds', id.toString()));
     }
     if (filter.search) params.append('search', filter.search);
+    if (filter.place) params.append('place', filter.place);
     if (filter.sortBy) params.append('sortBy', filter.sortBy);
     if (filter.sortOrder) params.append('sortOrder', filter.sortOrder);
 
@@ -117,18 +120,33 @@ export const recordApi = {
     }
   },
 
-  getDescriptionSuggestions: async (categoryId: number): Promise<string[]> => {
-    const response = await apiClient(`${API_BASE_URL}/records/descriptions/suggestions?categoryId=${categoryId}`, {
+  getSuggestions: async (categoryId: number): Promise<RecordSuggestions> => {
+    const response = await apiClient(`${API_BASE_URL}/records/suggestions?categoryId=${categoryId}`, {
       method: 'GET',
       headers: createAuthHeaders(),
     });
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.message || 'Failed to fetch description suggestions');
+      throw new Error(error.message || 'Failed to fetch suggestions');
     }
 
-    const result: ApiResponse<string[]> = await response.json();
+    const result: ApiResponse<RecordSuggestions> = await response.json();
+    return result.data;
+  },
+
+  getUsual: async (): Promise<UsualRecord[]> => {
+    const response = await apiClient(`${API_BASE_URL}/records/usual`, {
+      method: 'GET',
+      headers: createAuthHeaders(),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || 'Failed to fetch usual records');
+    }
+
+    const result: ApiResponse<UsualRecord[]> = await response.json();
     return Array.isArray(result.data) ? result.data : [];
   },
 
@@ -162,6 +180,7 @@ export const recordQueryKeys = {
   details: () => [...recordQueryKeys.all, 'detail'] as const,
   detail: (id: number) => [...recordQueryKeys.details(), id] as const,
   suggestions: (categoryId: number) => [...recordQueryKeys.all, 'suggestions', categoryId] as const,
+  usual: () => [...recordQueryKeys.all, 'usual'] as const,
   summaries: () => [...recordQueryKeys.all, 'summary'] as const,
   summary: (startDate?: string, endDate?: string) =>
     [...recordQueryKeys.summaries(), { startDate, endDate }] as const,
@@ -207,12 +226,20 @@ export const useFilteredRecords = (filter: RecordFilter) => {
   });
 };
 
-export const useDescriptionSuggestions = (categoryId: number) => {
+export const useRecordSuggestions = (categoryId: number) => {
   return useQuery({
     queryKey: recordQueryKeys.suggestions(categoryId),
-    queryFn: () => recordApi.getDescriptionSuggestions(categoryId),
+    queryFn: () => recordApi.getSuggestions(categoryId),
     enabled: categoryId > 0,
-    staleTime: 30_000,
+    staleTime: SUGGESTION_STALE_TIME_MS,
+  });
+};
+
+export const useUsualRecords = () => {
+  return useQuery({
+    queryKey: recordQueryKeys.usual(),
+    queryFn: recordApi.getUsual,
+    staleTime: SUGGESTION_STALE_TIME_MS,
   });
 };
 

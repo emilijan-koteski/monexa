@@ -6,6 +6,7 @@ import {
   currencySchema,
   currentMonthRangeUtc,
   paymentMethodIdsSchema,
+  placeFilterSchema,
   rangeEndInput,
   rangeStartInput,
   READ,
@@ -35,6 +36,7 @@ export const getSpendingSummary = defineTool({
     endDate: rangeEndInput("End of the period, inclusive (23:59:59 UTC for a date-only value).").optional(),
     paymentMethodIds: paymentMethodIdsSchema.optional(),
     search: searchSchema.optional(),
+    place: placeFilterSchema.optional(),
   }),
   outputSchema: z.object({
     period: z.object({ startDate: z.string().nullable(), endDate: z.string().nullable() }),

@@ -5,6 +5,7 @@ import { log } from "../log.js";
 import { createCategory, deleteCategory, listCategories, updateCategory } from "./categories.js";
 import type { ToolDefinition } from "./definition.js";
 import { createPaymentMethod, deletePaymentMethod, listPaymentMethods, updatePaymentMethod } from "./payment-methods.js";
+import { getPlaceSummary } from "./places.js";
 import { getProfile } from "./profile.js";
 import { createRecord, deleteRecord, getRecord, listRecords, updateRecord } from "./records.js";
 import {
@@ -30,6 +31,7 @@ export const toolDefinitions: readonly ToolDefinition[] = [
   listRecords,
   getRecord,
   getSpendingSummary,
+  getPlaceSummary,
   listRecurringExpenses,
   listTrendReports,
   getTrendReportData,

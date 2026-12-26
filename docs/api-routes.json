@@ -361,6 +361,16 @@
   },
   {
     "method": "GET",
+    "path": "/api/v1/places",
+    "delegated": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/places/statistics",
+    "delegated": true
+  },
+  {
+    "method": "GET",
     "path": "/api/v1/records",
     "delegated": true
   },
@@ -386,13 +396,18 @@
   },
   {
     "method": "GET",
-    "path": "/api/v1/records/descriptions/suggestions",
-    "delegated": true
+    "path": "/api/v1/records/suggestions",
+    "delegated": false
   },
   {
     "method": "GET",
     "path": "/api/v1/records/summary",
     "delegated": true
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/records/usual",
+    "delegated": false
   },
   {
     "method": "GET",

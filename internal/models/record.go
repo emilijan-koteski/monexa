@@ -17,10 +17,13 @@ type Record struct {
 	Amount              float64            `gorm:"not null" json:"amount"`
 	Currency            types.CurrencyType `gorm:"not null" json:"currency"`
 	Description         *string            `json:"description"`
+	Place               *string            `json:"place"`
 	Date                time.Time          `gorm:"not null" json:"date"`
 	IsWant              bool               `gorm:"not null;default:false" json:"isWant"`
 	RecurringExpenseID  *uint              `gorm:"index" json:"recurringExpenseId"`
 	GroupID             *uint              `gorm:"index" json:"groupId"`
 	GroupExpenseShareID *uint              `json:"groupExpenseShareId"`
 	GroupSyncDetachedAt *time.Time         `json:"groupSyncDetachedAt"`
+	SyncedPlace         *string            `json:"-"`
+	SyncedDescription   *string            `json:"-"`
 }

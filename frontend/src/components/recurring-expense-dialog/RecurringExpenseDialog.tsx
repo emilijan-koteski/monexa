@@ -1,23 +1,24 @@
 import './recurring-expense-dialog.scss';
 import { useEffect, useState } from 'react';
-import { DialogTitle, DialogContent, DialogActions, Button, TextField, Autocomplete, MenuItem, Box, CircularProgress, Link, useMediaQuery, useTheme } from '@mui/material';
+import { DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem, Box, CircularProgress, useMediaQuery, useTheme } from '@mui/material';
 import AmountField from '../amount-field/AmountField';
 import AppDialog from '../app-dialog/AppDialog';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'react-toastify';
 import { startOfDay } from 'date-fns';
 import type { RecurringExpense } from '../../types/models';
-import { useCategories, useCreateCategory } from '../../services/categoryService';
-import { usePaymentMethods, useCreatePaymentMethod } from '../../services/paymentMethodService';
+import { useCategories } from '../../services/categoryService';
+import { usePaymentMethods } from '../../services/paymentMethodService';
 import { useSettings } from '../../services/settingService';
 import { combineLoads } from '../../utils/queryLoads';
 import LoadError from '../load-error/LoadError';
+import CategoryField from '../category-field/CategoryField';
+import PaymentMethodField from '../payment-method-field/PaymentMethodField';
+import PlaceField from '../place-field/PlaceField';
+import QuickCreateDialogs, { type QuickCreate } from '../quick-create-dialogs/QuickCreateDialogs';
 import WantSwitch from '../want-switch/WantSwitch';
 import { useSingleRun } from '../../hooks/useSingleRun';
 import { formatAmount, stripCommas } from '../../utils/amount';
@@ -25,10 +26,6 @@ import { fromApiDateTime } from '../../utils/date';
 import { canBeWant } from '../../utils/wants';
 import { Currency } from '../../enums/Currency';
 import { RecurrenceFrequency } from '../../enums/RecurrenceFrequency';
-import CategoryDialog from '../category-dialog/CategoryDialog';
-import type { CategoryFormData } from '../category-dialog/CategoryDialog';
-import PaymentTypeDialog from '../payment-type-dialog/PaymentTypeDialog';
-import type { PaymentTypeFormData } from '../payment-type-dialog/PaymentTypeDialog';
 
 interface RecurringExpenseDialogProps {
   open: boolean;
@@ -46,7 +43,8 @@ export interface RecurringExpenseFormData {
   frequency: RecurrenceFrequency;
   startDate: Date;
   endDate?: Date | null;
-  description?: string;
+  description: string;
+  place: string;
   isWant: boolean;
 }
 
@@ -58,7 +56,8 @@ interface RecurringExpenseFormInput {
   frequency: RecurrenceFrequency;
   startDate: Date;
   endDate?: Date | null;
-  description?: string;
+  description: string;
+  place: string;
   isWant: boolean;
 }
 
@@ -80,7 +79,8 @@ const recurringExpenseSchema = z
     ),
     startDate: z.date(),
     endDate: z.date().nullable().optional(),
-    description: z.string().optional(),
+    description: z.string(),
+    place: z.string(),
     isWant: z.boolean(),
   })
   .refine((data) => !data.endDate || data.endDate >= data.startDate, {
@@ -108,7 +108,7 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
     reset,
     setValue,
     watch,
-    formState: { errors },
+    formState: { errors, isDirty, isSubmitted },
   } = useForm<RecurringExpenseFormInput>({
     resolver: zodResolver(recurringExpenseSchema),
     defaultValues: {
@@ -120,6 +120,7 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
       startDate: today,
       endDate: null,
       description: '',
+      place: '',
       isWant: false,
     },
   });
@@ -136,6 +137,7 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
           startDate: fromApiDateTime(recurringExpense.startDate),
           endDate: recurringExpense.endDate ? fromApiDateTime(recurringExpense.endDate) : null,
           description: recurringExpense.description || '',
+          place: recurringExpense.place || '',
           isWant: recurringExpense.isWant ?? false,
         });
       } else {
@@ -148,6 +150,7 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
           startDate: startOfDay(new Date()),
           endDate: null,
           description: '',
+          place: '',
           isWant: false,
         });
       }
@@ -169,39 +172,16 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
     }
   };
 
-  const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
-  const [paymentMethodDialogOpen, setPaymentMethodDialogOpen] = useState(false);
+  const [quickCreate, setQuickCreate] = useState<QuickCreate | null>(null);
 
-  const createCategoryMutation = useCreateCategory();
-  const createPaymentMethodMutation = useCreatePaymentMethod();
-
-  const handleCategoryCreate = async (data: CategoryFormData) => {
-    try {
-      const newCategory = await createCategoryMutation.mutateAsync(data);
-      setValue('categoryId', newCategory.id);
-      setCategoryDialogOpen(false);
-      toast.success(t('QUICK_CATEGORY_CREATED'));
-    } catch {
-      toast.error(t('QUICK_CATEGORY_CREATE_ERROR'));
-    }
-  };
-
-  const handlePaymentMethodCreate = async (data: PaymentTypeFormData) => {
-    try {
-      const newMethod = await createPaymentMethodMutation.mutateAsync(data);
-      setValue('paymentMethodId', newMethod.id);
-      setPaymentMethodDialogOpen(false);
-      toast.success(t('QUICK_PAYMENT_METHOD_CREATED'));
-    } catch {
-      toast.error(t('QUICK_PAYMENT_METHOD_CREATE_ERROR'));
-    }
-  };
+  const chooseCreated = (name: 'categoryId' | 'paymentMethodId') => (id: number) =>
+    setValue(name, id, { shouldDirty: true, shouldValidate: isSubmitted });
 
   const [startDateValue, watchedCategoryId] = watch(['startDate', 'categoryId']);
   const isDataLoading = categoriesLoading || paymentMethodsLoading;
 
   return (
-    <AppDialog open={open} onClose={handleClose} id="recurring-expense-dialog" maxWidth="sm" fullWidth fullScreen={isMobile}>
+    <AppDialog open={open} onClose={handleClose} id="recurring-expense-dialog" hasUnsavedInput={isDirty} maxWidth="sm" fullWidth fullScreen={isMobile}>
       <DialogTitle>{recurringExpense ? t('EDIT_RECURRING_EXPENSE') : t('NEW_RECURRING_EXPENSE')}</DialogTitle>
 
       <DialogContent>
@@ -217,70 +197,31 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
               name="categoryId"
               control={control}
               render={({ field }) => (
-                <Autocomplete
-                  options={categories || []}
-                  getOptionLabel={(option) => option.name}
-                  value={categories?.find((c) => c.id === field.value) || null}
-                  onChange={(_, newValue) => field.onChange(newValue ? newValue.id : 0)}
-                  fullWidth
-                  className="form-field"
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label={t('CATEGORY')}
-                      error={!!errors.categoryId}
-                      helperText={errors.categoryId ? t(errors.categoryId.message || '') : ''}
-                    />
-                  )}
+                <CategoryField
+                  categories={categories ?? []}
+                  value={field.value}
+                  onChange={field.onChange}
+                  inputRef={field.ref}
+                  onAdd={() => setQuickCreate('category')}
+                  error={errors.categoryId?.message}
                 />
               )}
             />
-            <Link
-              component="button"
-              type="button"
-              variant="caption"
-              underline="none"
-              className="quick-create-link"
-              onClick={() => setCategoryDialogOpen(true)}
-            >
-              <FontAwesomeIcon icon={faPlus} className="quick-create-icon" />
-              {t('ADD_NEW_CATEGORY')}
-            </Link>
 
             <Controller
               name="paymentMethodId"
               control={control}
               render={({ field }) => (
-                <TextField
-                  {...field}
-                  select
-                  label={t('PAYMENT_METHOD')}
-                  fullWidth
-                  error={!!errors.paymentMethodId}
-                  helperText={errors.paymentMethodId ? t(errors.paymentMethodId.message || '') : ''}
-                  className="form-field"
-                  onChange={(e) => field.onChange(Number(e.target.value))}
-                  value={field.value || ''}
-                >
-                  {paymentMethods?.map((method) => (
-                    <MenuItem key={method.id} value={method.id}>
-                      {method.name}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                <PaymentMethodField
+                  paymentMethods={paymentMethods ?? []}
+                  value={field.value}
+                  onChange={field.onChange}
+                  inputRef={field.ref}
+                  onAdd={() => setQuickCreate('paymentMethod')}
+                  error={errors.paymentMethodId?.message}
+                />
               )}
             />
-            <Link
-              component="button"
-              type="button"
-              variant="caption"
-              underline="none"
-              className="quick-create-link"
-              onClick={() => setPaymentMethodDialogOpen(true)}
-            >
-              <FontAwesomeIcon icon={faPlus} className="quick-create-icon" />
-              {t('ADD_NEW_PAYMENT_METHOD')}
-            </Link>
 
             <Box className="amount-currency-row">
               <Controller
@@ -384,6 +325,12 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
             </Box>
 
             <Controller
+              name="place"
+              control={control}
+              render={({ field }) => <PlaceField value={field.value} onChange={field.onChange} />}
+            />
+
+            <Controller
               name="description"
               control={control}
               render={({ field }) => (
@@ -392,9 +339,7 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
                   label={t('DESCRIPTION')}
                   fullWidth
                   multiline
-                  rows={3}
-                  error={!!errors.description}
-                  helperText={errors.description ? t(errors.description.message || '') : ''}
+                  maxRows={4}
                   className="form-field"
                   placeholder={t('DESCRIPTION_PLACEHOLDER')}
                 />
@@ -427,18 +372,11 @@ function RecurringExpenseDialog({ open, onClose, onSubmit, recurringExpense, isL
         </Button>
       </DialogActions>
 
-      <CategoryDialog
-        open={categoryDialogOpen}
-        onClose={() => setCategoryDialogOpen(false)}
-        onSubmit={handleCategoryCreate}
-        isLoading={createCategoryMutation.isPending}
-      />
-
-      <PaymentTypeDialog
-        open={paymentMethodDialogOpen}
-        onClose={() => setPaymentMethodDialogOpen(false)}
-        onSubmit={handlePaymentMethodCreate}
-        isLoading={createPaymentMethodMutation.isPending}
+      <QuickCreateDialogs
+        open={quickCreate}
+        onClose={() => setQuickCreate(null)}
+        onCategoryCreated={chooseCreated('categoryId')}
+        onPaymentMethodCreated={chooseCreated('paymentMethodId')}
       />
     </AppDialog>
   );

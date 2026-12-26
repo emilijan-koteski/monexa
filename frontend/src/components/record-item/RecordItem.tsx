@@ -8,6 +8,7 @@ import type { FinancialRecord } from '../../types/models';
 import { CategoryType } from '../../enums/CategoryType';
 import { formatRecordAmount } from '../../utils/currency';
 import { useGroups } from '../../services/groupService';
+import PlaceTag from '../place-tag/PlaceTag';
 
 interface RecordItemProps {
   record: FinancialRecord;
@@ -32,7 +33,7 @@ function RecordItem({
   const navigate = useNavigate();
   const { data: groups } = useGroups(!!record.groupId);
   const groupName = groups?.find((group) => group.id === record.groupId)?.name;
-  const displayName = record.description || categoryName || `Category #${record.categoryId}`;
+  const displayName = record.description || record.place || categoryName || `Category #${record.categoryId}`;
   const isExpense = categoryType === CategoryType.EXPENSE;
 
   return (
@@ -48,6 +49,7 @@ function RecordItem({
               {displayName}
             </Typography>
             <Box className="record-tags">
+              {record.place && record.description && <PlaceTag place={record.place} />}
               {paymentMethodName && (
                 <Chip
                   label={paymentMethodName}

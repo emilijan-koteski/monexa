@@ -1059,6 +1059,41 @@ func Migrate(db *gorm.DB) {
 				`).Error
 			},
 		},
+		{
+			ID: "20261226210000_add_place",
+			Migrate: func(tx *gorm.DB) error {
+				return tx.Exec(`
+					alter table records add column if not exists place text;
+					alter table records add column if not exists synced_place text;
+					alter table recurring_expenses add column if not exists place text;
+					alter table group_expenses add column if not exists place text;
+				`).Error
+			},
+			Rollback: func(tx *gorm.DB) error {
+				return tx.Exec(`
+					alter table group_expenses drop column if exists place;
+					alter table recurring_expenses drop column if exists place;
+					alter table records drop column if exists synced_place;
+					alter table records drop column if exists place;
+				`).Error
+			},
+		},
+		{
+			ID: "20261226220000_add_synced_description",
+			Migrate: func(tx *gorm.DB) error {
+				return tx.Exec(`
+					alter table records add column if not exists synced_description text;
+					update records set synced_description = groups.name || ' · ' || group_expenses.title
+					from group_expense_shares
+					join group_expenses on group_expenses.id = group_expense_shares.expense_id
+					join groups on groups.id = group_expenses.group_id
+					where group_expense_shares.id = records.group_expense_share_id;
+				`).Error
+			},
+			Rollback: func(tx *gorm.DB) error {
+				return tx.Exec("alter table records drop column if exists synced_description").Error
+			},
+		},
 	})
 
 	if err := m.Migrate(); err != nil {

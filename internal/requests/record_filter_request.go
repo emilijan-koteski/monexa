@@ -11,6 +11,7 @@ type RecordFilterRequest struct {
 	CategoryID       *uint      `query:"categoryId"`
 	PaymentMethodIDs []uint     `query:"paymentMethodIds"`
 	Search           *string    `query:"search"`
+	Place            *string    `query:"place"`
 	SortBy           *string    `query:"sortBy"`
 	SortOrder        *string    `query:"sortOrder"`
 }

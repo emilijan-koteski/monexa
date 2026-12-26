@@ -24,6 +24,7 @@ export interface FinancialRecord {
   amount: string;
   currency: string;
   description?: string;
+  place?: string | null;
   date: string;
   isWant: boolean;
   recurringExpenseId?: number | null;
@@ -42,6 +43,7 @@ export interface RecurringExpense {
   amount: number;
   currency: string;
   description?: string;
+  place?: string | null;
   frequency: RecurrenceFrequency;
   startDate: string;
   endDate?: string | null;

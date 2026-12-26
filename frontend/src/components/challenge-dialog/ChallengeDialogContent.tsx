@@ -1,7 +1,8 @@
 import { BudgetPeriod } from '../../enums/BudgetPeriod';
 import { useToday } from '../../hooks/useToday';
 import { useCategories } from '../../services/categoryService';
-import { usePeriodComparison } from '../../services/categoryStatisticsService';
+import { categorySource } from '../../services/categoryStatisticsService';
+import { usePeriodComparison } from '../../services/periodComparison';
 import { useChallenges } from '../../services/challengeService';
 import type { Challenge, ChallengeRepeat, CreateChallengeRequest } from '../../types/challenges';
 import { periodAround } from '../../utils/periods';
@@ -17,7 +18,7 @@ interface ChallengeDialogContentProps {
 }
 
 const useCurrentComparison = (period: ChallengeRepeat, enabled: boolean) =>
-  usePeriodComparison(period, periodAround(period, useToday()).periodStart, enabled);
+  usePeriodComparison(categorySource, period, periodAround(period, useToday()).periodStart, enabled);
 
 /** Loads what the form needs while the dialog is open. A new challenge waits for the counts it is suggested from, an edited one does not. */
 function ChallengeDialogContent({ challenge, ...formProps }: ChallengeDialogContentProps) {

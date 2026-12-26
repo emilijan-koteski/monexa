@@ -90,6 +90,7 @@ func (s *RecordService) GetAll(ctx context.Context, filter requests.RecordFilter
 		}
 		records = search.filter(records, categories)
 	}
+	records = atPlace(records, filter.Place)
 
 	if sortBy == "records.amount" && haveDifferentCurrencies(records) {
 		return s.sortByConvertedAmount(ctx, *filter.UserID, records, sortOrder == "ASC")
@@ -151,6 +152,11 @@ func (s *RecordService) Create(ctx context.Context, req requests.RecordRequest) 
 		return nil, invalidInput("invalid currency")
 	}
 
+	place, err := cleanPlace(req.Place)
+	if err != nil {
+		return nil, invalidInput(err.Error())
+	}
+
 	record := models.Record{
 		UserID:          *req.UserID,
 		CategoryID:      *req.CategoryID,
@@ -158,10 +164,7 @@ func (s *RecordService) Create(ctx context.Context, req requests.RecordRequest) 
 		Amount:          *req.Amount,
 		Currency:        *req.Currency,
 		Date:            *req.Date,
-	}
-
-	if req.Description != nil && *req.Description != "" {
-		record.Description = req.Description
+		Description:     cleanDescription(req.Description),
 	}
 	if req.IsWant != nil {
 		record.IsWant = *req.IsWant
@@ -179,6 +182,10 @@ func (s *RecordService) Create(ctx context.Context, req requests.RecordRequest) 
 			return err
 		}
 		record.IsWant = isWant
+		record.Place, err = usualSpelling(tx, record.UserID, place)
+		if err != nil {
+			return err
+		}
 		return tx.Create(&record).Error
 	}); err != nil {
 		return nil, err
@@ -250,11 +257,14 @@ func recordChanges(tx *gorm.DB, record *models.Record, req requests.RecordReques
 		updates["currency"] = *req.Currency
 	}
 	if req.Description != nil {
-		if *req.Description == "" {
-			updates["description"] = nil
-		} else {
-			updates["description"] = *req.Description
+		updates["description"] = cleanDescription(req.Description)
+	}
+	if req.Place != nil {
+		place, err := changedPlace(tx, record.UserID, record.Place, req.Place)
+		if err != nil {
+			return nil, err
 		}
+		updates["place"] = place
 	}
 	isWant := record.IsWant
 	if req.IsWant != nil {
@@ -361,38 +371,4 @@ func (s *RecordService) GetSummary(ctx context.Context, filter requests.RecordFi
 		Amount:   totalAmount,
 		Currency: userCurrency,
 	}, nil
-}
-
-func (s *RecordService) GetDescriptionSuggestions(ctx context.Context, userID uint, categoryID uint) ([]string, error) {
-	if userID == 0 || categoryID == 0 {
-		return []string{}, nil
-	}
-
-	var records []models.Record
-	if err := s.db.WithContext(ctx).
-		Select("description").
-		Where("user_id = ? AND category_id = ? AND description IS NOT NULL AND description != ''", userID, categoryID).
-		Order("date DESC, created_at DESC").
-		Limit(20).
-		Find(&records).Error; err != nil {
-		return nil, err
-	}
-
-	var suggestions []string
-	seen := make(map[string]bool)
-	for _, r := range records {
-		if r.Description != nil && *r.Description != "" && !seen[*r.Description] {
-			seen[*r.Description] = true
-			suggestions = append(suggestions, *r.Description)
-			if len(suggestions) == 4 {
-				break
-			}
-		}
-	}
-
-	if suggestions == nil {
-		suggestions = []string{}
-	}
-
-	return suggestions, nil
 }

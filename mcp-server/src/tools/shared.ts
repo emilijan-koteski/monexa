@@ -21,8 +21,10 @@ export const UPDATE: ToolHints = { readOnlyHint: false, destructiveHint: true, i
 export const DELETE: ToolHints = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false };
 
 export const SINCE_2_0_0 = "2.0.0";
+export const SINCE_2_1_0 = "2.1.0";
 
 export const MIN_AMOUNT = 0.01;
+const MAX_PLACE_LENGTH = 100;
 
 export const deletedSchema = z.object({ deleted: z.literal(true), id: z.number().int() });
 
@@ -66,9 +68,20 @@ export const searchSchema = z
   .trim()
   .min(1, "must not be empty")
   .describe(
-    "Only include records whose category name or description contains this text (case-insensitive), " +
+    "Only include records whose category name, place or description contains this text (case-insensitive), " +
       "or whose amount in its own currency starts with this number (e.g. 15500 or 12.5).",
   );
+
+export const placeFilterSchema = z
+  .string()
+  .trim()
+  .min(1, "must not be empty")
+  .describe("Only include records of this place, whatever its capital letters; unlike search it must be the whole name.");
+
+/** A place as the user would type it; the backend reuses the spelling the user already has for it. */
+export function placeInput(description: string) {
+  return z.string().max(MAX_PLACE_LENGTH).describe(description);
+}
 
 /** Today's date in UTC as YYYY-MM-DD. */
 export function todayUtc(now: Date = new Date()): string {

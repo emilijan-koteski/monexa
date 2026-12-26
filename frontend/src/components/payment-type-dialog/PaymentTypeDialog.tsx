@@ -39,7 +39,7 @@ function PaymentTypeDialog({
     control,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<PaymentTypeFormData>({
     resolver: zodResolver(paymentTypeSchema),
     defaultValues: {
@@ -76,6 +76,7 @@ function PaymentTypeDialog({
       open={open}
       onClose={handleClose}
       id="payment-type-dialog"
+      hasUnsavedInput={isDirty}
       maxWidth="sm"
       fullWidth
       fullScreen={isMobile}

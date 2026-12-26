@@ -99,7 +99,6 @@ function HomePage() {
 
   const handleDialogClose = () => {
     setDialogOpen(false);
-    setSelectedRecord(null);
   };
 
   const handleDialogSubmit = async (data: RecordFormData) => {
@@ -109,7 +108,8 @@ function HomePage() {
         paymentMethodId: data.paymentMethodId,
         amount: data.amount,
         currency: data.currency,
-        description: data.description ?? undefined,
+        description: data.description,
+        place: data.place,
         date: toApiDateTime(data.date),
         isWant: data.isWant,
       };

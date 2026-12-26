@@ -1,0 +1,45 @@
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+$usual-max-width: 260px;
+$dialog-gutter: 24px;
+
+.usual-records {
+  @include chip-scroller;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline: -$dialog-gutter;
+  padding-inline: $dialog-gutter;
+  scrollbar-width: none;
+
+  @include sm-down {
+    margin-inline: -$phone-gutter;
+    padding-inline: $phone-gutter;
+  }
+
+  .usual-title {
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    color: $color-text-secondary;
+  }
+
+  .usual-chip {
+    flex-shrink: 0;
+    max-width: $usual-max-width;
+    height: $phone-chip-height;
+    background-color: $color-input-background;
+    border-color: $color-border-control;
+
+    @include hover-border;
+  }
+
+  .usual-dot {
+    width: 8px;
+    height: 8px;
+    margin: 0 -2px 0 12px;
+    border-radius: 50%;
+    background-color: var(--category-color, #{$color-secondary});
+  }
+}

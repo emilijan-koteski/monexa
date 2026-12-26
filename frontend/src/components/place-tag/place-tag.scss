@@ -1,0 +1,15 @@
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+.place-tag.MuiChip-root {
+  @include tag-size;
+
+  max-width: 100%;
+  border-color: $color-info-alpha-50;
+  color: $color-info;
+
+  svg {
+    font-size: 0.65rem;
+    color: $color-info;
+  }
+}

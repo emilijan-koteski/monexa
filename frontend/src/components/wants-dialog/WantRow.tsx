@@ -20,7 +20,8 @@ interface WantRowProps {
 /** One expense that a tap marks or unmarks. The tag keeps its place while it is hidden, so that no row below moves. */
 const WantRow = memo(({ record, isWant, paymentMethodName, onSaveError }: WantRowProps) => {
   const { t, i18n } = useTranslation();
-  const { id: recordId, amount, currency, date, description } = record;
+  const { id: recordId, amount, currency, date, description, place } = record;
+  const name = [description, place].filter(Boolean).join(' · ');
   const toggleWant = useToggleWant({ recordId, isWant }, onSaveError);
 
   return (
@@ -28,7 +29,7 @@ const WantRow = memo(({ record, isWant, paymentMethodName, onSaveError }: WantRo
       <ButtonBase className="want-row" aria-pressed={isWant} onClick={toggleWant}>
         <span className="want-date">{format(fromApiDateTime(date), 'd MMM', { locale: dateLocale(i18n.language) })}</span>
         <span className="want-details">
-          <span className={`want-name ${description ? '' : 'muted'}`}>{description || paymentMethodName}</span>
+          <span className={`want-name ${name ? '' : 'muted'}`}>{name || paymentMethodName}</span>
           <span className="want-value">
             <span className="want-tag">
               <FontAwesomeIcon icon={faCheck} />

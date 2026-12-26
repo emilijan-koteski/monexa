@@ -9,13 +9,15 @@ import TrendReportDialog, { type TrendReportFormData } from '../../components/tr
 import { useMergedSearchParams } from '../../hooks/useMergedSearchParams';
 import { useCreateTrendReport } from '../../services/trendReportService';
 import FrequencyTab from './frequency/FrequencyTab';
+import PlacesTab from './places/PlacesTab';
 import TrendsTab from './trends/TrendsTab';
 import WantsTab from './wants/WantsTab';
 
 const TRENDS = 'trends';
 const FREQUENCY = 'frequency';
+const PLACES = 'places';
 const WANTS = 'wants';
-const TABS = [TRENDS, FREQUENCY, WANTS];
+const TABS = [TRENDS, FREQUENCY, PLACES, WANTS];
 
 const InsightsPage = () => {
   const { t } = useTranslation();
@@ -71,11 +73,13 @@ const InsightsPage = () => {
         >
           <Tab value={TRENDS} label={t('INSIGHTS_TAB_TRENDS')} />
           <Tab value={FREQUENCY} label={t('INSIGHTS_TAB_FREQUENCY')} />
+          <Tab value={PLACES} label={t('INSIGHTS_TAB_PLACES')} />
           <Tab value={WANTS} label={t('INSIGHTS_TAB_WANTS')} />
         </Tabs>
 
         {shownTab === TRENDS && <TrendsTab />}
         {shownTab === FREQUENCY && <FrequencyTab />}
+        {shownTab === PLACES && <PlacesTab />}
         {shownTab === WANTS && <WantsTab />}
       </Container>
 

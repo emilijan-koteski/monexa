@@ -167,7 +167,7 @@ Any MCP client that supports Streamable HTTP can use a token: set the server URL
 
 ## Tools
 
-The server offers 22 tools:
+The server offers 23 tools:
 
 | Area | Read | Write |
 | --- | --- | --- |
@@ -176,7 +176,7 @@ The server offers 22 tools:
 | Categories | `list_categories` | `create_category`, `update_category`, `delete_category` |
 | Payment methods | `list_payment_methods` | `create_payment_method`, `update_payment_method`, `delete_payment_method` |
 | Recurring expenses | `list_recurring_expenses` | `create_recurring_expense`, `update_recurring_expense`, `delete_recurring_expense` |
-| Reports | `get_spending_summary`, `list_trend_reports`, `get_trend_report_data` | |
+| Reports | `get_spending_summary`, `get_place_summary`, `list_trend_reports`, `get_trend_report_data` | |
 
 Read tools only look at your data; write tools need the Read & write permission. [TOOLS.md](../mcp-server/TOOLS.md) lists every tool with its REST endpoints and the version that introduced it, and the routes that are deliberately not exposed. Tool names and schemas follow semantic versioning; see the [changelog](../mcp-server/CHANGELOG.md).
 
@@ -190,9 +190,10 @@ Read tools only look at your data; write tools need the Read & write permission.
 
 ## Limits
 
-- `list_records` returns at most 500 records per call (50 by default) and has no paging beyond that. Narrow the request by date range, category, payment method or search text; the response says when it was cut off.
+- `list_records` returns at most 500 records per call (50 by default) and has no paging beyond that. Narrow the request by date range, category, payment method, place or search text; the response says when it was cut off.
 - Supported currencies are MKD, EUR, USD, AUD, CHF, GBP, HUF and RSD.
-- Records synced from a shared group (they carry a `groupId`) keep their amount, currency and date in step with the group. Change those in the Monexa app; the category, payment method and description can be changed from here. Deleting such a record removes it from the user's records only, and it comes back the next time the group expense changes.
+- A place, such as a shop, is text the user typed, not a location. A place that differs from an existing one only in capital letters is saved in the existing spelling.
+- Records synced from a shared group (they carry a `groupId`) keep their amount, currency and date in step with the group. Change those in the Monexa app; the category, payment method, description and place can be changed from here. Deleting such a record removes it from the user's records only, and it comes back the next time the group expense changes.
 - Trend reports are read-only for connected apps. Creating, editing and deleting them is planned for a later release.
 - Dates are `YYYY-MM-DD` or full RFC 3339 timestamps. A date-only record date is stored as 12:00 UTC that day.
 - You can have 10 active access tokens, and each expires after 30, 90 or 365 days.

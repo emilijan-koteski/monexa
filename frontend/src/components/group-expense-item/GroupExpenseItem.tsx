@@ -2,6 +2,7 @@ import './group-expense-item.scss';
 import { Box, ButtonBase, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faLocationDot } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
 import type { GroupExpense, GroupMember } from '../../types/groups';
 import { formatCurrencyAmount } from '../../utils/currency';
@@ -70,6 +71,12 @@ function GroupExpenseItem({ expense, members, meId, baseCurrency, onOpen }: Grou
       </Box>
       <Box className="expense-text">
         <Typography className="expense-title">{expense.title}</Typography>
+        {expense.place && (
+          <Typography className="expense-place">
+            <FontAwesomeIcon icon={faLocationDot} />
+            {expense.place}
+          </Typography>
+        )}
         <Typography className="expense-caption">{paid} · {forText}</Typography>
         <Typography className="expense-byline">{byline}</Typography>
       </Box>

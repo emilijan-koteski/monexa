@@ -24,17 +24,24 @@ func countGroupRecords(tx *gorm.DB, groupID, userID uint) (int64, int64, error) 
 	return synced, kept, nil
 }
 
+// asPlainRecord holds the changes that cut a record's link to a group.
+func asPlainRecord() map[string]any {
+	return map[string]any{
+		"group_id":               nil,
+		"group_expense_share_id": nil,
+		"group_sync_detached_at": nil,
+		"synced_place":           nil,
+		"synced_description":     nil,
+	}
+}
+
 // detachGroupRecordsTx turns synced records into plain records, for one user or for everyone in the group when userID is nil.
 func detachGroupRecordsTx(tx *gorm.DB, groupID uint, userID *uint) error {
 	query := tx.Model(&models.Record{}).Where("group_id = ?", groupID)
 	if userID != nil {
 		query = query.Where("user_id = ?", *userID)
 	}
-	if err := query.Updates(map[string]any{
-		"group_id":               nil,
-		"group_expense_share_id": nil,
-		"group_sync_detached_at": nil,
-	}).Error; err != nil {
+	if err := query.Updates(asPlainRecord()).Error; err != nil {
 		return fmt.Errorf("failed to detach synced records: %w", err)
 	}
 	return nil
@@ -87,8 +94,8 @@ func shareCents(value *float64) int64 {
 	return utils.ToCents(*value)
 }
 
-// upsertShareRecordTx creates or refreshes the member's record for one share; user-edited descriptions are kept.
-func upsertShareRecordTx(tx *gorm.DB, group *models.Group, member *models.GroupMember, expense *models.GroupExpense, share *models.GroupExpenseShare, previousDescription string) error {
+// upsertShareRecordTx creates or refreshes the member's record for one share; a description or place the member changed is kept.
+func upsertShareRecordTx(tx *gorm.DB, group *models.Group, member *models.GroupMember, expense *models.GroupExpense, share *models.GroupExpenseShare, spellings *placeSpellings) error {
 	description := syncDescription(group, expense)
 	amount := utils.FromCents(shareCents(share.Amount))
 
@@ -114,15 +121,22 @@ func upsertShareRecordTx(tx *gorm.DB, group *models.Group, member *models.GroupM
 			"date":     expense.Date,
 			"group_id": group.ID,
 		}
-		if existing.Description == nil || *existing.Description == previousDescription || *existing.Description == description {
-			updates["description"] = description
+		updates["description"], updates["synced_description"] = followedDescription(&existing, description), description
+		place, err := followedPlace(&existing, expense.Place, spellings)
+		if err != nil {
+			return err
 		}
+		updates["place"], updates["synced_place"] = place, expense.Place
 		if err := tx.Model(&models.Record{}).Where("id = ?", existing.ID).Updates(updates).Error; err != nil {
 			return fmt.Errorf("failed to update synced record: %w", err)
 		}
 		return nil
 	}
 
+	place, err := spellings.usual(*member.UserID, expense.Place)
+	if err != nil {
+		return err
+	}
 	record := models.Record{
 		UserID:              *member.UserID,
 		CategoryID:          *member.SyncCategoryID,
@@ -130,9 +144,12 @@ func upsertShareRecordTx(tx *gorm.DB, group *models.Group, member *models.GroupM
 		Amount:              amount,
 		Currency:            expense.Currency,
 		Description:         &description,
+		Place:               place,
 		Date:                expense.Date,
 		GroupID:             &group.ID,
 		GroupExpenseShareID: &share.ID,
+		SyncedPlace:         expense.Place,
+		SyncedDescription:   &description,
 	}
 	if err := tx.Create(&record).Error; err != nil {
 		return fmt.Errorf("failed to create synced record: %w", err)
@@ -140,12 +157,28 @@ func upsertShareRecordTx(tx *gorm.DB, group *models.Group, member *models.GroupM
 	return nil
 }
 
+// followedDescription returns the description of a synced record: the expense's, unless the member wrote another.
+func followedDescription(record *models.Record, description string) *string {
+	if utils.EmptyIfNil(record.Description) != utils.EmptyIfNil(record.SyncedDescription) {
+		return record.Description
+	}
+	return &description
+}
+
+// followedPlace returns the place of a synced record: the expense's new one, unless it did not change or the member wrote another.
+func followedPlace(record *models.Record, place *string, spellings *placeSpellings) (*string, error) {
+	isUnchanged := utils.EmptyIfNil(place) == utils.EmptyIfNil(record.SyncedPlace)
+	if isUnchanged || !sameText(record.Place, record.SyncedPlace) {
+		return record.Place, nil
+	}
+	if sameText(place, record.Place) {
+		return place, nil
+	}
+	return spellings.usual(record.UserID, place)
+}
+
 func detachRecordTx(tx *gorm.DB, recordID uint) error {
-	if err := tx.Model(&models.Record{}).Where("id = ?", recordID).Updates(map[string]any{
-		"group_id":               nil,
-		"group_expense_share_id": nil,
-		"group_sync_detached_at": nil,
-	}).Error; err != nil {
+	if err := tx.Model(&models.Record{}).Where("id = ?", recordID).Updates(asPlainRecord()).Error; err != nil {
 		return fmt.Errorf("failed to detach record: %w", err)
 	}
 	return nil
@@ -166,18 +199,14 @@ func dropShareRecordsTx(tx *gorm.DB, shareIDs []uint) error {
 	if err := tx.Where("group_expense_share_id IN ? AND group_sync_detached_at IS NULL", shareIDs).Delete(&models.Record{}).Error; err != nil {
 		return fmt.Errorf("failed to remove synced records: %w", err)
 	}
-	if err := tx.Model(&models.Record{}).Where("group_expense_share_id IN ?", shareIDs).Updates(map[string]any{
-		"group_id":               nil,
-		"group_expense_share_id": nil,
-		"group_sync_detached_at": nil,
-	}).Error; err != nil {
+	if err := tx.Model(&models.Record{}).Where("group_expense_share_id IN ?", shareIDs).Updates(asPlainRecord()).Error; err != nil {
 		return fmt.Errorf("failed to detach kept records: %w", err)
 	}
 	return nil
 }
 
-// syncExpenseRecordsTx brings every synced member's record in line with the expense; previous holds the descriptions generated before an edit.
-func syncExpenseRecordsTx(tx *gorm.DB, group *models.Group, expense *models.GroupExpense, shares []models.GroupExpenseShare, members map[uint]*models.GroupMember, previous map[uint]string) error {
+// syncExpenseRecordsTx brings every synced member's record in line with the expense.
+func syncExpenseRecordsTx(tx *gorm.DB, group *models.Group, expense *models.GroupExpense, shares []models.GroupExpenseShare, members map[uint]*models.GroupMember, spellings *placeSpellings) error {
 	pending := expense.Amount == nil
 	for i := range shares {
 		share := &shares[i]
@@ -192,7 +221,7 @@ func syncExpenseRecordsTx(tx *gorm.DB, group *models.Group, expense *models.Grou
 			}
 			continue
 		}
-		if err := upsertShareRecordTx(tx, group, member, expense, share, previous[share.MemberID]); err != nil {
+		if err := upsertShareRecordTx(tx, group, member, expense, share, spellings); err != nil {
 			return err
 		}
 	}
@@ -211,8 +240,9 @@ func backfillMemberRecordsTx(tx *gorm.DB, group *models.Group, member *models.Gr
 		return fmt.Errorf("failed to load expenses: %w", err)
 	}
 	members := map[uint]*models.GroupMember{member.ID: member}
+	spellings := newPlaceSpellings(tx)
 	for i := range expenses {
-		if err := syncExpenseRecordsTx(tx, group, &expenses[i], expenses[i].Shares, members, nil); err != nil {
+		if err := syncExpenseRecordsTx(tx, group, &expenses[i], expenses[i].Shares, members, spellings); err != nil {
 			return err
 		}
 	}

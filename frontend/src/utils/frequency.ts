@@ -30,7 +30,7 @@ export function getCategoryUsage({ statistics, previousStatistics }: PeriodCompa
 }
 
 /** Writes how often something happened in the period before, e.g. "15 last month", or "15 in September" when the later period is not the current one. */
-export function formatPreviousCount(times: number, { period, days, previousDays }: PeriodComparison, today: string, language: string, t: TFunction): string {
+export function formatPreviousCount(times: number, { period, days, previousDays }: PeriodComparison<unknown>, today: string, language: string, t: TFunction): string {
   if (days.periodStart === periodAround(period, today).periodStart) {
     return t(`FREQUENCY_LAST_${period}`, { times });
   }

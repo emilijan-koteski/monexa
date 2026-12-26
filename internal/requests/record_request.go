@@ -13,6 +13,7 @@ type RecordRequest struct {
 	Amount          *float64            `json:"amount"`
 	Currency        *types.CurrencyType `json:"currency"`
 	Description     *string             `json:"description"`
+	Place           *string             `json:"place"`
 	Date            *time.Time          `json:"date"`
 	IsWant          *bool               `json:"isWant"`
 }

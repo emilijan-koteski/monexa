@@ -1,35 +1,36 @@
 import './record-dialog.scss';
 import { useEffect, useState } from 'react';
-import { DialogTitle, DialogContent, DialogActions, Button, TextField, Autocomplete, MenuItem, Box, Chip, Skeleton, CircularProgress, Link, useMediaQuery, useTheme } from '@mui/material';
+import { DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem, Box, CircularProgress, useMediaQuery, useTheme } from '@mui/material';
 import AmountField from '../amount-field/AmountField';
 import AppDialog from '../app-dialog/AppDialog';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, Controller, type PathValue } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'react-toastify';
 import type { FinancialRecord } from '../../types/models';
-import { useCategories, useCreateCategory } from '../../services/categoryService';
-import { usePaymentMethods, useCreatePaymentMethod } from '../../services/paymentMethodService';
+import type { UsualRecord } from '../../types/places';
+import { useCategories } from '../../services/categoryService';
+import { usePaymentMethods } from '../../services/paymentMethodService';
 import { useSettings } from '../../services/settingService';
 import { combineLoads } from '../../utils/queryLoads';
 import LoadError from '../load-error/LoadError';
+import CategoryField from '../category-field/CategoryField';
+import PaymentMethodField from '../payment-method-field/PaymentMethodField';
+import PlaceField from '../place-field/PlaceField';
+import QuickCreateDialogs, { type QuickCreate } from '../quick-create-dialogs/QuickCreateDialogs';
+import SuggestionChips from '../suggestion-chips/SuggestionChips';
+import UsualRecords from '../usual-records/UsualRecords';
 import WantSwitch from '../want-switch/WantSwitch';
-import { useDescriptionSuggestions } from '../../services/recordService';
+import { useRecordSuggestions } from '../../services/recordService';
 import { isManagedRecord, useGroups } from '../../services/groupService';
 import { useSingleRun } from '../../hooks/useSingleRun';
 import { formatAmount, stripCommas } from '../../utils/amount';
 import { fromApiDateTime } from '../../utils/date';
-import { truncateText } from '../../utils/string';
 import { canBeWant } from '../../utils/wants';
 import { Currency } from '../../enums/Currency';
-import CategoryDialog from '../category-dialog/CategoryDialog';
-import type { CategoryFormData } from '../category-dialog/CategoryDialog';
-import PaymentTypeDialog from '../payment-type-dialog/PaymentTypeDialog';
-import type { PaymentTypeFormData } from '../payment-type-dialog/PaymentTypeDialog';
+
+type MethodSource = 'category' | 'usual' | 'user';
 
 interface RecordDialogProps {
   open: boolean;
@@ -45,7 +46,8 @@ export interface RecordFormData {
   paymentMethodId: number;
   amount: number;
   currency: string;
-  description?: string;
+  description: string;
+  place: string;
   date: Date;
   isWant: boolean;
 }
@@ -55,7 +57,8 @@ interface RecordFormInput {
   paymentMethodId: number;
   amount: string;
   currency: string;
-  description?: string;
+  description: string;
+  place: string;
   date: Date;
   isWant: boolean;
 }
@@ -71,7 +74,8 @@ const recordSchema = z.object({
     { message: 'AMOUNT_MIN' },
   ),
   currency: z.string().min(1, 'CURRENCY_REQUIRED'),
-  description: z.string().optional(),
+  description: z.string(),
+  place: z.string(),
   date: z.date(),
   isWant: z.boolean(),
 });
@@ -98,8 +102,10 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
     handleSubmit,
     reset,
     watch,
+    getValues,
     setValue,
-    formState: { errors },
+    setFocus,
+    formState: { errors, isDirty, isSubmitted },
   } = useForm<RecordFormInput>({
     resolver: zodResolver(recordSchema),
     defaultValues: {
@@ -108,13 +114,19 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
       amount: '',
       currency: settings?.currency || Currency.MKD,
       description: '',
+      place: '',
       date: defaultDate || new Date(),
       isWant: false,
     },
   });
 
+  const [methodSource, setMethodSource] = useState<MethodSource>('category');
+  const [chosenUsual, setChosenUsual] = useState<UsualRecord | null>(null);
+
   useEffect(() => {
     if (open) {
+      setMethodSource('category');
+      setChosenUsual(null);
       if (record) {
         reset({
           categoryId: record.categoryId,
@@ -122,6 +134,7 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
           amount: formatAmount(String(record.amount)),
           currency: record.currency,
           description: record.description || '',
+          place: record.place || '',
           date: fromApiDateTime(record.date),
           isWant: record.isWant ?? false,
         });
@@ -132,6 +145,7 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
           amount: '',
           currency: settings?.currency || Currency.MKD,
           description: '',
+          place: '',
           date: defaultDate || new Date(),
           isWant: false,
         });
@@ -154,41 +168,51 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
     }
   };
 
-  const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
-  const [paymentMethodDialogOpen, setPaymentMethodDialogOpen] = useState(false);
+  const [quickCreate, setQuickCreate] = useState<QuickCreate | null>(null);
+  const [categoryId, description, place] = watch(['categoryId', 'description', 'place']);
+  const { data: suggestions } = useRecordSuggestions(categoryId);
 
-  const createCategoryMutation = useCreateCategory();
-  const createPaymentMethodMutation = useCreatePaymentMethod();
+  const fill = <Name extends keyof RecordFormInput>(name: Name, value: PathValue<RecordFormInput, Name>) =>
+    setValue(name, value, { shouldDirty: true, shouldValidate: isSubmitted });
 
-  const handleCategoryCreate = async (data: CategoryFormData) => {
-    try {
-      const newCategory = await createCategoryMutation.mutateAsync(data);
-      setValue('categoryId', newCategory.id);
-      setCategoryDialogOpen(false);
-      toast.success(t('QUICK_CATEGORY_CREATED'));
-    } catch {
-      toast.error(t('QUICK_CATEGORY_CREATE_ERROR'));
+  const canPrefillMethod = !record && methodSource === 'category';
+  const usualMethodId = suggestions?.paymentMethodId;
+
+  useEffect(() => {
+    const isStillChosen = getValues('categoryId') === categoryId;
+    if (canPrefillMethod && usualMethodId && isStillChosen) {
+      setValue('paymentMethodId', usualMethodId, { shouldValidate: isSubmitted });
     }
+  }, [canPrefillMethod, usualMethodId, categoryId, isSubmitted, getValues, setValue]);
+
+  const chooseCategory = (chosenId: number) => {
+    setMethodSource((source) => (source === 'usual' ? 'category' : source));
+    fill('categoryId', chosenId);
   };
 
-  const handlePaymentMethodCreate = async (data: PaymentTypeFormData) => {
-    try {
-      const newMethod = await createPaymentMethodMutation.mutateAsync(data);
-      setValue('paymentMethodId', newMethod.id);
-      setPaymentMethodDialogOpen(false);
-      toast.success(t('QUICK_PAYMENT_METHOD_CREATED'));
-    } catch {
-      toast.error(t('QUICK_PAYMENT_METHOD_CREATE_ERROR'));
-    }
+  const chooseMethod = (paymentMethodId: number) => {
+    setMethodSource('user');
+    fill('paymentMethodId', paymentMethodId);
   };
 
-  const watchedCategoryId = watch('categoryId');
-  const { data: suggestions, isLoading: suggestionsLoading } = useDescriptionSuggestions(watchedCategoryId);
+  const fillUsual = (usual: UsualRecord) => {
+    const textOf = (name: 'place' | 'description') => {
+      const isLeftFromOther = getValues(name) === chosenUsual?.[name];
+      return usual[name] ?? (isLeftFromOther ? '' : getValues(name));
+    };
+    fill('categoryId', usual.categoryId);
+    fill('paymentMethodId', usual.paymentMethodId);
+    fill('place', textOf('place'));
+    fill('description', textOf('description'));
+    setMethodSource('usual');
+    setChosenUsual(usual);
+    setFocus('amount');
+  };
 
   const isDataLoading = categoriesLoading || paymentMethodsLoading;
 
   return (
-    <AppDialog open={open} onClose={handleClose} id="record-dialog" maxWidth="sm" fullWidth fullScreen={isMobile}>
+    <AppDialog open={open} onClose={handleClose} id="record-dialog" hasUnsavedInput={isDirty} maxWidth="sm" fullWidth fullScreen={isMobile}>
       <DialogTitle>{record ? t('EDIT_RECORD') : t('NEW_RECORD')}</DialogTitle>
 
       <DialogContent>
@@ -200,84 +224,46 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
           <LoadError onRetry={load.retry} />
         ) : (
           <form id="record-form" onSubmit={handleSubmit(handleFormSubmit)}>
+            {!record && <UsualRecords categories={categories ?? []} onChoose={fillUsual} />}
+
             <Controller
               name="categoryId"
               control={control}
               render={({ field }) => (
-                <Autocomplete
-                  options={categories || []}
-                  getOptionLabel={(option) => option.name}
-                  value={categories?.find((c) => c.id === field.value) || null}
-                  onChange={(_, newValue) => field.onChange(newValue ? newValue.id : 0)}
-                  fullWidth
-                  className="form-field"
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      label={t('CATEGORY')}
-                      error={!!errors.categoryId}
-                      helperText={errors.categoryId ? t(errors.categoryId.message || '') : ''}
-                    />
-                  )}
+                <CategoryField
+                  categories={categories ?? []}
+                  value={field.value}
+                  onChange={chooseCategory}
+                  inputRef={field.ref}
+                  onAdd={() => setQuickCreate('category')}
+                  error={errors.categoryId?.message}
                 />
               )}
             />
-            <Link
-              component="button"
-              type="button"
-              variant="caption"
-              underline="none"
-              className="quick-create-link"
-              onClick={() => setCategoryDialogOpen(true)}
-            >
-              <FontAwesomeIcon icon={faPlus} className="quick-create-icon" />
-              {t('ADD_NEW_CATEGORY')}
-            </Link>
 
             <Controller
               name="paymentMethodId"
               control={control}
               render={({ field }) => (
-                <TextField
-                  {...field}
-                  select
-                  label={t('PAYMENT_METHOD')}
-                  fullWidth
-                  error={!!errors.paymentMethodId}
-                  helperText={
-                    errors.paymentMethodId ? t(errors.paymentMethodId.message || '') : ''
-                  }
-                  className="form-field"
-                  onChange={(e) => field.onChange(Number(e.target.value))}
-                  value={field.value || ''}
-                >
-                  {paymentMethods?.map((method) => (
-                    <MenuItem key={method.id} value={method.id}>
-                      {method.name}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                <PaymentMethodField
+                  paymentMethods={paymentMethods ?? []}
+                  value={field.value}
+                  onChange={chooseMethod}
+                  inputRef={field.ref}
+                  onAdd={() => setQuickCreate('paymentMethod')}
+                  error={errors.paymentMethodId?.message}
+                />
               )}
             />
-            <Link
-              component="button"
-              type="button"
-              variant="caption"
-              underline="none"
-              className="quick-create-link"
-              onClick={() => setPaymentMethodDialogOpen(true)}
-            >
-              <FontAwesomeIcon icon={faPlus} className="quick-create-icon" />
-              {t('ADD_NEW_PAYMENT_METHOD')}
-            </Link>
 
             <Box className="amount-currency-row">
               <Controller
                 name="amount"
                 control={control}
-                render={({ field }) => (
+                render={({ field: { ref, ...field } }) => (
                   <AmountField
                     {...field}
+                    inputRef={ref}
                     label={t('AMOUNT')}
                     fullWidth
                     disabled={managed}
@@ -331,6 +317,18 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
             />
 
             <Controller
+              name="place"
+              control={control}
+              render={({ field }) => <PlaceField value={field.value} onChange={field.onChange} />}
+            />
+            <SuggestionChips
+              about={t('PLACE')}
+              suggestions={suggestions?.places ?? []}
+              value={place}
+              onChoose={(suggestion) => fill('place', suggestion)}
+            />
+
+            <Controller
               name="description"
               control={control}
               render={({ field }) => (
@@ -339,44 +337,20 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
                   label={t('DESCRIPTION')}
                   fullWidth
                   multiline
-                  rows={3}
-                  error={!!errors.description}
-                  helperText={errors.description ? t(errors.description.message || '') : ''}
+                  maxRows={4}
                   className="form-field"
                   placeholder={t('DESCRIPTION_PLACEHOLDER')}
                 />
               )}
             />
+            <SuggestionChips
+              about={t('DESCRIPTION')}
+              suggestions={suggestions?.descriptions ?? []}
+              value={description}
+              onChoose={(suggestion) => fill('description', suggestion)}
+            />
 
-            {watchedCategoryId > 0 && (
-              <Box className="description-suggestions">
-                {suggestionsLoading ? (
-                  <>
-                    {[1, 2, 3].map((i) => (
-                      <Skeleton
-                        key={i}
-                        variant="rounded"
-                        width={70 + i * 15}
-                        height={24}
-                        className="suggestion-skeleton"
-                      />
-                    ))}
-                  </>
-                ) : (
-                  suggestions?.map((suggestion) => (
-                    <Chip
-                      key={suggestion}
-                      label={truncateText(suggestion, 18)}
-                      size="small"
-                      variant="outlined"
-                      onClick={() => setValue('description', suggestion)}
-                      className="suggestion-chip"
-                    />
-                  ))
-                )}
-              </Box>
-            )}
-            {canBeWant(categories, watchedCategoryId) && (
+            {canBeWant(categories, categoryId) && (
               <Controller
                 name="isWant"
                 control={control}
@@ -403,18 +377,11 @@ function RecordDialog({ open, onClose, onSubmit, record, isLoading = false, defa
         </Button>
       </DialogActions>
 
-      <CategoryDialog
-        open={categoryDialogOpen}
-        onClose={() => setCategoryDialogOpen(false)}
-        onSubmit={handleCategoryCreate}
-        isLoading={createCategoryMutation.isPending}
-      />
-
-      <PaymentTypeDialog
-        open={paymentMethodDialogOpen}
-        onClose={() => setPaymentMethodDialogOpen(false)}
-        onSubmit={handlePaymentMethodCreate}
-        isLoading={createPaymentMethodMutation.isPending}
+      <QuickCreateDialogs
+        open={quickCreate}
+        onClose={() => setQuickCreate(null)}
+        onCategoryCreated={chooseCategory}
+        onPaymentMethodCreated={chooseMethod}
       />
     </AppDialog>
   );

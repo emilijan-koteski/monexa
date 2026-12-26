@@ -35,7 +35,8 @@ func RegisterRecordHandler(e *echo.Echo, recordService *services.RecordService, 
 	r1.GET("/:id", handler.Read)
 	r1.GET("", handler.ReadAll)
 	r1.GET("/summary", handler.GetSummary)
-	r1.GET("/descriptions/suggestions", handler.GetDescriptionSuggestions)
+	r1.GET("/suggestions", handler.GetSuggestions)
+	r1.GET("/usual", handler.GetUsual)
 	r1.POST("", handler.Create)
 	r1.PATCH("/:id", handler.Update)
 	r1.DELETE("/:id", handler.Delete)
@@ -219,23 +220,35 @@ func (h *recordHandler) GetSummary(c echo.Context) error {
 	return responses.SuccessWithData(c, summary)
 }
 
-func (h *recordHandler) GetDescriptionSuggestions(c echo.Context) error {
-	categoryIDStr := c.QueryParam("categoryId")
-	categoryIDParsed, err := strconv.ParseUint(categoryIDStr, 10, 64)
-	if err != nil || categoryIDParsed == 0 {
+func (h *recordHandler) GetSuggestions(c echo.Context) error {
+	categoryID, err := strconv.ParseUint(c.QueryParam("categoryId"), 10, 32)
+	if err != nil || categoryID == 0 {
 		return responses.BadRequestWithMessage(c, "invalid categoryId")
 	}
-	categoryID := uint(categoryIDParsed)
 
 	claims, err := middlewares.GetUserClaims(c)
 	if err != nil {
 		return responses.BadRequestWithMessage(c, "no logged in user")
 	}
 
-	suggestions, err := h.recordService.GetDescriptionSuggestions(c.Request().Context(), claims.UserID, categoryID)
+	suggestions, err := h.recordService.GetSuggestions(c.Request().Context(), claims.UserID, uint(categoryID))
 	if err != nil {
-		return responses.FailureWithError(c, fmt.Errorf("error fetching description suggestions: %w", err))
+		return responses.FailureWithError(c, fmt.Errorf("error fetching suggestions: %w", err))
 	}
 
 	return responses.SuccessWithData(c, suggestions)
+}
+
+func (h *recordHandler) GetUsual(c echo.Context) error {
+	claims, err := middlewares.GetUserClaims(c)
+	if err != nil {
+		return responses.BadRequestWithMessage(c, "no logged in user")
+	}
+
+	usual, err := h.recordService.GetUsual(c.Request().Context(), claims.UserID)
+	if err != nil {
+		return responses.FailureWithError(c, fmt.Errorf("error fetching usual records: %w", err))
+	}
+
+	return responses.SuccessWithData(c, usual)
 }

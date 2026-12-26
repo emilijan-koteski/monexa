@@ -2,6 +2,7 @@
 @use '../../../styles/variables' as *;
 
 $payment-button-max-width: 220px;
+$place-filter-width: 200px;
 
 .category-filter-panel {
   display: grid;
@@ -79,6 +80,14 @@ $payment-button-max-width: 220px;
     grid-column: 1 / -1;
     display: flex;
     gap: 8px;
+
+    @include sm-down {
+      flex-wrap: wrap;
+
+      &:has(.place-filter) .search-field {
+        flex-basis: 100%;
+      }
+    }
   }
 
   .search-field {
@@ -86,8 +95,30 @@ $payment-button-max-width: 220px;
     min-width: 0;
   }
 
-  .search-icon {
+  .search-icon,
+  .place-icon {
     color: $color-text-secondary;
+  }
+
+  .place-filter {
+    flex: 0 0 $place-filter-width;
+
+    @include sm-down {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .MuiOutlinedInput-root {
+      padding-left: 14px;
+    }
+
+    &.active .MuiOutlinedInput-root {
+      background-color: $color-secondary-alpha-20;
+
+      .MuiOutlinedInput-notchedOutline {
+        border-color: $color-secondary;
+      }
+    }
   }
 
   .payment-button {

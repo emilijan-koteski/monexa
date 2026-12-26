@@ -76,6 +76,7 @@ func main() {
 	currencyService := services.NewCurrencyService(db, exchangeRateClient)
 	categoryService := services.NewCategoryService(db, settingService, currencyService)
 	recordService := services.NewRecordService(db, settingService, categoryService, currencyService)
+	placeService := services.NewPlaceService(db, recordService, categoryService, settingService, currencyService)
 	recurringExpenseService := services.NewRecurringExpenseService(db)
 	paymentMethodService := services.NewPaymentMethodService(db)
 	exportService := services.NewExportService(db, settingService, legalComplianceEnabled)
@@ -133,6 +134,7 @@ func main() {
 		RecurringExpenseService:   recurringExpenseService,
 		PaymentMethodService:      paymentMethodService,
 		CategoryService:           categoryService,
+		PlaceService:              placeService,
 		SettingService:            settingService,
 		TrendReportService:        trendReportService,
 		BudgetService:             budgetService,

@@ -14,13 +14,12 @@ import (
 const delegatedEndpointUnavailableMessage = "this endpoint is not available to connected apps"
 
 var delegatedAllowlist = map[string]bool{
-	"GET /api/v1/records":                          true,
-	"GET /api/v1/records/:id":                      true,
-	"GET /api/v1/records/summary":                  true,
-	"GET /api/v1/records/descriptions/suggestions": true,
-	"POST /api/v1/records":                         true,
-	"PATCH /api/v1/records/:id":                    true,
-	"DELETE /api/v1/records/:id":                   true,
+	"GET /api/v1/records":         true,
+	"GET /api/v1/records/:id":     true,
+	"GET /api/v1/records/summary": true,
+	"POST /api/v1/records":        true,
+	"PATCH /api/v1/records/:id":   true,
+	"DELETE /api/v1/records/:id":  true,
 
 	"GET /api/v1/recurring-expenses":        true,
 	"GET /api/v1/recurring-expenses/:id":    true,
@@ -40,6 +39,8 @@ var delegatedAllowlist = map[string]bool{
 	"POST /api/v1/categories":           true,
 	"PATCH /api/v1/categories/:id":      true,
 	"DELETE /api/v1/categories/:id":     true,
+
+	"GET /api/v1/places/statistics": true,
 
 	"GET /api/v1/settings":   true,
 	"PATCH /api/v1/settings": true,

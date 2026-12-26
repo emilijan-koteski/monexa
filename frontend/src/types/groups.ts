@@ -82,6 +82,7 @@ export interface GroupExpense {
   createdAt: string;
   updatedAt: string | null;
   title: string;
+  place: string | null;
   pending: boolean;
   amount: number | null;
   currency: string;
@@ -192,6 +193,7 @@ export interface GroupExpenseRequest {
   clientId?: string;
   version?: number;
   title: string;
+  place: string;
   pending: boolean;
   amount?: number;
   currency: string;

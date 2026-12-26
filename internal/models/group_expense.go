@@ -15,6 +15,7 @@ type GroupExpense struct {
 	GroupID           uint                         `gorm:"not null;index" json:"groupId"`
 	ClientID          *string                      `gorm:"type:uuid" json:"clientId"`
 	Title             string                       `gorm:"not null" json:"title"`
+	Place             *string                      `json:"place"`
 	Amount            *float64                     `gorm:"type:numeric(14,2)" json:"amount"`
 	Currency          types.CurrencyType           `gorm:"not null" json:"currency"`
 	ExchangeRate      float64                      `gorm:"type:numeric(20,10);not null" json:"exchangeRate"`

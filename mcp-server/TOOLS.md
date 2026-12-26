@@ -12,6 +12,7 @@ Generated from the tool registry in `src/tools` by `npm run docs`. `npm run chec
 | `list_records` | List records | read | `GET /api/v1/records`<br>`GET /api/v1/categories`<br>`GET /api/v1/payment-methods` | 2.0.0 |
 | `get_record` | Get record | read | `GET /api/v1/records/:id` | 2.0.0 |
 | `get_spending_summary` | Get spending summary | read | `GET /api/v1/categories/statistics` | 2.0.0 |
+| `get_place_summary` | Get place summary | read | `GET /api/v1/places/statistics` | 2.1.0 |
 | `list_recurring_expenses` | List recurring expenses | read | `GET /api/v1/recurring-expenses` | 2.0.0 |
 | `list_trend_reports` | List trend reports | read | `GET /api/v1/trend-reports` | 2.0.0 |
 | `get_trend_report_data` | Get trend report data | read | `GET /api/v1/trend-reports/:id/monthly-data`<br>`GET /api/v1/trend-reports/:id/monthly-details` | 2.0.0 |
@@ -96,8 +97,10 @@ Generated from the tool registry in `src/tools` by `npm run docs`. `npm run chec
 | `GET /api/v1/oauth/grants` | Account security; only available in the Monexa app. |
 | `DELETE /api/v1/oauth/grants/:id` | Account security; only available in the Monexa app. |
 | `GET /api/v1/payment-methods/:id` | list_payment_methods returns the same data. |
-| `GET /api/v1/records/descriptions/suggestions` | UI autocomplete helper. |
+| `GET /api/v1/places` | UI autocomplete helper; get_place_summary lists the places of a period. |
+| `GET /api/v1/records/suggestions` | UI autocomplete helper. |
 | `GET /api/v1/records/summary` | get_spending_summary covers totals. |
+| `GET /api/v1/records/usual` | UI shortcut for filling in a new record. |
 | `GET /api/v1/recurring-expenses/:id` | list_recurring_expenses returns the same data. |
 | `POST /api/v1/trend-reports` | Creating and editing trend reports is planned for a minor release. |
 | `DELETE /api/v1/trend-reports/:id` | Creating and editing trend reports is planned for a minor release. |

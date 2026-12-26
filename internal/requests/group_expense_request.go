@@ -11,6 +11,7 @@ type GroupExpenseRequest struct {
 	ClientID       *string                     `json:"clientId"`
 	Version        *int                        `json:"version"`
 	Title          *string                     `json:"title"`
+	Place          *string                     `json:"place"`
 	Pending        bool                        `json:"pending"`
 	Amount         *float64                    `json:"amount"`
 	Currency       *types.CurrencyType         `json:"currency"`

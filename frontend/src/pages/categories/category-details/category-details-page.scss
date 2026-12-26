@@ -136,20 +136,36 @@
       border: 1px solid $color-border;
     }
 
-    .date-group {
+    .record-section {
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
+    }
 
-      .date-header {
-        display: block;
-        color: $color-text-secondary;
-        padding: 0 0.5rem;
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0 12px;
+      padding: 0 0.5rem;
 
-        @include sm-down {
-          padding: 0;
-        }
+      @include sm-down {
+        padding: 0;
       }
+    }
+
+    .section-title {
+      flex: 1 1 min-content;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      color: $color-text-secondary;
+    }
+
+    .section-summary {
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      color: $color-text-secondary;
     }
   }
 }

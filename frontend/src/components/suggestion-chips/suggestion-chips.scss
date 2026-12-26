@@ -1,0 +1,44 @@
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+$suggestion-max-width: 180px;
+
+.suggestion-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: -8px;
+  padding: 0 14px;
+
+  @include sm-down {
+    margin-top: -6px;
+    padding: 0;
+  }
+
+  @include touch {
+    row-gap: $phone-chip-row-gap;
+  }
+
+  .suggestion-chip {
+    max-width: $suggestion-max-width;
+    background-color: $color-input-background;
+    border-color: $color-border-control;
+    color: $color-text-secondary;
+
+    @include hover-border;
+
+    @include touch {
+      height: $phone-chip-height;
+    }
+
+    &:hover {
+      color: $color-text-primary;
+    }
+
+    &.chosen {
+      border-color: $color-secondary;
+      background-color: $color-secondary-alpha-20;
+      color: $color-text-primary;
+    }
+  }
+}

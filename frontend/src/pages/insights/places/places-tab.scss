@@ -1,0 +1,75 @@
+@use '../../../styles/colors' as *;
+@use '../../../styles/limits' as *;
+@use '../../../styles/variables' as *;
+
+#places-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  > .with-help {
+    @include touch {
+      margin-bottom: 10px;
+    }
+  }
+
+  .places-panel {
+    padding: 6px 4px;
+    border-radius: $border-radius-md;
+  }
+
+  .place-row {
+    --category-color: #{$color-info};
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    padding: 9px 10px;
+    border-radius: $border-radius-sm;
+  }
+
+  .place-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .place-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .place-amount {
+    flex-shrink: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chevron-icon {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    color: $color-text-secondary;
+  }
+
+  .place-bar {
+    @include share-bar(8px);
+  }
+
+  .place-details {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 0;
+    font-size: 0.8125rem;
+    color: $color-text-secondary;
+  }
+
+  .without-place {
+    margin: 4px 10px 0;
+    padding: 10px 0 6px;
+    border-top: 1px solid $color-border;
+    font-size: 0.8125rem;
+    color: $color-text-secondary;
+  }
+}
