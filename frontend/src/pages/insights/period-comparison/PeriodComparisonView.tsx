@@ -18,11 +18,12 @@ const DEFAULT_PERIOD = BudgetPeriod.MONTHLY;
 
 interface PeriodComparisonViewProps {
   periods: readonly BudgetPeriod[];
+  isOutdated?: boolean;
   children: (comparison: PeriodComparison) => ReactNode;
 }
 
 /** Lets the user choose a period, which is kept in the address, and shows what was spent in it. */
-const PeriodComparisonView = ({ periods, children }: PeriodComparisonViewProps) => {
+const PeriodComparisonView = ({ periods, isOutdated = false, children }: PeriodComparisonViewProps) => {
   const { t, i18n } = useTranslation();
   const today = useToday();
   const [searchParams, mergeSearchParams] = useMergedSearchParams();
@@ -36,6 +37,7 @@ const PeriodComparisonView = ({ periods, children }: PeriodComparisonViewProps) 
   const load = combineLoads(comparisonQuery);
   const { data: comparison, isPlaceholderData, fetchStatus } = comparisonQuery;
   const isOffline = isPlaceholderData && fetchStatus === 'paused';
+  const isUpdating = isOutdated || (isPlaceholderData && !isOffline);
 
   const changePeriod = (changed: BudgetPeriod) => {
     setHeldHeight(0);
@@ -71,8 +73,8 @@ const PeriodComparisonView = ({ periods, children }: PeriodComparisonViewProps) 
 
       <Box
         ref={resultRef}
-        className={`period-result ${isPlaceholderData && !isOffline ? 'updating' : ''}`}
-        aria-busy={isPlaceholderData && !isOffline}
+        className={`period-result ${isUpdating ? 'updating' : ''}`}
+        aria-busy={isUpdating}
         style={{ minHeight: heldHeight }}
       >
         {load.failed || isOffline ? (

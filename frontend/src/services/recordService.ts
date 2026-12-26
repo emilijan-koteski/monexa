@@ -274,7 +274,7 @@ export const usePendingWants = (): ReadonlyMap<number, boolean> => {
 };
 
 /** Marks a record as a want or takes the mark away, one save after the other for each record. Offline it fails at once instead of waiting unnoticed. */
-export const useToggleWant = ({ id: recordId, isWant: savedIsWant }: FinancialRecord, onError: () => void) => {
+export const useToggleWant = ({ recordId, isWant: shownIsWant }: WantMark, onError: () => void) => {
   const queryClient = useQueryClient();
   const changedKeys = [recordQueryKeys.all, categoryStatisticsQueryKeys.all];
 
@@ -299,6 +299,6 @@ export const useToggleWant = ({ id: recordId, isWant: savedIsWant }: FinancialRe
   return () => {
     const pending = queryClient.getMutationCache().findAll(pendingWantMarks).map(({ state }) => state.variables as WantMark);
     const latest = pending.filter((mark) => mark.recordId === recordId).at(-1);
-    mutate({ recordId, isWant: !(latest?.isWant ?? savedIsWant) });
+    mutate({ recordId, isWant: !(latest?.isWant ?? shownIsWant) });
   };
 };

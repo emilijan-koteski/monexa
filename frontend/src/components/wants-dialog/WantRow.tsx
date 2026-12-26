@@ -20,8 +20,8 @@ interface WantRowProps {
 /** One expense that a tap marks or unmarks. The tag keeps its place while it is hidden, so that no row below moves. */
 const WantRow = memo(({ record, isWant, paymentMethodName, onSaveError }: WantRowProps) => {
   const { t, i18n } = useTranslation();
-  const toggleWant = useToggleWant(record, onSaveError);
-  const { amount, currency, date, description } = record;
+  const { id: recordId, amount, currency, date, description } = record;
+  const toggleWant = useToggleWant({ recordId, isWant }, onSaveError);
 
   return (
     <li>

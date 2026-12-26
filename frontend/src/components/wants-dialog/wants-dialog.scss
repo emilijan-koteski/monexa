@@ -82,7 +82,7 @@
 
   .want-name {
     flex: 1 1 min-content;
-    min-width: 0;
+    min-width: 8em;
     overflow-wrap: break-word;
 
     &.muted {

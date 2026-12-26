@@ -4,6 +4,8 @@ import { Box } from '@mui/material';
 import WantsDialog, { type WantsSelection } from '../../../components/wants-dialog/WantsDialog';
 import { BudgetPeriod } from '../../../enums/BudgetPeriod';
 import { useReturnFocus } from '../../../hooks/useReturnFocus';
+import { useIsReloadingStatistics } from '../../../services/categoryStatisticsService';
+import { usePendingWants } from '../../../services/recordService';
 import PeriodComparisonView from '../period-comparison/PeriodComparisonView';
 import WantsOverview from './WantsOverview';
 
@@ -14,6 +16,8 @@ const WantsTab = () => {
   const [selection, setSelection] = useState<WantsSelection | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const selectedRowRef = useReturnFocus<HTMLDivElement>(dialogOpen);
+  const isReloading = useIsReloadingStatistics();
+  const isSaving = usePendingWants().size > 0;
 
   const openDialog = (selected: WantsSelection) => {
     setSelection(selected);
@@ -22,7 +26,7 @@ const WantsTab = () => {
 
   return (
     <Box id="wants-tab">
-      <PeriodComparisonView periods={PERIODS}>
+      <PeriodComparisonView periods={PERIODS} isOutdated={isSaving || isReloading}>
         {(comparison) => (
           <WantsOverview
             comparison={comparison}

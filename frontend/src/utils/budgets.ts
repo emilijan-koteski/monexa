@@ -37,7 +37,7 @@ export const formatDailyAmount = (amount: number, currency: string): string =>
 
 /** Shows cents only when there are any. */
 export const formatExactAmount = (amount: number, currency: string): string =>
-  formatSignedAmount(amount, currency, Number.isInteger(amount) ? 0 : undefined);
+  formatSignedAmount(amount, currency, Number.isInteger(fromCents(toCents(amount))) ? 0 : undefined);
 
 /** Rounds an average to an amount that a person would choose, such as 7,153 to 7,200. */
 export const roundSuggestedAmount = (amount: number): number =>
