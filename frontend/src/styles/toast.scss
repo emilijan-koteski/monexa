@@ -10,7 +10,7 @@
   border: 1px solid colors.$color-border;
   border-radius: variables.$border-radius-sm;
   box-shadow: colors.$shadow-floating;
-  font-family: 'Tilt Neon', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--app-font);
   color: colors.$color-text-primary;
 
   @include variables.sm-down {

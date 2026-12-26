@@ -1,0 +1,68 @@
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+@use '../../styles/wave' as *;
+
+#chatbot-guide-page {
+  padding-bottom: 96px;
+
+  .guide-banner {
+    position: relative;
+    margin-bottom: 48px;
+    padding-bottom: 72px;
+    background-color: $color-primary-accessible;
+
+    @include sm-down {
+      margin-bottom: 28px;
+      padding-bottom: 56px;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: $wave-height;
+      background: wave-shape($color-background-default) repeat-x 0 0 / #{$wave-length} 100%;
+    }
+
+    p {
+      max-width: 36rem;
+      margin: 16px 0 0;
+      font-size: 1.25rem;
+      line-height: 1.4;
+      text-wrap: pretty;
+    }
+
+    a {
+      color: inherit;
+      text-underline-offset: 0.2em;
+
+      &:focus-visible {
+        outline-color: $color-text-primary;
+      }
+    }
+  }
+
+  .guide-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+
+    .guide-wordmark {
+      @include touch-area;
+
+      font-size: 1.75rem;
+      text-decoration: none;
+    }
+  }
+
+  h1 {
+    margin: clamp(28px, 6svh, 64px) 0 0;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    font-weight: 650;
+    font-synthesis: none;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+}

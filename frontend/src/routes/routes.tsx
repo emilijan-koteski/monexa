@@ -11,6 +11,7 @@ import RouteErrorBoundary from '../components/route-error-boundary/RouteErrorBou
 import { ENV } from '../config/env';
 import { lazyPage } from '../utils/lazyPage';
 
+const LandingPage = lazyPage(() => import('../pages/landing/LandingPage.tsx'));
 const HomePage = lazyPage(() => import('../pages/home/HomePage.tsx'));
 const LoginPage = lazyPage(() => import('../pages/auth/LoginPage.tsx'));
 const RegisterPage = lazyPage(() => import('../pages/auth/RegisterPage.tsx'));
@@ -28,11 +29,13 @@ const SettingsPage = lazyPage(() => import('../pages/settings/SettingsPage.tsx')
 const AccountPage = lazyPage(() => import('../pages/settings/account/AccountPage.tsx'));
 const ConnectedAppsPage = lazyPage(() => import('../pages/settings/connected-apps/ConnectedAppsPage.tsx'));
 const SettingsCategoriesPage = lazyPage(() => import('../pages/settings/categories/CategoriesPage.tsx'));
+const ConnectedAppsGuidePage = lazyPage(() => import('../pages/settings/connected-apps/guide/ConnectedAppsGuidePage.tsx'));
 const PaymentTypePage = lazyPage(() => import('../pages/settings/payment-type/PaymentTypePage.tsx'));
 const RecurringExpensesPage = lazyPage(() => import('../pages/settings/recurring-expenses/RecurringExpensesPage.tsx'));
 const DisplayCurrencyPage = lazyPage(() => import('../pages/settings/display-currency/DisplayCurrencyPage.tsx'));
 const LanguagePage = lazyPage(() => import('../pages/settings/language/LanguagePage.tsx'));
 
+const ChatbotGuidePage = lazyPage(() => import('../pages/chatbot-guide/ChatbotGuidePage.tsx'));
 const PrivacyPolicyPage = lazyPage(() => import('../pages/privacy-policy/PrivacyPolicyPage.tsx'));
 const TermsOfServicePage = lazyPage(() => import('../pages/terms-of-service/TermsOfServicePage.tsx'));
 const LegalAcceptancePage = lazyPage(() => import('../pages/legal-acceptance/LegalAcceptancePage.tsx'));
@@ -58,7 +61,6 @@ function AppRoutes() {
       <RouteErrorBoundary>
         <Suspense fallback={<Loader/>}>
           <Routes>
-            <Route path="/" element={<Navigate to="/home" replace/>}/>
             <Route path="/trends/*" element={<MovedToInsights/>}/>
 
             <Route element={<StandaloneLayout/>}>
@@ -69,9 +71,11 @@ function AppRoutes() {
                 </>
               )}
 
+              <Route path="/connect-chatbot" element={<ChatbotGuidePage/>}/>
               <Route path="/oauth/error" element={<OAuthErrorPage/>}/>
 
               <Route element={<AuthRoute/>}>
+                <Route path="/" element={<LandingPage/>}/>
                 <Route path="/login" element={<LoginPage/>}/>
                 <Route path="/register" element={<RegisterPage/>}/>
                 <Route path="/forgot-password" element={<ForgotPasswordPage/>}/>
@@ -104,6 +108,7 @@ function AppRoutes() {
                 <Route path="/settings" element={<SettingsPage/>}/>
                 <Route path="/settings/account" element={<AccountPage/>}/>
                 <Route path="/settings/connected-apps" element={<ConnectedAppsPage/>}/>
+                <Route path="/settings/connected-apps/guide" element={<ConnectedAppsGuidePage/>}/>
                 <Route path="/settings/categories" element={<SettingsCategoriesPage/>}/>
                 <Route path="/settings/payment-type" element={<PaymentTypePage/>}/>
                 <Route path="/settings/recurring-expenses" element={<RecurringExpensesPage/>}/>

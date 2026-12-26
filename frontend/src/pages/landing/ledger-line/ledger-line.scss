@@ -1,0 +1,68 @@
+@use '../../../styles/variables' as *;
+
+$widest-character: 0.56;
+
+.ledger-line {
+  --ledger-smallest: 1.375rem;
+  --ledger-largest: clamp(5rem, 9.2vw, 9rem);
+  --ledger-margin-width: 56px;
+
+  margin-top: 14px;
+
+  &:lang(mk) {
+    --ledger-largest: clamp(4.5rem, 7.4vw, 7.5rem);
+  }
+
+  @include sm-down {
+    --ledger-smallest: 1.3rem;
+    --ledger-largest: min(18vw, 6rem);
+    --ledger-margin-width: 34px;
+  }
+
+  &.with-note {
+    margin-bottom: clamp(56px, 11svh, 112px);
+  }
+
+  .ledger-entry {
+    display: grid;
+    grid-template-columns: var(--ledger-margin-width) 1fr;
+    align-items: baseline;
+    font-size: min(
+      calc(var(--ledger-smallest) + var(--weight) * (var(--ledger-largest) - var(--ledger-smallest))),
+      calc((100cqi - var(--ledger-margin-width)) / var(--characters) / #{$widest-character})
+    );
+    font-weight: var(--landing-heavy);
+    line-height: 1;
+    letter-spacing: calc(var(--weight) * -0.025em);
+  }
+
+  .ledger-margin {
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
+
+  .ledger-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.4em;
+  }
+
+  .ledger-amount {
+    margin-left: auto;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ledger-note {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: calc(29em + var(--ledger-margin-width));
+    margin-top: 14px;
+    padding-left: var(--ledger-margin-width);
+    font-size: 1.1875rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+}

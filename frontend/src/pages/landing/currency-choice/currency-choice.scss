@@ -1,0 +1,33 @@
+@use '../../../styles/colors' as *;
+@use '../../../styles/variables' as *;
+
+.landing-currency-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  button {
+    @include touch-area;
+
+    min-width: 58px;
+    padding: 7px 10px;
+    border: 1px solid $color-text-primary;
+    border-radius: $border-radius-sm;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1.3;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      color: $color-background-default;
+      background-color: $color-text-primary;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $color-text-primary;
+      outline-offset: 2px;
+    }
+  }
+}

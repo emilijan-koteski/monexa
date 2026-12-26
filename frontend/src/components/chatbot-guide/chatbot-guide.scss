@@ -1,0 +1,116 @@
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+.chatbot-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  max-width: 44rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: $color-text-primary;
+
+  @include sm-down {
+    gap: 36px;
+    font-size: 1.125rem;
+  }
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  h2 {
+    font-weight: 600;
+  }
+
+  a {
+    @include touch-area;
+  }
+
+  .guide-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    @include sm-down {
+      row-gap: $phone-chip-row-gap;
+    }
+  }
+
+  .guide-who,
+  .guide-aside {
+    color: $color-text-soft;
+  }
+
+  .guide-steps,
+  .guide-examples {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .guide-steps {
+    gap: 24px;
+    margin-block: 14px;
+
+    li {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr);
+      align-items: baseline;
+
+      @include sm-down {
+        grid-template-columns: 30px minmax(0, 1fr);
+      }
+    }
+
+    strong {
+      font-weight: 700;
+    }
+  }
+
+  .guide-step-number {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .guide-address {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin-top: 12px;
+    padding: 10px;
+    border: 1px solid $color-border-control;
+    border-radius: $border-radius-md;
+    background-color: $color-input-background;
+
+    code {
+      flex: 1000 1 max-content;
+      min-width: 0;
+      padding-inline: 6px;
+      font-family: monospace;
+      font-size: 1rem;
+      overflow-wrap: anywhere;
+      user-select: all;
+    }
+
+    button {
+      flex: 1 0 auto;
+    }
+  }
+
+  .guide-examples {
+    gap: 8px;
+    font-size: 1.375rem;
+    line-height: 1.3;
+  }
+}

@@ -1,3 +1,242 @@
-.landing-page {
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
 
+#landing-page {
+  --landing-gutter: clamp(24px, 5vw, 88px);
+  --landing-header-height: 64px;
+  --landing-surface-top: 88px;
+  --landing-heavy: 650;
+  --landing-column: 60%;
+
+  position: relative;
+  padding-inline: var(--landing-gutter);
+  overflow-x: clip;
+  font-weight: 550;
+  font-synthesis: none;
+  color: $color-text-primary;
+  background-color: $color-background-default;
+
+  @include md-down {
+    --landing-header-height: 52px;
+    --landing-surface-top: 76px;
+    --landing-column: 100%;
+  }
+
+  @include sm-down {
+    --landing-gutter: #{$phone-gutter};
+  }
+
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  h1,
+  h2 {
+    font-weight: var(--landing-heavy);
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-size: clamp(2.5rem, 5.6vw, 5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+
+    &:lang(mk) {
+      font-size: clamp(2.5rem, 4.9vw, 4.4rem);
+    }
+  }
+
+  section {
+    position: relative;
+    width: var(--landing-column);
+  }
+
+  .landing-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: var(--landing-header-height);
+
+    #language-change {
+      margin-left: auto;
+    }
+  }
+
+  .landing-wordmark {
+    font-size: 1.75rem;
+  }
+
+  .landing-link {
+    @include touch-area;
+
+    color: inherit;
+    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
+
+    @include hover {
+      text-decoration-thickness: 2px;
+    }
+
+    &:focus-visible {
+      outline-color: $color-text-primary;
+    }
+  }
+
+  .landing-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    min-height: calc(100svh - var(--landing-header-height));
+    padding-block: clamp(64px, 11svh, 120px) 32px;
+
+    h1 {
+      max-width: 5.2em;
+      font-size: clamp(5rem, min(14.4vw, 25svh), 17rem);
+      line-height: 0.86;
+      letter-spacing: -0.03em;
+
+      @include sm-down {
+        font-size: min(25vw, 17svh);
+      }
+
+      &:lang(mk) {
+        font-size: clamp(4rem, min(13vw, 23svh), 15rem);
+        line-height: 0.9;
+
+        @include sm-down {
+          font-size: min(21vw, 15svh);
+        }
+      }
+    }
+  }
+
+  .landing-lead {
+    max-width: 26em;
+    margin-top: clamp(24px, 4svh, 40px);
+    font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .landing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: clamp(24px, 4svh, 40px);
+    font-size: 1.125rem;
+  }
+
+  .landing-sign-up {
+    padding: 14px 28px;
+    border-radius: $border-radius-md;
+    font: inherit;
+    line-height: 1.4;
+    color: $color-background-default;
+    background-color: $color-text-primary;
+
+    @include hover {
+      background-color: $color-text-soft;
+    }
+
+    &.Mui-focusVisible {
+      outline-color: $color-text-primary;
+    }
+  }
+
+  .landing-cue {
+    margin-top: auto;
+    padding-top: 32px;
+    font-size: 1.125rem;
+  }
+
+  .landing-hidden-title {
+    @include visually-hidden;
+  }
+
+  .landing-ledger {
+    container-type: inline-size;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .landing-month {
+    padding-block: 18svh 30svh;
+  }
+
+  .landing-totals {
+    padding-bottom: 22svh;
+
+    h2 {
+      margin-bottom: clamp(40px, 8svh, 88px);
+    }
+  }
+
+  .landing-facts {
+    padding-bottom: 24svh;
+
+    h2 {
+      margin-bottom: clamp(32px, 6svh, 64px);
+    }
+  }
+
+  .landing-fact {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 4px 32px;
+    margin-top: 32px;
+    font-size: 1.25rem;
+    line-height: 1.4;
+
+    @include sm-down {
+      grid-template-columns: 1fr;
+    }
+
+    h3 {
+      font: inherit;
+      font-weight: 750;
+
+      @include sm-down {
+        font-size: 1.5rem;
+      }
+    }
+
+    p {
+      text-wrap: pretty;
+    }
+  }
+
+  .landing-chatbot h2,
+  .landing-next h2 {
+    &,
+    &:lang(mk) {
+      font-size: clamp(4rem, min(9.5vw, 18svh), 10rem);
+    }
+
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+  }
+
+  .landing-next {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 100svh;
+    padding-block: 22svh 32px;
+  }
+
+  .landing-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 28px;
+    margin-top: auto;
+    padding-top: 64px;
+    font-size: 1rem;
+  }
 }

@@ -71,6 +71,10 @@ const insetFocusRing = {
   outlineOffset: '-2px',
 };
 
+const FALLBACK_FONTS = 'Roboto, Helvetica, Arial, sans-serif';
+const LATIN_FONTS = `'Tilt Neon', 'Nunito Variable', ${FALLBACK_FONTS}`;
+const CYRILLIC_FONTS = `'Nunito Variable', ${FALLBACK_FONTS}`;
+
 const PHONE = '@media (max-width: 599px)';
 const BROWSER_ROOT_PX = 16;
 const PHONE_ROOT_PX = 13;
@@ -174,7 +178,7 @@ const theme = createTheme({
     ...palette,
   },
   typography: {
-    fontFamily: '\'Tilt Neon\', Roboto, Helvetica, Arial, sans-serif',
+    fontFamily: 'var(--app-font)',
     h4: { [PHONE]: { fontSize: '1.25rem', lineHeight: 1.3 } },
     h5: { [PHONE]: { fontSize: '1.25rem', lineHeight: 1.3 } },
     h6: { [PHONE]: { fontSize: '1.125rem', lineHeight: 1.35 } },
@@ -188,6 +192,8 @@ const theme = createTheme({
     MuiCssBaseline: {
       styleOverrides: {
         html: {
+          '--app-font': LATIN_FONTS,
+          '&:lang(mk)': { '--app-font': CYRILLIC_FONTS },
           [PHONE]: { fontSize: `${(PHONE_ROOT_PX / BROWSER_ROOT_PX) * 100}%` },
         },
         body: {

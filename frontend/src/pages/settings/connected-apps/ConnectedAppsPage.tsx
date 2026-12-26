@@ -24,6 +24,7 @@ import {
   faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink } from 'react-router';
 import { useAppNavigation } from '../../../navigation/useAppNavigation';
 import { format } from 'date-fns';
 import type { Locale } from 'date-fns';
@@ -292,13 +293,25 @@ const ConnectedAppsPage = () => {
         ) : (
           <>
             <Box component="section" className="page-section">
-              <Box className="with-help">
-                <Typography variant="h6" component="h2" color="text.primary" fontWeight="600" className="section-title">
-                  {t('AI_APPS')}
-                </Typography>
-                <HelpHint about={t('AI_APPS')}>
-                  {t('CONNECTED_APPS_SIGN_OUT_NOTE')} {t('CONNECTED_APPS_ACCOUNT_CHANGES_NOTE')}
-                </HelpHint>
+              <Box className="section-header">
+                <Box className="with-help">
+                  <Typography variant="h6" component="h2" color="text.primary" fontWeight="600" className="section-title">
+                    {t('AI_APPS')}
+                  </Typography>
+                  <HelpHint about={t('AI_APPS')}>
+                    {t('CONNECTED_APPS_SIGN_OUT_NOTE')} {t('CONNECTED_APPS_ACCOUNT_CHANGES_NOTE')}
+                  </HelpHint>
+                </Box>
+                <Button
+                  component={RouterLink}
+                  to="/settings/connected-apps/guide"
+                  variant="contained"
+                  color="primary"
+                  className="create-button"
+                  startIcon={<FontAwesomeIcon icon={faPlug} />}
+                >
+                  {t('CHATBOT_GUIDE_OPEN')}
+                </Button>
               </Box>
               <ListContent
                 items={grantsQuery.data}
