@@ -26,7 +26,7 @@ const newEntryKey = () => Math.random().toString(36).slice(2, 10);
 /** The current address of a screen in Insights that was opened with one from when the section was called Trends. */
 export const toCurrentPath = (pathname: string): string => pathname.replace(/^\/trends(?=\/|$)/i, '/insights');
 
-const normalize = (address: string) => address.split('?')[0].replace(/\/+$/, '') || '/';
+const normalize = (address: string) => address.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
 
 /** Returns the address of the screen one level up from a path, or null for Home and for pages outside the app. */
 export function parentOf(pathname: string): string | null {
@@ -169,10 +169,14 @@ export function seedHistory(): void {
   if (typeof state?.idx === 'number' || !tokenUtils.isAuthenticated()) {
     return;
   }
-  const { search, hash } = window.location;
-  const pathname = toCurrentPath(window.location.pathname);
-  const chain = ancestorsOf(pathname);
-  if (chain.length === 0) {
+  const { pathname, search, hash } = window.location;
+  seedHistoryFor(toCurrentPath(pathname) + search + hash);
+}
+
+/** Puts the screens above an address behind it, unless the app already has screens to go back to. */
+export function seedHistoryFor(address: string): void {
+  const chain = ancestorsOf(address);
+  if (chain.length === 0 || currentIndex() > 0) {
     return;
   }
   chain.forEach((path, index) => {
@@ -184,6 +188,6 @@ export function seedHistory(): void {
     }
     entries[index] = normalize(path);
   });
-  window.history.pushState({ usr: null, key: newEntryKey(), idx: chain.length }, '', pathname + search + hash);
-  entries[chain.length] = normalize(pathname);
+  window.history.pushState({ usr: null, key: newEntryKey(), idx: chain.length }, '', address);
+  entries[chain.length] = normalize(address);
 }

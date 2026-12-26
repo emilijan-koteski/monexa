@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Navigate, Outlet } from 'react-router';
+import { Outlet } from 'react-router';
+import { HOME_PATH } from '../../navigation/appHistory';
+import { useAppNavigation } from '../../navigation/useAppNavigation';
 import { tokenUtils } from '../../utils/tokenUtils';
 import { sessionStorageUtils } from '../../utils/storage';
 
 const AuthenticatedRedirect = () => {
-  const [destination] = useState(() => sessionStorageUtils.getReturnTo() ?? '/home');
+  const { openAfterSignIn } = useAppNavigation();
+  const [destination] = useState(() => sessionStorageUtils.getReturnTo() ?? HOME_PATH);
 
-  useEffect(() => {
-    sessionStorageUtils.clearReturnTo();
-  }, []);
+  useEffect(() => openAfterSignIn(destination), [openAfterSignIn, destination]);
 
-  return <Navigate to={destination} replace />;
+  return null;
 };
 
 const AuthRoute = () => {
