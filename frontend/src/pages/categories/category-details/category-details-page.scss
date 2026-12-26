@@ -27,6 +27,41 @@
     }
   }
 
+  .records-total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding: 12px 20px;
+    background-color: $color-background-lighter;
+    border-radius: $border-radius-md;
+
+    @include sm-down {
+      padding: $phone-card-padding;
+    }
+
+    .total-amount {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+
+      &[data-type='INCOME'] {
+        color: $color-success;
+      }
+
+      &[data-type='EXPENSE'] {
+        color: $color-text-error;
+      }
+    }
+
+    .total-scope {
+      min-width: 0;
+      overflow-wrap: anywhere;
+      font-size: 0.9rem;
+      color: $color-text-secondary;
+    }
+  }
+
   .sort-controls {
     display: flex;
     align-items: center;

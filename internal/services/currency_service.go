@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"time"
 
@@ -200,6 +201,28 @@ func (s *CurrencyService) GetHistoricalRatesForRecords(ctx context.Context, reco
 	}
 
 	return ratesMap, nil
+}
+
+// ConvertRecords returns copies of the records with their amounts in one currency, at the rate of each record's day.
+func (s *CurrencyService) ConvertRecords(ctx context.Context, records []models.Record, target types.CurrencyType) ([]models.Record, error) {
+	rates, err := s.GetHistoricalRatesForRecords(ctx, records, target)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get historical exchange rates: %w", err)
+	}
+	converted := slices.Clone(records)
+	for i, record := range converted {
+		if record.Currency == target {
+			continue
+		}
+		day := record.Date.Format("2006-01-02")
+		rate, exists := rates[fmt.Sprintf("%s_%s_%s", day, record.Currency, target)]
+		if !exists {
+			return nil, fmt.Errorf("no rate found for %s->%s on %s", record.Currency, target, day)
+		}
+		converted[i].Amount *= rate
+		converted[i].Currency = target
+	}
+	return converted, nil
 }
 
 func (s *CurrencyService) loadRateHistoryOnce(ctx context.Context, histories rateHistories, pair currencyPair) (*rateHistory, error) {

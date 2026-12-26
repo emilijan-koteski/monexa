@@ -72,8 +72,8 @@ export const listRecords = defineTool({
     endDate: rangeEndInput("Only include records on or before this date (23:59:59 UTC for a date-only value).").optional(),
     categoryId: idSchema("Only include records in this category (ID from list_categories).").optional(),
     paymentMethodIds: paymentMethodIdsSchema.optional(),
-    search: searchSchema("Case-insensitive text matched against record descriptions and category names.").optional(),
-    sortBy: z.enum(["date", "amount"]).optional().describe("Sort field; default date."),
+    search: searchSchema.optional(),
+    sortBy: z.enum(["date", "amount"]).optional().describe("Sort field; default date. Amounts in different currencies are compared by their worth in the user's currency."),
     sortOrder: z.enum(["asc", "desc"]).optional().describe("Sort direction; default desc."),
     limit: z
       .number()

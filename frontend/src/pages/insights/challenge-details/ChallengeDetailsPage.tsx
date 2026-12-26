@@ -18,7 +18,8 @@ import { useAppNavigation } from '../../../navigation/useAppNavigation';
 import { useCategories } from '../../../services/categoryService';
 import { useChallenge, useDeleteChallenge } from '../../../services/challengeService';
 import { getChallengeTitle } from '../../../utils/challenges';
-import { categoryRecordsPath, formatPeriodDates } from '../../../utils/periods';
+import { categoryRecordsPath } from '../../../utils/categoryFilters';
+import { formatPeriodDates } from '../../../utils/periods';
 import { combineLoads } from '../../../utils/queryLoads';
 
 const ChallengeDetailsPage = () => {

@@ -11,3 +11,9 @@ export const combineLoads = (...queries: Loadable[]) => {
     retry: () => failedQueries.forEach((query) => query.refetch()),
   };
 };
+
+/** Tells why the data on screen still belongs to an earlier choice: the new data is loading, or there is no connection to load it. */
+export const describeKeptData = ({ isPlaceholderData, fetchStatus }: Pick<UseQueryResult<unknown>, 'isPlaceholderData' | 'fetchStatus'>) => {
+  const isOffline = isPlaceholderData && fetchStatus === 'paused';
+  return { isOffline, isUpdating: isPlaceholderData && !isOffline };
+};

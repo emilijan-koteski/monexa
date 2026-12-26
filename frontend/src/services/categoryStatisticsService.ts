@@ -49,14 +49,15 @@ export const categoryStatisticsQueryKeys = {
     [...categoryStatisticsQueryKeys.all, 'comparison', period, periodStart] as const,
 };
 
-export const useCategoryStatistics = (filter: CategoryStatisticsFilter) => {
-  return useQuery({
+/** Loads statistics and keeps showing the last ones until those for newly chosen filters have arrived. */
+export const useCategoryStatistics = (filter: CategoryStatisticsFilter, enabled = true) =>
+  useQuery({
     queryKey: categoryStatisticsQueryKeys.statistics(filter),
     queryFn: () => categoryStatisticsApi.getStatistics(filter),
-    staleTime: 0,
-    gcTime: 0,
+    enabled,
+    placeholderData: (previous) => previous,
+    ...liveQuery,
   });
-};
 
 /** Tells whether statistics on screen are known to be outdated and are loading again. */
 export const useIsReloadingStatistics = (): boolean =>

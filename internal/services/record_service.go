@@ -1,9 +1,11 @@
 package services
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -67,13 +69,6 @@ func (s *RecordService) GetAll(ctx context.Context, filter requests.RecordFilter
 		query = query.Where("records.payment_method_id IN ?", filter.PaymentMethodIDs)
 	}
 
-	if filter.Search != nil && *filter.Search != "" {
-		searchPattern := "%" + *filter.Search + "%"
-		query = query.Select("records.*").
-			Joins("LEFT JOIN categories ON categories.id = records.category_id").
-			Where("records.description ILIKE ? OR categories.name ILIKE ?", searchPattern, searchPattern)
-	}
-
 	sortBy := "records.date"
 	sortOrder := "DESC"
 	if filter.SortBy != nil && (*filter.SortBy == "date" || *filter.SortBy == "amount") {
@@ -88,7 +83,52 @@ func (s *RecordService) GetAll(ctx context.Context, filter requests.RecordFilter
 		return nil, err
 	}
 
+	if search := newRecordSearch(filter.Search); !search.isEmpty() {
+		categories, err := s.categoryService.GetAllByExample(ctx, models.Category{UserID: *filter.UserID})
+		if err != nil {
+			return nil, err
+		}
+		records = search.filter(records, categories)
+	}
+
+	if sortBy == "records.amount" && haveDifferentCurrencies(records) {
+		return s.sortByConvertedAmount(ctx, *filter.UserID, records, sortOrder == "ASC")
+	}
+
 	return records, nil
+}
+
+func haveDifferentCurrencies(records []models.Record) bool {
+	return slices.ContainsFunc(records, func(record models.Record) bool { return record.Currency != records[0].Currency })
+}
+
+// sortByConvertedAmount orders records in different currencies by what they are worth in the user's currency.
+func (s *RecordService) sortByConvertedAmount(ctx context.Context, userID uint, records []models.Record, ascending bool) ([]models.Record, error) {
+	setting, err := s.settingService.GetByUserID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	converted, err := s.currencyService.ConvertRecords(ctx, records, setting.Currency)
+	if err != nil {
+		return nil, err
+	}
+
+	order := make([]int, len(records))
+	for i := range order {
+		order[i] = i
+	}
+	slices.SortStableFunc(order, func(a, b int) int {
+		if ascending {
+			return cmp.Compare(converted[a].Amount, converted[b].Amount)
+		}
+		return cmp.Compare(converted[b].Amount, converted[a].Amount)
+	})
+
+	sorted := make([]models.Record, len(records))
+	for i, index := range order {
+		sorted[i] = records[index]
+	}
+	return sorted, nil
 }
 
 func (s *RecordService) Create(ctx context.Context, req requests.RecordRequest) (*models.Record, error) {
@@ -288,20 +328,9 @@ func (s *RecordService) GetSummary(ctx context.Context, filter requests.RecordFi
 		}, nil
 	}
 
-	needsConversion := false
-	for _, record := range records {
-		if record.Currency != userCurrency {
-			needsConversion = true
-			break
-		}
-	}
-
-	var historicalRates map[string]float64
-	if needsConversion {
-		historicalRates, err = s.currencyService.GetHistoricalRatesForRecords(ctx, records, userCurrency)
-		if err != nil {
-			return nil, fmt.Errorf("failed to get historical exchange rates: %w", err)
-		}
+	records, err = s.currencyService.ConvertRecords(ctx, records, userCurrency)
+	if err != nil {
+		return nil, err
 	}
 
 	categories, err := s.categoryService.GetAllByExample(ctx, models.Category{UserID: *filter.UserID})
@@ -321,27 +350,10 @@ func (s *RecordService) GetSummary(ctx context.Context, filter requests.RecordFi
 			continue
 		}
 
-		var convertedAmount float64
-		if record.Currency != userCurrency {
-			rateKey := fmt.Sprintf("%s_%s_%s",
-				record.Date.Format("2006-01-02"),
-				record.Currency,
-				userCurrency)
-
-			rate, exists := historicalRates[rateKey]
-			if !exists {
-				return nil, fmt.Errorf("no rate found for record #%d (%s->%s on %s)", record.ID, record.Currency, userCurrency, record.Date.Format("2006-01-02"))
-			}
-
-			convertedAmount = record.Amount * rate
-		} else {
-			convertedAmount = record.Amount
-		}
-
 		if categoryType == types.Income {
-			totalAmount += convertedAmount
+			totalAmount += record.Amount
 		} else if categoryType == types.Expense {
-			totalAmount -= convertedAmount
+			totalAmount -= record.Amount
 		}
 	}
 

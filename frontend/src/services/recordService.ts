@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useMutationState, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { ENV } from '../config/env';
 import type { FinancialRecord } from '../types/models';
 import type { RecordFilter, RecordRequest } from '../types/requests';
@@ -216,17 +216,17 @@ export const useDescriptionSuggestions = (categoryId: number) => {
   });
 };
 
+/** Reloads everything that is computed from the records. */
+const refreshSpending = (queryClient: QueryClient) =>
+  [recordQueryKeys, categoryStatisticsQueryKeys, trendReportQueryKeys, budgetQueryKeys, challengeQueryKeys]
+    .forEach((keys) => queryClient.invalidateQueries({ queryKey: keys.all }));
+
 export const useCreateRecord = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: recordApi.create,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: recordQueryKeys.all });
-      queryClient.invalidateQueries({ queryKey: trendReportQueryKeys.all });
-      queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
-      queryClient.invalidateQueries({ queryKey: challengeQueryKeys.all });
-    },
+    onSuccess: () => refreshSpending(queryClient),
   });
 };
 
@@ -236,12 +236,7 @@ export const useUpdateRecord = () => {
   return useMutation({
     mutationFn: ({ id, data }: { id: number; data: RecordRequest }) =>
       recordApi.update(id, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: recordQueryKeys.all });
-      queryClient.invalidateQueries({ queryKey: trendReportQueryKeys.all });
-      queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
-      queryClient.invalidateQueries({ queryKey: challengeQueryKeys.all });
-    },
+    onSuccess: () => refreshSpending(queryClient),
   });
 };
 
@@ -250,12 +245,7 @@ export const useDeleteRecord = () => {
 
   return useMutation({
     mutationFn: recordApi.delete,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: recordQueryKeys.all });
-      queryClient.invalidateQueries({ queryKey: trendReportQueryKeys.all });
-      queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
-      queryClient.invalidateQueries({ queryKey: challengeQueryKeys.all });
-    },
+    onSuccess: () => refreshSpending(queryClient),
   });
 };
 

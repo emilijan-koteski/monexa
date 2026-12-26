@@ -5,8 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"sort"
-	"strconv"
-	"strings"
 
 	"github.com/emilijan-koteski/monexa/internal/models"
 	"github.com/emilijan-koteski/monexa/internal/models/types"
@@ -224,20 +222,10 @@ func (s *CategoryService) GetStatistics(ctx context.Context, req requests.Catego
 		}, nil
 	}
 
-	needsConversion := false
-	for _, record := range records {
-		if record.Currency != userCurrency {
-			needsConversion = true
-			break
-		}
-	}
-
-	var historicalRates map[string]float64
-	if needsConversion {
-		historicalRates, err = s.currencyService.GetHistoricalRatesForRecords(ctx, records, userCurrency)
-		if err != nil {
-			return nil, fmt.Errorf("failed to get historical exchange rates: %w", err)
-		}
+	records = newRecordSearch(req.Search).filter(records, categories)
+	records, err = s.currencyService.ConvertRecords(ctx, records, userCurrency)
+	if err != nil {
+		return nil, err
 	}
 
 	type categoryAggregation struct {
@@ -256,52 +244,19 @@ func (s *CategoryService) GetStatistics(ctx context.Context, req requests.Catego
 			continue
 		}
 
-		if req.Search != nil && *req.Search != "" {
-			searchLower := strings.ToLower(*req.Search)
-			categoryNameLower := strings.ToLower(category.Name)
-			recordDescLower := ""
-			if record.Description != nil {
-				recordDescLower = strings.ToLower(*record.Description)
-			}
-			amountStr := strconv.FormatFloat(record.Amount, 'f', 2, 64)
-
-			if !strings.Contains(categoryNameLower, searchLower) &&
-				!strings.Contains(recordDescLower, searchLower) &&
-				!strings.Contains(amountStr, *req.Search) {
-				continue
-			}
-		}
-
-		var convertedAmount float64
-		if record.Currency != userCurrency {
-			rateKey := fmt.Sprintf("%s_%s_%s",
-				record.Date.Format("2006-01-02"),
-				record.Currency,
-				userCurrency)
-
-			rate, exists := historicalRates[rateKey]
-			if !exists {
-				return nil, fmt.Errorf("no rate found for record #%d on %s", record.ID, record.Date.Format("2006-01-02"))
-			}
-
-			convertedAmount = record.Amount * rate
-		} else {
-			convertedAmount = record.Amount
-		}
-
 		if _, exists := aggregations[record.CategoryID]; !exists {
 			aggregations[record.CategoryID] = &categoryAggregation{}
 		}
 
-		aggregations[record.CategoryID].totalAmount += convertedAmount
+		aggregations[record.CategoryID].totalAmount += record.Amount
 		aggregations[record.CategoryID].recordCount++
 
 		if category.Type == types.Income {
-			totalIncome += convertedAmount
+			totalIncome += record.Amount
 		} else if category.Type == types.Expense {
-			totalExpense += convertedAmount
+			totalExpense += record.Amount
 			if record.IsWant {
-				aggregations[record.CategoryID].wantAmount += convertedAmount
+				aggregations[record.CategoryID].wantAmount += record.Amount
 				aggregations[record.CategoryID].wantCount++
 			}
 		}
@@ -326,7 +281,10 @@ func (s *CategoryService) GetStatistics(ctx context.Context, req requests.Catego
 		if categoryStats[i].CategoryType != categoryStats[j].CategoryType {
 			return categoryStats[i].CategoryType == types.Expense
 		}
-		return categoryStats[i].TotalAmount > categoryStats[j].TotalAmount
+		if categoryStats[i].TotalAmount != categoryStats[j].TotalAmount {
+			return categoryStats[i].TotalAmount > categoryStats[j].TotalAmount
+		}
+		return categoryStats[i].CategoryID < categoryStats[j].CategoryID
 	})
 
 	return &responses.CategoryStatisticsResponse{
