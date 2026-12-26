@@ -14,6 +14,8 @@ var ErrReferenceNotFound = errors.New("referenced category or payment method not
 
 var categoryReferences = referenceColumns{owned: "category_id", groupSync: "sync_category_id"}
 
+var paymentMethodReferences = referenceColumns{owned: "payment_method_id", groupSync: "sync_payment_method_id"}
+
 var lockAgainstDeletion = clause.Locking{Strength: "KEY SHARE"}
 
 func ensureCategoryOwned(tx *gorm.DB, userID uint, categoryID uint) error {

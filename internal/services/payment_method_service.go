@@ -90,7 +90,7 @@ func (s *PaymentMethodService) Delete(ctx context.Context, paymentMethodID uint)
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Select("id").First(&models.PaymentMethod{}, paymentMethodID).Error; err != nil {
 			return err
 		}
-		if err := ensureNotReferenced(tx, "payment method", referenceColumns{owned: "payment_method_id", groupSync: "sync_payment_method_id"}, paymentMethodID); err != nil {
+		if err := ensureNotReferenced(tx, "payment method", paymentMethodReferences, paymentMethodID); err != nil {
 			return err
 		}
 		return tx.Delete(&models.PaymentMethod{}, paymentMethodID).Error

@@ -84,6 +84,7 @@ func main() {
 	challengeService := services.NewChallengeService(db)
 	groupService := services.NewGroupService(db)
 	groupExpenseService := services.NewGroupExpenseService(db, currencyService)
+	deletedItemService := services.NewDeletedItemService(db)
 	log.Println("👍 [6] All services initiated successfully")
 
 	// Start background jobs
@@ -99,6 +100,8 @@ func main() {
 	recurringExpenseGenerationJob.Start()
 	oauthCleanupJob := jobs.NewOAuthCleanupJob(oauthTokenService, oauthAuthorizationService, oauthClientService, 24*time.Hour)
 	oauthCleanupJob.Start()
+	deletedItemCleanupJob := jobs.NewDeletedItemCleanupJob(deletedItemService, 24*time.Hour)
+	deletedItemCleanupJob.Start()
 	log.Println("👍 [7] Background jobs started successfully")
 
 	// Init new echo client
