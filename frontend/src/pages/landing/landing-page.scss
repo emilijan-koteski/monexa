@@ -238,5 +238,13 @@
     margin-top: auto;
     padding-top: 64px;
     font-size: 1rem;
+
+    .creator-credit {
+      flex-basis: 100%;
+      align-items: flex-start;
+      font: inherit;
+      letter-spacing: inherit;
+      color: inherit;
+    }
   }
 }

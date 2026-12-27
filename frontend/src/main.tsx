@@ -12,10 +12,12 @@ import './styles/prerender.scss';
 import { configureValidation } from './config/validation';
 import { seedHistory } from './navigation/appHistory';
 import { startScrollMemory } from './navigation/scrollMemory';
+import { listenForInstall } from './utils/installPrompt';
 
 const OTHER_VISITOR = 'other-visitor';
 
 config.autoAddCss = false;
+listenForInstall();
 configureValidation();
 startScrollMemory();
 seedHistory();

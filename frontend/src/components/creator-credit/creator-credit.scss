@@ -1,0 +1,61 @@
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+.creator-credit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: $color-text-secondary;
+
+  .creator-support {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  a {
+    @include touch-area;
+
+    color: inherit;
+    text-underline-offset: 0.25em;
+
+    &:hover {
+      color: $color-text-primary;
+    }
+  }
+
+  .MuiIconButton-root {
+    font-size: 1.1em;
+    color: inherit;
+
+    &:hover,
+    &[aria-expanded='true'] {
+      color: $color-text-primary;
+    }
+  }
+}
+
+.creator-support-popup {
+  padding: 16px;
+  text-align: center;
+
+  p {
+    margin: 12px 0 0;
+  }
+
+  .creator-support-qr {
+    width: fit-content;
+    margin-inline: auto;
+    padding: 12px;
+    background-color: #ffffff;
+    border-radius: $border-radius-md;
+    line-height: 0;
+  }
+
+  .creator-support-address {
+    margin-top: 2px;
+    font-size: 0.875rem;
+    color: $color-text-secondary;
+  }
+}

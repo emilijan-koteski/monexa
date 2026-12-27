@@ -10,6 +10,7 @@ import { Link as RouterLink, useSearchParams } from 'react-router';
 import { authErrorKey, useLogin } from '../../services/authService.ts';
 import { HOME_PATH } from '../../navigation/appHistory.ts';
 import { useAppNavigation } from '../../navigation/useAppNavigation.ts';
+import CreatorCredit from '../../components/creator-credit/CreatorCredit';
 import LanguageChange from '../../components/language-change/LanguageChange.tsx';
 import { changeLanguage } from '../../i18n.ts';
 import { Language } from '../../enums/Language.ts';
@@ -186,11 +187,7 @@ const LoginPage = () => {
             </Stack>
           </Paper>
 
-          <Box>
-            <Typography variant="caption" color="text.secondary">
-              Crafted with 💙 by Emilijan Koteski
-            </Typography>
-          </Box>
+          <CreatorCredit />
         </Box>
       </Container>
     </div>

@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 import { authErrorKey, useForgotPassword } from '../../services/authService.ts';
+import CreatorCredit from '../../components/creator-credit/CreatorCredit';
 import LanguageChange from '../../components/language-change/LanguageChange.tsx';
 import './forgot-password-page.scss';
 
@@ -129,11 +130,7 @@ const ForgotPasswordPage = () => {
             </Stack>
           </Paper>
 
-          <Box>
-            <Typography variant="caption" color="text.secondary">
-              Crafted with 💙 by Emilijan Koteski
-            </Typography>
-          </Box>
+          <CreatorCredit />
         </Box>
       </Container>
     </div>

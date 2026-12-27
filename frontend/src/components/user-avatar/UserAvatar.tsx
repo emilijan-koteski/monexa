@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { Avatar, Box, ButtonBase, Divider, Menu, MenuItem, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faUser, faCog, faSignOutAlt } from '@fortawesome/free-solid-svg-icons';
+import { faUser, faCog, faMobileScreenButton, faSignOutAlt } from '@fortawesome/free-solid-svg-icons';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router';
 import { useLogout } from '../../services/authService';
 import './user-avatar.scss';
 import { useUser } from '../../services/userService.ts';
 
-const UserAvatar = () => {
+interface UserAvatarProps {
+  onInstall?: () => void;
+}
+
+const UserAvatar = ({ onInstall }: UserAvatarProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -41,6 +45,11 @@ const UserAvatar = () => {
 
   const handleSettings = () => {
     navigate('/settings');
+    handleClose();
+  };
+
+  const handleInstall = () => {
+    onInstall?.();
     handleClose();
   };
 
@@ -110,6 +119,17 @@ const UserAvatar = () => {
             </Typography>
           </Box>
         </MenuItem>
+
+        {onInstall && (
+          <MenuItem onClick={handleInstall} className="menu-item">
+            <Box className="menu-item-content">
+              <FontAwesomeIcon icon={faMobileScreenButton} size="sm" className="menu-icon" />
+              <Typography variant="body2" className="menu-text">
+                {t('INSTALL_APP')}
+              </Typography>
+            </Box>
+          </MenuItem>
+        )}
 
         <Divider className="menu-divider" />
 

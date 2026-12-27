@@ -7,9 +7,10 @@ import './app-header.scss';
 
 interface AppHeaderProps {
   onMenuClick?: () => void;
+  onInstall?: () => void;
 }
 
-const AppHeader = ({ onMenuClick }: AppHeaderProps) => {
+const AppHeader = ({ onMenuClick, onInstall }: AppHeaderProps) => {
   const { t } = useTranslation();
 
   return (
@@ -32,7 +33,7 @@ const AppHeader = ({ onMenuClick }: AppHeaderProps) => {
         </Box>
 
         <Box className="header-rhs">
-          <UserAvatar />
+          <UserAvatar onInstall={onInstall} />
         </Box>
       </Toolbar>
     </AppBar>

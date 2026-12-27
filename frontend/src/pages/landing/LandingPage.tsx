@@ -3,6 +3,7 @@ import { type MouseEvent, useMemo, useRef, useState } from 'react';
 import { Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
+import CreatorCredit from '../../components/creator-credit/CreatorCredit';
 import LanguageChange from '../../components/language-change/LanguageChange';
 import { ENV } from '../../config/env';
 import { publicPath } from '../../config/publicPages';
@@ -167,7 +168,7 @@ function LandingPage() {
             </>
           )}
           <a href={SOURCE_CODE_URL} className="landing-link">GitHub</a>
-          <span>Crafted with 💙 by Emilijan Koteski</span>
+          <CreatorCredit />
         </div>
       </section>
     </div>
