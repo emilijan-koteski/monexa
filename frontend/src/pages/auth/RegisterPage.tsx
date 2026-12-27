@@ -13,6 +13,7 @@ import { useActiveDocuments } from '../../services/legalDocumentService.ts';
 import { DocumentType } from '../../enums/DocumentType.ts';
 import { HOME_PATH } from '../../navigation/appHistory.ts';
 import { useAppNavigation } from '../../navigation/useAppNavigation.ts';
+import CreatorCredit from '../../components/creator-credit/CreatorCredit';
 import LanguageChange from '../../components/language-change/LanguageChange.tsx';
 import { localStorageUtils, sessionStorageUtils } from '../../utils/storage.ts';
 import { ENV } from '../../config/env.ts';
@@ -358,11 +359,7 @@ const RegisterPage = () => {
             </Stack>
           </Paper>
 
-          <Box>
-            <Typography variant="caption" color="text.secondary">
-              Crafted with 💙 by Emilijan Koteski
-            </Typography>
-          </Box>
+          <CreatorCredit />
         </Box>
       </Container>
     </div>

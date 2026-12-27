@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
 import { useResetPassword } from '../../services/authService.ts';
 import { isPasswordWithinLimit } from '../../utils/password.ts';
+import CreatorCredit from '../../components/creator-credit/CreatorCredit';
 import LanguageChange from '../../components/language-change/LanguageChange.tsx';
 import { changeLanguage } from '../../i18n.ts';
 import { Language } from '../../enums/Language.ts';
@@ -107,11 +108,7 @@ const ResetPasswordPage = () => {
               </Stack>
             </Paper>
 
-            <Box>
-              <Typography variant="caption" color="text.secondary">
-                Crafted with 💙 by Emilijan Koteski
-              </Typography>
-            </Box>
+            <CreatorCredit />
           </Box>
         </Container>
       </div>
@@ -243,11 +240,7 @@ const ResetPasswordPage = () => {
             </Stack>
           </Paper>
 
-          <Box>
-            <Typography variant="caption" color="text.secondary">
-              Crafted with 💙 by Emilijan Koteski
-            </Typography>
-          </Box>
+          <CreatorCredit />
         </Box>
       </Container>
     </div>

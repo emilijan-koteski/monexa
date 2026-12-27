@@ -1066,5 +1066,8 @@
   "INSTALL_STEP_INSTALL_AND_SHORTCUT": "Допрете <installAndShortcut/>",
   "INSTALL_STEP_ADD_TO_ANDROID_HOME": "Допрете <addToHome/>",
   "INSTALL_STEP_INSTALL": "Допрете <install/>",
-  "INSTALL_STEP_INSTALL_OR_ADD": "Допрете <install/> или <add/>"
+  "INSTALL_STEP_INSTALL_OR_ADD": "Допрете <install/> или <add/>",
+  "SUPPORT_LINK": "Почастете ме со кафе",
+  "SUPPORT_SHOW_QR": "Прикажи QR код за да ме почастите со кафе",
+  "SUPPORT_SCAN": "Скенирајте за да ме почастите со кафе"
 }
