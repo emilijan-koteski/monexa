@@ -10,87 +10,85 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  BACKEND_IMAGE: ghcr.io/emilijan-koteski/monexa-backend
-  FRONTEND_IMAGE: ghcr.io/emilijan-koteski/monexa-frontend
-  MCP_IMAGE: ghcr.io/emilijan-koteski/monexa-mcp
   DOCKER_BUILD_RECORD_UPLOAD: false
 
 jobs:
   test:
     uses: ./.github/workflows/ci.yml
 
-  changes:
-    name: Detect changes
+  # Runs beside the tests to save time. Only the deploy job, which waits for both, reaches production.
+  build:
+    name: Build ${{ matrix.service }} image
     runs-on: ubuntu-latest
-    # Only master reaches production: a manual run on another branch stops after the tests.
+    timeout-minutes: 15
+    # Only master reaches production: a manual run on another branch only runs the tests.
     if: github.ref == 'refs/heads/master'
-    outputs:
-      backend: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.backend == 'true' }}
-      frontend: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.frontend == 'true' }}
-      mcp: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.mcp == 'true' }}
-      tag: sha-${{ steps.sha.outputs.short }}
-    steps:
-      - uses: actions/checkout@v7
-      - id: sha
-        run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
-      # Manual runs rebuild everything; pushes rebuild only what changed.
-      - uses: dorny/paths-filter@v4
-        id: filter
-        if: github.event_name == 'push'
-        with:
-          filters: |
-            backend:
-              - 'cmd/**'
-              - 'internal/**'
-              - 'templates/**'
-              - 'go.mod'
-              - 'go.sum'
-              - 'Dockerfile'
-              - '.dockerignore'
-              - '.github/workflows/deploy.yml'
-            frontend:
-              - 'frontend/**'
-              - '.github/workflows/deploy.yml'
-            mcp:
-              - 'mcp-server/**'
-              - 'docs/api-routes.json'
-              - '.github/workflows/deploy.yml'
-
-  build-backend:
-    name: Build backend image
-    runs-on: ubuntu-latest
-    needs: [test, changes]
-    if: success() && needs.changes.outputs.backend == 'true'
     permissions:
+      actions: read
       contents: read
       packages: write
+    strategy:
+      matrix:
+        include:
+          - service: backend
+            context: .
+            paths: cmd internal templates go.mod go.sum Dockerfile .dockerignore
+          - service: frontend
+            context: ./frontend
+            paths: frontend
+            # All three values are repository variables (Settings → Secrets and variables → Actions →
+            # Variables) so no environment-specific value is in source. The Dockerfile fails the
+            # build if VITE_API_BASE_URL is empty. VITE_LEGAL_COMPLIANCE_ENABLED defaults to false
+            # when the variable is unset; the frontend treats anything but "false" as enabled.
+            build-args: |
+              VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL }}
+              VITE_LEGAL_COMPLIANCE_ENABLED=${{ vars.VITE_LEGAL_COMPLIANCE_ENABLED || 'false' }}
+              VITE_MCP_URL=${{ vars.VITE_MCP_URL }}
+          - service: mcp
+            context: ./mcp-server
+            paths: mcp-server docs/api-routes.json
+    # Each service sets only its own output, to the image it pushed. Unchanged services set none.
+    outputs:
+      backend: ${{ steps.image.outputs.backend }}
+      frontend: ${{ steps.image.outputs.frontend }}
+      mcp: ${{ steps.image.outputs.mcp }}
     steps:
       - uses: actions/checkout@v7
+      # Manual runs rebuild everything; pushes rebuild only what changed.
+      - id: detect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/service-changed.sh ${{ matrix.paths }}
       - uses: docker/setup-buildx-action@v4
+        if: steps.detect.outputs.changed == 'true'
         with:
           cleanup: false
       - uses: docker/login-action@v4
+        if: steps.detect.outputs.changed == 'true'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - id: meta
         uses: docker/metadata-action@v6
+        if: steps.detect.outputs.changed == 'true'
         with:
-          images: ${{ env.BACKEND_IMAGE }}
-          tags: |
-            type=raw,value=${{ needs.changes.outputs.tag }}
-            type=raw,value=latest
+          images: ghcr.io/emilijan-koteski/monexa-${{ matrix.service }}
+          flavor: latest=false
+          tags: type=sha
       - id: go-base
+        if: matrix.service == 'backend' && steps.detect.outputs.changed == 'true'
         run: |
           image=$(awk '$1 == "FROM" && $NF == "builder" {print $2}' Dockerfile)
           echo "digest=$(docker buildx imagetools inspect "$image" --format '{{.Manifest.Digest}}')" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         id: go-cache
+        if: matrix.service == 'backend' && steps.detect.outputs.changed == 'true'
         with:
           path: go-cache
           key: backend-go-${{ hashFiles('go.sum') }}-${{ steps.go-base.outputs.digest }}
       - uses: reproducible-containers/buildkit-cache-dance@v3
+        if: matrix.service == 'backend' && steps.detect.outputs.changed == 'true'
         with:
           cache-map: |
             {
@@ -99,126 +97,62 @@ jobs:
             }
           skip-extraction: ${{ steps.go-cache.outputs.cache-hit }}
       - uses: docker/build-push-action@v7
+        if: steps.detect.outputs.changed == 'true'
         with:
-          context: .
+          context: ${{ matrix.context }}
           platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=backend
-          cache-to: type=gha,mode=max,scope=backend
-
-  build-frontend:
-    name: Build frontend image
-    runs-on: ubuntu-latest
-    needs: [test, changes]
-    if: success() && needs.changes.outputs.frontend == 'true'
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v4
-        with:
-          cleanup: false
-      - uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: ${{ env.FRONTEND_IMAGE }}
-          tags: |
-            type=raw,value=${{ needs.changes.outputs.tag }}
-            type=raw,value=latest
-      - uses: docker/build-push-action@v7
-        with:
-          context: ./frontend
-          platforms: linux/amd64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          # All three values are repository variables (Settings → Secrets and variables → Actions →
-          # Variables) so no environment-specific value is in source. The Dockerfile fails the
-          # build if VITE_API_BASE_URL is empty. VITE_LEGAL_COMPLIANCE_ENABLED defaults to false
-          # when the variable is unset; the frontend treats anything but "false" as enabled.
-          build-args: |
-            VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL }}
-            VITE_LEGAL_COMPLIANCE_ENABLED=${{ vars.VITE_LEGAL_COMPLIANCE_ENABLED || 'false' }}
-            VITE_MCP_URL=${{ vars.VITE_MCP_URL }}
-          cache-from: type=gha,scope=frontend
-          cache-to: type=gha,mode=max,scope=frontend
-
-  build-mcp:
-    name: Build MCP image
-    runs-on: ubuntu-latest
-    needs: [test, changes]
-    if: success() && needs.changes.outputs.mcp == 'true'
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v4
-        with:
-          cleanup: false
-      - uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: ${{ env.MCP_IMAGE }}
-          tags: |
-            type=raw,value=${{ needs.changes.outputs.tag }}
-            type=raw,value=latest
-      - uses: docker/build-push-action@v7
-        with:
-          context: ./mcp-server
-          platforms: linux/amd64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=mcp
-          cache-to: type=gha,mode=max,scope=mcp
+          build-args: ${{ matrix.build-args }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+      - id: image
+        if: steps.detect.outputs.changed == 'true'
+        run: echo "${{ matrix.service }}=${{ steps.meta.outputs.tags }}" >> "$GITHUB_OUTPUT"
 
   deploy:
     name: Deploy to Dokploy
     runs-on: ubuntu-latest
-    needs: [changes, build-backend, build-frontend, build-mcp]
-    # Run when at least one image was built and nothing failed (skipped builds are fine).
-    if: >-
-      ${{ !cancelled()
-          && needs.build-backend.result != 'failure'
-          && needs.build-frontend.result != 'failure'
-          && needs.build-mcp.result != 'failure'
-          && (needs.build-backend.result == 'success'
-              || needs.build-frontend.result == 'success'
-              || needs.build-mcp.result == 'success') }}
+    timeout-minutes: 5
+    needs: [test, build]
+    if: needs.build.outputs.backend || needs.build.outputs.frontend || needs.build.outputs.mcp
+    permissions:
+      contents: read
+      packages: write
     env:
       DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
       DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
     steps:
       - uses: actions/checkout@v7
       - name: Deploy backend
-        if: needs.build-backend.result == 'success'
+        if: needs.build.outputs.backend
         env:
           APP_ID: ${{ secrets.DOKPLOY_BACKEND_APP_ID }}
-          IMAGE: ${{ env.BACKEND_IMAGE }}:${{ needs.changes.outputs.tag }}
+          IMAGE: ${{ needs.build.outputs.backend }}
         run: .github/scripts/dokploy-deploy.sh
       - name: Deploy frontend
-        if: needs.build-frontend.result == 'success'
+        if: needs.build.outputs.frontend
         env:
           APP_ID: ${{ secrets.DOKPLOY_FRONTEND_APP_ID }}
-          IMAGE: ${{ env.FRONTEND_IMAGE }}:${{ needs.changes.outputs.tag }}
+          IMAGE: ${{ needs.build.outputs.frontend }}
         run: .github/scripts/dokploy-deploy.sh
       - name: Deploy MCP
-        if: needs.build-mcp.result == 'success'
+        if: needs.build.outputs.mcp
         env:
           APP_ID: ${{ secrets.DOKPLOY_MCP_APP_ID }}
-          IMAGE: ${{ env.MCP_IMAGE }}:${{ needs.changes.outputs.tag }}
+          IMAGE: ${{ needs.build.outputs.mcp }}
         run: .github/scripts/dokploy-deploy.sh
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Here and not in the build, so that latest never names an image whose tests failed.
+      - name: Tag the deployed images as latest
+        env:
+          IMAGES: ${{ needs.build.outputs.backend }} ${{ needs.build.outputs.frontend }} ${{ needs.build.outputs.mcp }}
+        run: |
+          for image in $IMAGES; do
+            docker buildx imagetools create --tag "${image%:*}:latest" "$image"
+          done

@@ -19,7 +19,8 @@ ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
     VITE_MCP_URL=$VITE_MCP_URL
 
 RUN test -n "$VITE_API_BASE_URL" || { echo "build arg VITE_API_BASE_URL is required" >&2; exit 1; }
-RUN npm run build
+# Without tsc: CI checks the types in a job of its own, which every deploy waits for.
+RUN npm run bundle
 RUN api_origin=$(echo "$VITE_API_BASE_URL" | sed -nE 's#^(https?://[^/]+).*#\1#p') \
     && sed "s#__API_ORIGIN__#$api_origin#" nginx.conf > site.conf
 

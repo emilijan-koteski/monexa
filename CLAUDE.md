@@ -32,6 +32,7 @@ go run ./cmd/routes -write                 # regenerate docs/api-routes.json aft
 cd frontend && npm ci && npm run dev
 npm run lint                               # eslint — the only frontend gate (no unit tests)
 npm run build                              # tsc, the client build, then the public pages as HTML (scripts/prerender.mjs)
+npm run bundle                             # the same without tsc, used by the Dockerfile
 
 # MCP server — needs a backend with OAuth configured (mcp-server/README.md)
 cd mcp-server && npm ci && npm run dev        # tsx watch src/index.ts
@@ -148,4 +149,6 @@ Tests are a development tool only: write them freely to check your work and comm
 ## CI & deployment
 
 - CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) on PRs to `master`: `go vet` + `go run ./cmd/routes -check` + `go test -race`, MCP server `typecheck` + `check` + `build`, and frontend `eslint` + `vite build`.
-- Deploys are image-based: pushing/merging to `master` builds backend/frontend/MCP images, pushes them to GHCR with a pinned `sha-<short>` tag, and calls the Dokploy API to roll the services (only the changed services rebuild). Dokploy never builds from source. Full details, env-var tables, MCP service and Cloudflare setup, and rollback steps are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- Deploys are image-based: pushing/merging to `master` builds backend/frontend/MCP images while the tests run, pushes them to GHCR with a pinned `sha-<short>` tag and, once tests and builds have passed, calls the Dokploy API to roll the services and tags the images as `latest`. Only services that changed since the last successful deploy are rebuilt (`.github/scripts/service-changed.sh`). Dokploy never builds from source. Full details, env-var tables, MCP service and Cloudflare setup, and rollback steps are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- Before changing a workflow, read "Pipeline design and speed" in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): why it is built this way, what was measured, and what was tried or left alone. Update it with what you learn. In short: do not add a job that others wait for, since each waits for its own runner; keep `tsc` in the frontend CI job, because the image is built without it; keep the Go version in `ci.yml` equal to the one in the Dockerfile.
+- Nothing tests `deploy.yml` before it is on `master`, and changing it redeploys all three services. Check it with `go run github.com/rhysd/actionlint/cmd/actionlint@latest`.

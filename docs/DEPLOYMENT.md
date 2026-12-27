@@ -9,10 +9,12 @@ git push master
    └─► GitHub Actions (.github/workflows/deploy.yml)
           ├─ test: go vet + route inventory check + go test, MCP typecheck + drift check + build, eslint + tsc
           │        (.github/workflows/ci.yml; PRs also run vite build)
-          ├─ build backend image  ──► ghcr.io/emilijan-koteski/monexa-backend:{sha-<short>,latest}   (only if backend files changed)
-          ├─ build frontend image ──► ghcr.io/emilijan-koteski/monexa-frontend:{sha-<short>,latest}  (only if frontend files changed)
-          ├─ build MCP image      ──► ghcr.io/emilijan-koteski/monexa-mcp:{sha-<short>,latest}       (only if mcp-server/ or docs/api-routes.json changed)
-          └─ deploy: Dokploy API  application.update {dockerImage: …:sha-<short>} → application.deploy
+          ├─ at the same time, for each service whose files changed since the last successful deploy:
+          │    ├─ build backend image  ──► ghcr.io/emilijan-koteski/monexa-backend:sha-<short>
+          │    ├─ build frontend image ──► ghcr.io/emilijan-koteski/monexa-frontend:sha-<short>
+          │    └─ build MCP image      ──► ghcr.io/emilijan-koteski/monexa-mcp:sha-<short>       (mcp-server/ or docs/api-routes.json)
+          └─ deploy, only after the tests and all builds passed:
+                 Dokploy API  application.update {dockerImage: …:sha-<short>} → application.deploy, then tag the image as latest
                  └─► Dokploy pulls the image and rolls the Swarm service
                         └─► Traefik: monexa.world → frontend:8080, api.monexa.world → backend:8080, mcp.monexa.world → mcp:8080
 ```
@@ -21,7 +23,7 @@ Images are `linux/amd64`. All three Dokploy services are *Application* services 
 
 ## Images
 
-| Service  | Image                                      | Tags pushed per run           | Container port |
+| Service  | Image                                      | Tags                          | Container port |
 |----------|--------------------------------------------|-------------------------------|----------------|
 | backend  | `ghcr.io/emilijan-koteski/monexa-backend`  | `sha-<7-char sha>`, `latest`  | `8080` (`PORT`) |
 | frontend | `ghcr.io/emilijan-koteski/monexa-frontend` | `sha-<7-char sha>`, `latest`  | `8080`         |
@@ -30,6 +32,8 @@ Images are `linux/amd64`. All three Dokploy services are *Application* services 
 The MCP image is built from `mcp-server/` with its own build context, which is why the root `.dockerignore` excludes `mcp-server/` from the backend build. Its build stage uses TypeScript 7's native compiler; if `docker build mcp-server` fails on alpine because a binary is missing, pin `typescript` to `6.0.3` in `mcp-server/package.json`.
 
 Dokploy is always pointed at the `sha-…` tag. Redeploying a floating tag such as `latest` re-pulls but does not roll the Swarm task on Dokploy 0.30.x ([Dokploy #5496](https://github.com/Dokploy/dokploy/issues/5496)); pinned tags also make rollbacks explicit.
+
+The build pushes the `sha-…` tag while the tests are still running, so a `sha-…` tag in GHCR may belong to a commit whose tests failed. `latest` is set by the deploy job and always names an image that passed the tests and was deployed.
 
 ## GitHub secrets
 
@@ -168,16 +172,42 @@ Client IPs (session records, legal acceptances, request logs) are taken from `X-
 
 ## Rolling back
 
-1. Dokploy → application → Provider → Docker: set the image to an earlier `ghcr.io/emilijan-koteski/monexa-<service>:sha-<short>` and click Deploy. For the MCP service a release tag such as `ghcr.io/emilijan-koteski/monexa-mcp:v2.0.0` works as well. Every run's tag is in the Actions log ("Deploy requested for …") and in the GHCR package's tag list.
+1. Dokploy → application → Provider → Docker: set the image to an earlier `ghcr.io/emilijan-koteski/monexa-<service>:sha-<short>` and click Deploy. For the MCP service a release tag such as `ghcr.io/emilijan-koteski/monexa-mcp:v2.0.0` works as well. Take the tag from the Actions log of a successful run ("Deploy requested for …"), not from the GHCR tag list, which also holds images whose tests failed.
 2. Or `git revert` the commit and push to `master`; the workflow builds and deploys the reverted state.
 
 Migrations are forward-only; rolling back an image does not undo a migration. Rolling back the MCP image does not change its entry in the MCP Registry.
 
 ## Manual deploy
 
-Actions → Deploy → *Run workflow* on `master` builds and deploys all three services regardless of what changed; a manual run on any other branch stops after the tests. Merging a PR into `master` deploys the changed services.
+Actions → Deploy → *Run workflow* on `master` builds and deploys all three services regardless of what changed; a manual run on any other branch only runs the tests. Merging a PR into `master` deploys the changed services.
 
 The deploy job returns as soon as Dokploy accepts the request ("Deploy requested for …"); the rollout itself is visible in the application's Deployments tab and in Dozzle.
+
+## Pipeline design and speed
+
+What to know before changing `.github/workflows/`. The numbers come from the job timings of 33 deploys between 24 and 27 December 2026.
+
+**Why it is built this way**
+
+- **Builds run beside the tests**, and only `deploy` waits for both. Before, the builds waited for the tests and a deploy took 113 s (median). Replaying the same timings through this layout gives about 77 s; compare with real runs before optimizing further.
+- **Every job in a chain waits for its own runner**, 6 s in the median and up to 22 s. That is why each build checks for changes itself (`.github/scripts/service-changed.sh`) instead of waiting for a "detect changes" job, which alone would cost about 16 s.
+- **Changes are compared with the last successful deploy**, not with the previous push. GitHub keeps only one waiting run per concurrency group, so a push can replace another one that was still waiting, and a run can fail. With the previous push as the base, the services changed there would stay on their old version. If the comparison is not possible, the image is built.
+- **The frontend image is built with `npm run bundle`**, which is `npm run build` without `tsc` (about 8 s). The `Frontend lint and build` job checks the types, so do not remove `tsc` there.
+- **CI names the Go version as `1.26`**, like the Dockerfile. `go-version-file: go.mod` means exactly 1.26.0, which is not on the runner: it was downloaded on every run (about 11 s), and CI used another patch release than production. When moving to a new Go version, change `go.mod`, `mise.toml`, `Dockerfile` and `ci.yml` together.
+- **Jobs have a time limit**, because a hanging run would block all later deploys for up to 6 hours.
+- **A change to `deploy.yml` rebuilds and redeploys all three services.**
+
+**Known and left alone**
+
+- Frontend builds of 4 to 8 minutes in November and December 2026 spent that time in Vite's "transforming" step. They ended with the npm updates in #30; which package caused it was not established. If it returns, look at `frontend/package-lock.json` first.
+- The cached `npm ci` layer takes about 7 s to unpack, as long as a good `npm ci`. It stays because an install without it has also taken 44 s.
+- Running only the affected CI jobs on a pull request would save about 10 s when the frontend did not change. The repository is public, so runner minutes are free.
+- `driver: docker` in `setup-buildx-action` would save the start of the BuildKit container (about 5 s). The runner's Docker has the containerd image store that the `gha` cache needs, but this has not been tried.
+
+**How to measure and check**
+
+- Job and step times: `gh api repos/emilijan-koteski/monexa/actions/runs/<run id>/jobs`. Logs: `gh api repos/emilijan-koteski/monexa/actions/jobs/<job id>/logs`. Compare `created_at` with `started_at` to see the wait for a runner.
+- Pull requests run only `ci.yml`, so nothing tests `deploy.yml` before it is on `master`. Check edits with `go run github.com/rhysd/actionlint/cmd/actionlint@latest` (it also checks the shell code when `shellcheck` is installed), and watch the first deploy after the merge.
 
 ## Alternative: deploy webhook
 
