@@ -1069,5 +1069,6 @@
   "INSTALL_STEP_INSTALL_OR_ADD": "Допрете <install/> или <add/>",
   "SUPPORT_LINK": "Почастете ме со кафе",
   "SUPPORT_SHOW_QR": "Прикажи QR код за да ме почастите со кафе",
-  "SUPPORT_SCAN": "Скенирајте за да ме почастите со кафе"
+  "SUPPORT_SCAN": "Скенирајте за да ме почастите со кафе",
+  "SUPPORT_OPEN_HERE": "Отворете на овој уред"
 }

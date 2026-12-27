@@ -1069,5 +1069,6 @@
   "INSTALL_STEP_INSTALL_OR_ADD": "Tap <install/> or <add/>",
   "SUPPORT_LINK": "Buy me a coffee",
   "SUPPORT_SHOW_QR": "Show the QR code for buying me a coffee",
-  "SUPPORT_SCAN": "Scan to buy me a coffee"
+  "SUPPORT_SCAN": "Scan to buy me a coffee",
+  "SUPPORT_OPEN_HERE": "Open on this device"
 }

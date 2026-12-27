@@ -1,6 +1,6 @@
 import './creator-credit.scss';
 import { useState } from 'react';
-import { IconButton, Popover, Typography } from '@mui/material';
+import { Button, IconButton, Popover, Typography } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faQrcode } from '@fortawesome/free-solid-svg-icons';
 import { QRCodeSVG } from 'qrcode.react';
@@ -10,11 +10,12 @@ const SUPPORT_ADDRESS = 'buymeacoffee.com/emilijan';
 const SUPPORT_URL = `https://${SUPPORT_ADDRESS}`;
 const QR_SIZE_PX = 176;
 
-/** Says who made the app and links to where people can support them, with a QR code for opening that on a phone. */
+/** Says who made the app and links to where people can support them, here or by a QR code on another device. */
 function CreatorCredit() {
   const { t } = useTranslation();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const isOpen = anchor !== null;
+  const close = () => setAnchor(null);
 
   return (
     <Typography component="div" variant="caption" className="creator-credit">
@@ -35,7 +36,7 @@ function CreatorCredit() {
       <Popover
         open={isOpen}
         anchorEl={anchor}
-        onClose={() => setAnchor(null)}
+        onClose={close}
         anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
         transformOrigin={{ vertical: 'bottom', horizontal: 'center' }}
         slotProps={{ paper: { className: 'creator-support-popup', role: 'dialog', 'aria-label': t('SUPPORT_SCAN') } }}
@@ -45,6 +46,9 @@ function CreatorCredit() {
         </div>
         <p>{t('SUPPORT_SCAN')}</p>
         <p className="creator-support-address">{SUPPORT_ADDRESS}</p>
+        <Button variant="contained" fullWidth href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" onClick={close}>
+          {t('SUPPORT_OPEN_HERE')}
+        </Button>
       </Popover>
     </Typography>
   );
