@@ -5,15 +5,22 @@ on:
     branches: [master]
   workflow_call:
 
+# A new push to a pull request replaces its running checks; runs for a deploy are never cancelled.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   backend:
     name: Backend tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:
-          go-version-file: go.mod
+          # The minor version, like the Dockerfile. go.mod names an exact patch, which is downloaded every time.
+          go-version: '1.26'
       - run: go vet ./...
       - run: go run ./cmd/routes -check
       - run: go test -race ./...
@@ -21,6 +28,7 @@ jobs:
   mcp:
     name: MCP server typecheck and build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: mcp-server
@@ -39,6 +47,7 @@ jobs:
   frontend:
     name: Frontend lint and build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: frontend
