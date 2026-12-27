@@ -140,7 +140,7 @@ A PreToolUse hook (`.claude/hooks/comment_policy.py`) rejects new comments that 
 
 This repo does not keep tests. No pull request may contain them, whatever they cover, and do not suggest keeping any.
 
-Tests are a development tool only: write them freely to check your work and commit them locally while a feature spans several commits, but delete them before pushing. Test files the branch adds (`*_test.go`, `*.test.ts(x)`, `*.spec.ts(x)`, `__tests__/`, `testutil/`, `testdata/`) must not reach the remote; tests that already exist on `master` are fine, and tests committed then removed on the branch pass.
+Tests are a development tool only: write them freely to check your work and commit them locally while a feature spans several commits, but delete them before pushing. Test files the branch adds (`*_test.go`, `*.test.ts(x)`, `*.spec.ts(x)`, `setupTests.ts`, and anything in `test/`, `tests/`, `__tests__/`, `__mocks__/`, `testutil/` or `testdata/`) must not reach the remote; tests that already exist on `master` are fine, and tests committed then removed on the branch pass.
 
 - [.claude/hooks/test_files_policy.py](.claude/hooks/test_files_policy.py) runs only for `git push` (via the hook's `if` filter), blocks it when the branch adds test files compared to `origin/master`, and rejects `--no-verify`. Commits are never blocked.
 - The same script runs as a git `pre-push` hook from `.githooks/`. Enable it once per clone with `git config core.hooksPath .githooks`.

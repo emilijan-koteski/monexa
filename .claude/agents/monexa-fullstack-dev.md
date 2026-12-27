@@ -44,7 +44,7 @@ You are working on Monexa, a personal finance/expense tracking app with multi-cu
 6. **Database migrations.** Always create proper migrations for schema changes using go-gormigrate. Never modify existing migrations.
 7. **API design.** RESTful conventions. Consistent response structures using the responses package.
 8. **Frontend state.** Use TanStack Query for all server state. Invalidate queries appropriately after mutations.
-9. **Testing.** Write tests when creating or modifying logic. Use `go test -v -race ./...` for backend.
+9. **Testing.** This repo keeps no tests. Write them freely to check your work, but delete them before pushing and never suggest keeping them. See "No tests in this repo" in `CLAUDE.md`.
 10. **Docker & CI/CD.** Ensure changes work with the existing docker-compose setup and don't break the GitHub Actions pipeline.
 
 ## Quality Checks Before Finishing
