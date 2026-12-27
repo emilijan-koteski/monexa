@@ -9,7 +9,18 @@ export const STORAGE_KEYS = {
   RETURN_TO: 'returnTo',
   RELOADED_FOR_MISSING_PAGE: 'reloadedForMissingPage',
   SCROLL_POSITIONS: 'scrollPositions',
+  INSTALL_NEVER_ASK: 'installNeverAsk',
+  INSTALL_ASKED_AT: 'installAskedAt',
 } as const;
+
+/** Reads or writes something the app can do without, so blocked or full browser storage is not an error. */
+function attempt<T>(access: () => T, otherwise: T): T {
+  try {
+    return access();
+  } catch {
+    return otherwise;
+  }
+}
 
 export const localStorageUtils = {
   getAccessToken: (): string | null => localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN),
@@ -25,6 +36,17 @@ export const localStorageUtils = {
 
   getDrawerState: (): string | null => localStorage.getItem(STORAGE_KEYS.DRAWER_STATE),
   setDrawerState: (state: string): void => localStorage.setItem(STORAGE_KEYS.DRAWER_STATE, state),
+
+  getInstallNeverAsk: (): boolean =>
+    attempt(() => localStorage.getItem(STORAGE_KEYS.INSTALL_NEVER_ASK) !== null, false),
+  setInstallNeverAsk: (neverAsk: boolean): void =>
+    attempt(() => {
+      if (neverAsk) {
+        localStorage.setItem(STORAGE_KEYS.INSTALL_NEVER_ASK, 'true');
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.INSTALL_NEVER_ASK);
+      }
+    }, undefined),
 };
 
 const CONTROL_CHARACTERS = /\p{Cc}/u;
@@ -74,4 +96,9 @@ export const sessionStorageUtils = {
   getScrollPositions: (): (number | null)[] => {
     return JSON.parse(sessionStorage.getItem(STORAGE_KEYS.SCROLL_POSITIONS) ?? '[]');
   },
+
+  getInstallAskedAt: (): number | null =>
+    attempt(() => Number(sessionStorage.getItem(STORAGE_KEYS.INSTALL_ASKED_AT)) || null, null),
+  setInstallAskedAt: (time: number): void =>
+    attempt(() => sessionStorage.setItem(STORAGE_KEYS.INSTALL_ASKED_AT, String(time)), undefined),
 };

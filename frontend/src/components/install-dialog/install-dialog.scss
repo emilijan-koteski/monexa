@@ -1,0 +1,160 @@
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+#install-dialog {
+  .MuiDialog-paper {
+    outline: none;
+  }
+
+  .install-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 24px 12px;
+
+    @include sm-down {
+      gap: 12px;
+      padding: 14px $phone-gutter 8px;
+    }
+
+    .MuiDialogTitle-root {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0;
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+  }
+
+  .install-app-icon {
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 24%;
+    background: linear-gradient(135deg, $color-primary, $color-secondary);
+
+    @include sm-down {
+      width: 44px;
+      height: 44px;
+    }
+  }
+
+  .install-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 4px;
+    line-height: 1.4;
+
+    @include sm-down {
+      gap: 12px;
+      font-size: 1.0769rem;
+    }
+
+    p {
+      margin: 0;
+      text-wrap: pretty;
+    }
+  }
+
+  .install-lead,
+  .install-account {
+    color: $color-text-soft;
+  }
+
+  .install-benefits,
+  .install-steps {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+
+  .install-benefits {
+    gap: 12px;
+
+    li {
+      align-items: start;
+    }
+
+    svg {
+      width: 18px;
+      height: 1em;
+      margin-top: calc((1lh - 1em) / 2);
+      color: $color-text-secondary;
+    }
+  }
+
+  .install-steps {
+    gap: 14px;
+
+    @include sm-down {
+      gap: 12px;
+    }
+
+    strong {
+      font-weight: 700;
+      color: $color-text-primary;
+    }
+
+    svg {
+      height: 1em;
+      margin-inline: 1px;
+      vertical-align: -0.125em;
+      color: $color-text-primary;
+    }
+
+    .step-number {
+      font-size: 1.375rem;
+      line-height: 1;
+    }
+
+    .step-text {
+      color: $color-text-soft;
+      text-wrap: pretty;
+    }
+
+    .step-note {
+      margin-top: 2px;
+      font-size: 0.9em;
+      color: $color-text-secondary;
+    }
+  }
+
+  .install-link {
+    padding: 10px 12px;
+    border: 1px solid $color-border-control;
+    border-radius: $border-radius-md;
+    background-color: $color-input-background;
+    font-family: monospace;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  .install-qr {
+    align-self: center;
+    padding: 12px;
+    background-color: #ffffff;
+    border-radius: $border-radius-md;
+    line-height: 0;
+  }
+
+  .install-never {
+    align-self: flex-start;
+    margin-left: -11px;
+    margin-bottom: -8px;
+    color: $color-text-soft;
+  }
+
+  .MuiDialogActions-root .MuiButton-root {
+    @include dialog-button;
+  }
+}
