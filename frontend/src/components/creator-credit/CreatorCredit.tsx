@@ -23,6 +23,7 @@ function CreatorCredit() {
         <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">{t('SUPPORT_LINK')}</a>
         <IconButton
           size="small"
+          edge="end"
           aria-label={t('SUPPORT_SHOW_QR')}
           aria-haspopup="dialog"
           aria-expanded={isOpen}

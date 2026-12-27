@@ -3,10 +3,9 @@
 
 .creator-credit {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0 16px;
+  gap: 2px;
   color: $color-text-secondary;
 
   .creator-support {
@@ -27,7 +26,7 @@
   }
 
   .MuiIconButton-root {
-    font-size: 1rem;
+    font-size: 1.1em;
     color: inherit;
 
     &:hover,
