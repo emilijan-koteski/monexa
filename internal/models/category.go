@@ -13,4 +13,5 @@ type Category struct {
 	Type        types.CategoryType `gorm:"not null" json:"type"`
 	Description *string            `json:"description"`
 	Color       *string            `json:"color"`
+	Position    int                `gorm:"not null;default:0" json:"-"`
 }

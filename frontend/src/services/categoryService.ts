@@ -71,6 +71,21 @@ export const categoryApi = {
     return result.data;
   },
 
+  saveOrder: async (ids: number[]): Promise<Category[]> => {
+    const response = await apiClient(`${ENV.API_BASE_URL}/categories/order`, {
+      method: 'PUT',
+      headers: createAuthHeaders(),
+      body: JSON.stringify({ ids }),
+    });
+
+    if (!response.ok) {
+      throw await toRequestError(response, 'Failed to save the order of categories');
+    }
+
+    const result: ApiResponse<Category[]> = await response.json();
+    return result.data;
+  },
+
   delete: async (id: number): Promise<void> => {
     const response = await apiClient(`${ENV.API_BASE_URL}/categories/${id}`, {
       method: 'DELETE',
@@ -130,6 +145,18 @@ export const useUpdateCategory = () => {
       queryClient.invalidateQueries({ queryKey: trendReportQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: budgetQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: challengeQueryKeys.all });
+    },
+  });
+};
+
+export const useSaveCategoryOrder = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: categoryApi.saveOrder,
+    onSuccess: (categories) => {
+      queryClient.setQueryData(categoryQueryKeys.lists(), categories);
+      queryClient.invalidateQueries({ queryKey: trendReportQueryKeys.all });
     },
   });
 };

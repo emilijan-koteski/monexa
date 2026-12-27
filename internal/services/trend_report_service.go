@@ -38,7 +38,7 @@ func (s *TrendReportService) GetAll(ctx context.Context, userID uint) ([]models.
 	var reports []models.TrendReport
 	if err := s.db.WithContext(ctx).
 		Where("user_id = ?", userID).
-		Preload("Categories").
+		Preload("Categories", inUserOrder).
 		Find(&reports).Error; err != nil {
 		return nil, err
 	}
@@ -49,7 +49,7 @@ func (s *TrendReportService) GetByID(ctx context.Context, reportID uint) (*model
 	var report models.TrendReport
 	if err := s.db.WithContext(ctx).
 		Where("id = ?", reportID).
-		Preload("Categories").
+		Preload("Categories", inUserOrder).
 		First(&report).Error; err != nil {
 		return nil, err
 	}

@@ -62,6 +62,7 @@ Generated from the tool registry in `src/tools` by `npm run docs`. `npm run chec
 | `POST /api/v1/auth/sessions/revoke` | Sign-in and session management of the Monexa app; connected apps authenticate with OAuth. |
 | `POST /api/v1/auth/tokens/renew` | Sign-in and session management of the Monexa app; connected apps authenticate with OAuth. |
 | `GET /api/v1/categories/:id` | list_categories returns the same data. |
+| `PUT /api/v1/categories/order` | How the lists are arranged on screen is up to the user, in the Monexa app. |
 | `GET /api/v1/exchange-rates/rate` | UI helper for the shared-group expense form. |
 | `GET /api/v1/groups` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
 | `POST /api/v1/groups` | Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone. |
@@ -100,6 +101,7 @@ Generated from the tool registry in `src/tools` by `npm run docs`. `npm run chec
 | `GET /api/v1/oauth/grants` | Account security; only available in the Monexa app. |
 | `DELETE /api/v1/oauth/grants/:id` | Account security; only available in the Monexa app. |
 | `GET /api/v1/payment-methods/:id` | list_payment_methods returns the same data. |
+| `PUT /api/v1/payment-methods/order` | How the lists are arranged on screen is up to the user, in the Monexa app. |
 | `GET /api/v1/places` | UI autocomplete helper; get_place_summary lists the places of a period. |
 | `GET /api/v1/records/suggestions` | UI autocomplete helper. |
 | `GET /api/v1/records/summary` | get_spending_summary covers totals. |

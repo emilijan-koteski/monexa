@@ -50,7 +50,7 @@ export const listCategories = defineTool({
   name: "list_categories",
   title: "List categories",
   description:
-    "Lists the user's categories with their IDs, names, types (INCOME or EXPENSE), descriptions and colors. " +
+    "Lists the user's categories with their IDs, names, types (INCOME or EXPENSE), descriptions and colors, in the order the user arranged them. " +
     "Every record and recurring expense belongs to one category, and the category's type decides whether its amount counts as income or expense.",
   inputSchema: z.object({
     type: categoryTypeSchema.optional().describe("Only return categories of this type."),

@@ -246,6 +246,7 @@ func (s *ExportService) exportCategories(ctx context.Context, userID uint, forma
 		Table("categories").
 		Select("name, type, COALESCE(description, '') as description").
 		Where("user_id = ? AND deleted_at IS NULL", userID).
+		Scopes(inUserOrder).
 		Find(&rows).Error
 	if err != nil {
 		return nil, err
@@ -287,6 +288,7 @@ func (s *ExportService) exportPaymentMethods(ctx context.Context, userID uint, f
 		Table("payment_methods").
 		Select("name").
 		Where("user_id = ? AND deleted_at IS NULL", userID).
+		Scopes(inUserOrder).
 		Find(&rows).Error
 	if err != nil {
 		return nil, err

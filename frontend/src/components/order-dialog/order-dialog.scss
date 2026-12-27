@@ -1,0 +1,89 @@
+@use 'sass:color';
+@use '../../styles/colors' as *;
+@use '../../styles/variables' as *;
+
+$row-inset: 16px;
+$lifted-row: color.adjust($color-background-lighter, $lightness: 6%);
+
+#order-dialog {
+  .name-orders {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+
+    @include sm-down {
+      margin-bottom: $phone-field-gap;
+    }
+  }
+
+  .name-orders-title {
+    font-size: 0.875rem;
+    color: $color-text-secondary;
+  }
+
+  .sortable-list {
+    border: 1px solid $color-border;
+    border-radius: $border-radius-md;
+    overflow: hidden;
+  }
+
+  .sortable-row {
+    gap: 12px;
+    padding-inline-start: $row-inset;
+    background-color: $color-background-lighter;
+
+    @include sm-down {
+      padding-inline-start: $phone-card-inset;
+    }
+
+    &:not(:last-child) {
+      border-bottom: 1px solid $color-border;
+    }
+
+    &.dragged {
+      z-index: 1;
+      background-color: $lifted-row;
+      box-shadow: $shadow-floating;
+    }
+  }
+
+  .sortable-dot {
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .sortable-name {
+    flex: 1;
+    min-width: 0;
+    padding-block: 8px;
+    overflow-wrap: anywhere;
+  }
+
+  .sortable-handle {
+    flex-shrink: 0;
+    align-self: stretch;
+    width: 48px;
+    min-height: $touch-target;
+    color: $color-text-secondary;
+    cursor: grab;
+    touch-action: none;
+
+    &:active {
+      cursor: grabbing;
+    }
+
+    &.Mui-focusVisible {
+      outline-offset: -2px;
+    }
+  }
+
+  .dialog-actions {
+    .cancel-button,
+    .submit-button {
+      @include dialog-button;
+    }
+  }
+}

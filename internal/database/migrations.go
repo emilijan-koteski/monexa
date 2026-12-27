@@ -1094,6 +1094,21 @@ func Migrate(db *gorm.DB) {
 				return tx.Exec("alter table records drop column if exists synced_description").Error
 			},
 		},
+		{
+			ID: "20261227180000_add_position",
+			Migrate: func(tx *gorm.DB) error {
+				return tx.Exec(`
+					alter table categories add column if not exists position bigint not null default 0;
+					alter table payment_methods add column if not exists position bigint not null default 0;
+				`).Error
+			},
+			Rollback: func(tx *gorm.DB) error {
+				return tx.Exec(`
+					alter table payment_methods drop column if exists position;
+					alter table categories drop column if exists position;
+				`).Error
+			},
+		},
 	})
 
 	if err := m.Migrate(); err != nil {

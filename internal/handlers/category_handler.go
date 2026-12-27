@@ -32,6 +32,7 @@ func RegisterCategoryHandler(e *echo.Echo, categoryService *services.CategorySer
 	r1.GET("", handler.ReadAll)
 	r1.POST("", handler.Create)
 	r1.PATCH("/:id", handler.Update)
+	r1.PUT("/order", handler.SaveOrder)
 	r1.DELETE("/:id", handler.Delete)
 	r1.GET("/statistics", handler.GetStatistics)
 }
@@ -145,6 +146,28 @@ func (h *categoryHandler) Update(c echo.Context) error {
 	}
 
 	return responses.SuccessWithData(c, category)
+}
+
+func (h *categoryHandler) SaveOrder(c echo.Context) error {
+	req := requests.OrderRequest{}
+	if err := c.Bind(&req); err != nil {
+		return responses.BadRequestWithMessage(c, "invalid input")
+	}
+
+	claims, err := middlewares.GetUserClaims(c)
+	if err != nil {
+		return responses.BadRequestWithMessage(c, "no logged in user")
+	}
+
+	categories, err := h.categoryService.SaveOrder(c.Request().Context(), claims.UserID, req.IDs)
+	if err != nil {
+		if errors.Is(err, services.ErrInvalidInput) {
+			return responses.BadRequestWithError(c, err)
+		}
+		return responses.FailureWithError(c, fmt.Errorf("error saving the order of categories: %w", err))
+	}
+
+	return responses.SuccessWithData(c, categories)
 }
 
 func (h *categoryHandler) Delete(c echo.Context) error {
