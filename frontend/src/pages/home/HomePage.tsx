@@ -14,6 +14,7 @@ import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { toast } from 'react-toastify';
 import { startOfDay, endOfDay } from 'date-fns';
 import BudgetStrip from '../../components/budget-strip/BudgetStrip';
+import CreatorCredit from '../../components/creator-credit/CreatorCredit';
 import DateSelector from '../../components/date-selector/DateSelector';
 import SummaryCard from '../../components/summary-card/SummaryCard';
 import RecordItem from '../../components/record-item/RecordItem';
@@ -221,6 +222,8 @@ function HomePage() {
             <EmptyState title={t('NO_RECORDS_TITLE')} message={t('NO_RECORDS_MESSAGE')} />
           )}
         </Box>
+
+        <CreatorCredit />
 
         <Fab
           color='primary'
