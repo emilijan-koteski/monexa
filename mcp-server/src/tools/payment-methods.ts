@@ -16,7 +16,7 @@ export const listPaymentMethods = defineTool({
   name: "list_payment_methods",
   title: "List payment methods",
   description:
-    "Lists the user's payment methods (e.g. Cash, Credit Card, Bank Transfer) with their IDs. Every record and recurring expense has one payment method.",
+    "Lists the user's payment methods (e.g. Cash, Credit Card, Bank Transfer) with their IDs, in the order the user arranged them. Every record and recurring expense has one payment method.",
   inputSchema: z.object({}),
   outputSchema: z.object({ paymentMethods: z.array(paymentMethodSchema) }),
   annotations: READ,

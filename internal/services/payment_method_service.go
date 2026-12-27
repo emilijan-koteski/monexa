@@ -33,6 +33,7 @@ func (s *PaymentMethodService) GetAllByExample(ctx context.Context, example mode
 	var paymentMethods []models.PaymentMethod
 	if err := s.db.WithContext(ctx).
 		Where(&example).
+		Scopes(inUserOrder).
 		Find(&paymentMethods).
 		Error; err != nil {
 		return nil, err
@@ -49,9 +50,15 @@ func (s *PaymentMethodService) Create(ctx context.Context, req requests.PaymentM
 		return nil, invalidInput("invalid name")
 	}
 
+	position, err := nextPosition(s.db.WithContext(ctx), &models.PaymentMethod{}, *req.UserID)
+	if err != nil {
+		return nil, err
+	}
+
 	paymentMethod := models.PaymentMethod{
-		UserID: *req.UserID,
-		Name:   *req.Name,
+		UserID:   *req.UserID,
+		Name:     *req.Name,
+		Position: position,
 	}
 
 	if err := s.db.WithContext(ctx).Create(&paymentMethod).Error; err != nil {
@@ -75,14 +82,22 @@ func (s *PaymentMethodService) Update(ctx context.Context, req requests.PaymentM
 	}
 
 	if req.Name != nil && *req.Name != "" {
-		paymentMethod.Name = *req.Name
-	}
-
-	if err = s.db.WithContext(ctx).Save(&paymentMethod).Error; err != nil {
-		return nil, err
+		if err = s.db.WithContext(ctx).Model(paymentMethod).Update("name", *req.Name).Error; err != nil {
+			return nil, err
+		}
 	}
 
 	return paymentMethod, nil
+}
+
+// SaveOrder arranges the user's payment methods and returns all of them in the new order.
+func (s *PaymentMethodService) SaveOrder(ctx context.Context, userID uint, ids []uint) ([]models.PaymentMethod, error) {
+	if err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		return saveUserOrder(tx, &models.PaymentMethod{}, userID, ids)
+	}); err != nil {
+		return nil, err
+	}
+	return s.GetAllByExample(ctx, models.PaymentMethod{UserID: userID})
 }
 
 func (s *PaymentMethodService) Delete(ctx context.Context, paymentMethodID uint) error {

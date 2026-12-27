@@ -44,6 +44,7 @@ func (s *CategoryService) GetAllByExample(ctx context.Context, example models.Ca
 	var categories []models.Category
 	if err := s.db.WithContext(ctx).
 		Where(&example).
+		Scopes(inUserOrder).
 		Find(&categories).
 		Error; err != nil {
 		return nil, err
@@ -63,10 +64,16 @@ func (s *CategoryService) Create(ctx context.Context, req requests.CategoryReque
 		return nil, invalidInput("invalid type")
 	}
 
+	position, err := nextPosition(s.db.WithContext(ctx), &models.Category{}, *req.UserID)
+	if err != nil {
+		return nil, err
+	}
+
 	category := models.Category{
-		UserID: *req.UserID,
-		Name:   *req.Name,
-		Type:   *req.Type,
+		UserID:   *req.UserID,
+		Name:     *req.Name,
+		Type:     *req.Type,
+		Position: position,
 	}
 
 	if req.Description != nil && *req.Description != "" {
@@ -136,6 +143,16 @@ func applyCategoryChanges(category *models.Category, req requests.CategoryReques
 			category.Color = req.Color
 		}
 	}
+}
+
+// SaveOrder arranges the user's categories and returns all of them in the new order.
+func (s *CategoryService) SaveOrder(ctx context.Context, userID uint, ids []uint) ([]models.Category, error) {
+	if err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		return saveUserOrder(tx, &models.Category{}, userID, ids)
+	}); err != nil {
+		return nil, err
+	}
+	return s.GetAllByExample(ctx, models.Category{UserID: userID})
 }
 
 func (s *CategoryService) Delete(ctx context.Context, userID uint, categoryID uint) error {

@@ -22,14 +22,17 @@ export const getChallengeTitle = (challenge: Challenge, categories: Category[], 
 const byPreviousFrequency = (a: ChallengeOption, b: ChallengeOption): number =>
   b.previousCount - a.previousCount || b.count - a.count || a.category.name.localeCompare(b.category.name);
 
-/** The expense categories that have no challenge for the compared period yet, the ones used most often in the previous period first. */
+/** The expense categories that have no challenge for the compared period yet, in the order the user gave them. */
 export function getChallengeOptions(comparison: PeriodComparison, categories: Category[], challenges: Challenge[]): ChallengeOption[] {
   const taken = new Set(challenges.filter(({ period }) => period === comparison.period).map(({ categoryId }) => categoryId));
   return categories
     .filter(({ id, type }) => type === CategoryType.EXPENSE && !taken.has(id))
-    .map((category) => ({ category, ...getCategoryUsage(comparison, category.id) }))
-    .sort(byPreviousFrequency);
+    .map((category) => ({ category, ...getCategoryUsage(comparison, category.id) }));
 }
+
+/** The category used most often in the previous period, which a new challenge starts with. */
+export const getMostFrequent = (options: ChallengeOption[]): ChallengeOption | undefined =>
+  [...options].sort(byPreviousFrequency)[0];
 
 /** One time less than in the previous period, but no fewer than are already counted now. */
 export const suggestChallengeLimit = ({ count, previousCount }: CategoryUsage): number =>

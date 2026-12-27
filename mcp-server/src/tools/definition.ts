@@ -1,7 +1,7 @@
 import type { z } from "zod/v4";
 import type { ApiClient } from "../api/client.js";
 
-export type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE";
+export type HttpMethod = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
 
 /** A backend route as listed in docs/api-routes.json, e.g. `GET /api/v1/records/:id`. */
 export type RouteKey = `${HttpMethod} /${string}`;

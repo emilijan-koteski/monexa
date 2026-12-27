@@ -120,6 +120,11 @@
     "delegated": true
   },
   {
+    "method": "PUT",
+    "path": "/api/v1/categories/order",
+    "delegated": false
+  },
+  {
     "method": "GET",
     "path": "/api/v1/categories/statistics",
     "delegated": true
@@ -358,6 +363,11 @@
     "method": "PATCH",
     "path": "/api/v1/payment-methods/:id",
     "delegated": true
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/payment-methods/order",
+    "delegated": false
   },
   {
     "method": "GET",

@@ -7,13 +7,14 @@ import { useTranslation } from 'react-i18next';
 import { useAppNavigation } from '../../../navigation/useAppNavigation';
 import { isConflictError } from '../../../api/requestError';
 import { useBudgets } from '../../../services/budgetService';
-import { useCategories, useCreateCategory, useDeleteCategory, useUpdateCategory } from '../../../services/categoryService';
+import { useCategories, useCreateCategory, useDeleteCategory, useSaveCategoryOrder, useUpdateCategory } from '../../../services/categoryService';
 import { useChallenges } from '../../../services/challengeService';
 import type { Category } from '../../../types/models';
 import { CategoryType } from '../../../enums/CategoryType';
 import { toast } from 'react-toastify';
 import CategoryDialog, { type CategoryFormData } from '../../../components/category-dialog/CategoryDialog';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
+import OrderButton from '../../../components/order-dialog/OrderButton';
 import LoadError from '../../../components/load-error/LoadError';
 import EmptyState from '../../../components/empty-state/EmptyState';
 
@@ -33,6 +34,7 @@ const CategoriesPage = () => {
   const createMutation = useCreateCategory();
   const updateMutation = useUpdateCategory();
   const deleteMutation = useDeleteCategory();
+  const orderMutation = useSaveCategoryOrder();
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -148,6 +150,12 @@ const CategoriesPage = () => {
           >
             {t('CATEGORIES')}
           </Typography>
+          <OrderButton
+            title={t('ORDER_CATEGORIES')}
+            items={categories ?? []}
+            isSaving={orderMutation.isPending}
+            onSave={orderMutation.mutateAsync}
+          />
           <Button
             variant="contained"
             color="primary"

@@ -11,6 +11,7 @@ const ACCOUNT_SECURITY = "Account security; only available in the Monexa app.";
 const CONSENT = "OAuth consent screen; only the user may approve or deny an app in the Monexa app.";
 const LEGAL_DOCUMENTS = "Legal documents are reviewed and accepted in the Monexa app.";
 const LEGAL_DOCUMENT_HASHING = "Integrity tooling for publishing legal documents; not user data.";
+const LIST_ORDER = "How the lists are arranged on screen is up to the user, in the Monexa app.";
 const INFRASTRUCTURE = "Infrastructure health check.";
 const SHARED_GROUPS = "Shared groups hold other people's names, expenses and debts, which one member cannot share with an app for everyone.";
 
@@ -29,6 +30,7 @@ export const excludedRoutes: readonly ExcludedRoute[] = [
   { route: "POST /api/v1/auth/sessions/revoke", reason: APP_AUTHENTICATION },
   { route: "POST /api/v1/auth/tokens/renew", reason: APP_AUTHENTICATION },
   { route: "GET /api/v1/categories/:id", reason: "list_categories returns the same data." },
+  { route: "PUT /api/v1/categories/order", reason: LIST_ORDER },
   { route: "GET /api/v1/exchange-rates/rate", reason: "UI helper for the shared-group expense form." },
   { route: "GET /api/v1/groups", reason: SHARED_GROUPS },
   { route: "POST /api/v1/groups", reason: SHARED_GROUPS },
@@ -67,6 +69,7 @@ export const excludedRoutes: readonly ExcludedRoute[] = [
   { route: "GET /api/v1/oauth/grants", reason: ACCOUNT_SECURITY },
   { route: "DELETE /api/v1/oauth/grants/:id", reason: ACCOUNT_SECURITY },
   { route: "GET /api/v1/payment-methods/:id", reason: "list_payment_methods returns the same data." },
+  { route: "PUT /api/v1/payment-methods/order", reason: LIST_ORDER },
   { route: "GET /api/v1/places", reason: "UI autocomplete helper; get_place_summary lists the places of a period." },
   { route: "GET /api/v1/records/suggestions", reason: "UI autocomplete helper." },
   { route: "GET /api/v1/records/summary", reason: "get_spending_summary covers totals." },

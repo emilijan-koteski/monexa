@@ -53,6 +53,21 @@ export const paymentMethodApi = {
     return result.data;
   },
 
+  saveOrder: async (ids: number[]): Promise<PaymentMethod[]> => {
+    const response = await apiClient(`${ENV.API_BASE_URL}/payment-methods/order`, {
+      method: 'PUT',
+      headers: createAuthHeaders(),
+      body: JSON.stringify({ ids }),
+    });
+
+    if (!response.ok) {
+      throw await toRequestError(response, 'Failed to save the order of payment methods');
+    }
+
+    const result: ApiResponse<PaymentMethod[]> = await response.json();
+    return result.data;
+  },
+
   delete: async (id: number): Promise<void> => {
     const response = await apiClient(`${ENV.API_BASE_URL}/payment-methods/${id}`, {
       method: 'DELETE',
@@ -97,6 +112,17 @@ export const useUpdatePaymentMethod = () => {
       paymentMethodApi.update(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: paymentMethodQueryKeys.all });
+    },
+  });
+};
+
+export const useSavePaymentMethodOrder = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: paymentMethodApi.saveOrder,
+    onSuccess: (paymentMethods) => {
+      queryClient.setQueryData(paymentMethodQueryKeys.lists(), paymentMethods);
     },
   });
 };

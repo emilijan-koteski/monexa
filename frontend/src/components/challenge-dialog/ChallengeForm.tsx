@@ -20,6 +20,7 @@ import {
   MIN_CHALLENGE_LIMIT,
   getChallengeOptions,
   getChallengeTitle,
+  getMostFrequent,
   suggestChallengeLimit,
 } from '../../utils/challenges';
 import { formatPreviousCount, getCategoryUsage } from '../../utils/frequency';
@@ -67,7 +68,7 @@ function ChallengeForm({ challenge, categories, challenges, comparisons, isSavin
 
   const newChallenge = (): ChallengeFormInput => {
     const availablePeriod = PREFERRED_PERIODS.find((repeat) => optionsFor(repeat).length > 0) ?? PREFERRED_PERIODS[0];
-    const [mostFrequent] = optionsFor(availablePeriod);
+    const mostFrequent = getMostFrequent(optionsFor(availablePeriod));
     return {
       categoryId: mostFrequent?.category.id ?? NO_CATEGORY,
       period: availablePeriod,
@@ -104,7 +105,7 @@ function ChallengeForm({ challenge, categories, challenges, comparisons, isSavin
   const changePeriod = (changed: ChallengeRepeat) => {
     const available = optionsFor(changed);
     setValue('period', changed);
-    chooseOption(available.find(({ category }) => category.id === categoryId) ?? available[0]);
+    chooseOption(available.find(({ category }) => category.id === categoryId) ?? getMostFrequent(available));
   };
 
   const submit = useSingleRun(async (data: ChallengeFormInput) => {

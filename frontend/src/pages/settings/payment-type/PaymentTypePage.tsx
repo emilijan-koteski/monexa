@@ -6,11 +6,12 @@ import { faArrowLeft, faEdit, faPlus, faTrash } from '@fortawesome/free-solid-sv
 import { useTranslation } from 'react-i18next';
 import { useAppNavigation } from '../../../navigation/useAppNavigation';
 import { isConflictError } from '../../../api/requestError';
-import { useCreatePaymentMethod, useDeletePaymentMethod, usePaymentMethods, useUpdatePaymentMethod } from '../../../services/paymentMethodService';
+import { useCreatePaymentMethod, useDeletePaymentMethod, usePaymentMethods, useSavePaymentMethodOrder, useUpdatePaymentMethod } from '../../../services/paymentMethodService';
 import type { PaymentMethod } from '../../../types/models';
 import { toast } from 'react-toastify';
 import PaymentTypeDialog, { type PaymentTypeFormData } from '../../../components/payment-type-dialog/PaymentTypeDialog.tsx';
 import ConfirmationDialog from '../../../components/confirmation-dialog/ConfirmationDialog';
+import OrderButton from '../../../components/order-dialog/OrderButton';
 import LoadError from '../../../components/load-error/LoadError';
 import EmptyState from '../../../components/empty-state/EmptyState';
 
@@ -21,6 +22,7 @@ const PaymentTypePage = () => {
   const createMutation = useCreatePaymentMethod();
   const updateMutation = useUpdatePaymentMethod();
   const deleteMutation = useDeletePaymentMethod();
+  const orderMutation = useSavePaymentMethodOrder();
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -115,6 +117,12 @@ const PaymentTypePage = () => {
           >
             {t('PAYMENT_TYPE')}
           </Typography>
+          <OrderButton
+            title={t('ORDER_PAYMENT_METHODS')}
+            items={paymentMethods ?? []}
+            isSaving={orderMutation.isPending}
+            onSave={orderMutation.mutateAsync}
+          />
           <Button
             variant="contained"
             color="primary"
